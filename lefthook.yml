@@ -9,7 +9,11 @@ commit-msg:
     conventional-commit:
       run: cog verify --file {1}
 
-# pre-commit: lint, typecheck and format checks are added in M0 once the toolchain exists
+pre-commit:
+  commands:
+    lint:
+      run: pnpm lint
+    # typecheck is added with the QA pipeline (Task 7) once the script exists
 
 pre-push:
   commands:
