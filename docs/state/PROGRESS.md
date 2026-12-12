@@ -278,12 +278,15 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - [x] Task 22: final QA and deployment readiness, closing M5.
       Full gate: `pnpm lint`, `pnpm typecheck`, `pnpm test` (94 unit),
       `pnpm e2e` (80 Playwright tests) and `pnpm build` all pass.
-      Lighthouse now asserts on the median of three runs in both configs
-      (a single mobile run once flaked: LCP 4040 ms, 1% over
-      the 4000 ms budget, then 2458 ms on rerun). Desktop median: performance
-      0.95, LCP 928 ms, CLS 0, script transfer 228.7 KB. Mobile median:
-      performance 0.88 (warning only), LCP 2.6 s, CLS 0, script 216.5 KB.
-      Every hard budget (LCP, CLS, script size, total weight) passes.
+      Lighthouse asserts on the median of three runs in both configs
+      (`aggregationMethod: "median"` on every assertion - LHCI's default is
+      the optimistic best-of-runs). The gate started as a single run that
+      flaked: mobile LCP 4040 ms, 1% over the 4000 ms budget, then 2458 ms on
+      rerun. Desktop median: performance 0.99, LCP 837 ms, CLS 0, script
+      transfer 228.7 KB. Mobile median: performance 0.82 (warning only), LCP
+      3.5 s, CLS 0, script 216.5 KB - LCP varies 2.4-3.5 s between runs but
+      every median stays under the 4 s budget. Every hard budget (LCP, CLS,
+      script size, total weight) passes under median aggregation.
       Visual walkthrough at 320 / 768 / 1440 / 2560 px with and without
       reduced motion on `/`, `/models`, `/models/aeon`, `/marque` and
       `/reserve`: no horizontal overflow, no broken images, no console errors;
