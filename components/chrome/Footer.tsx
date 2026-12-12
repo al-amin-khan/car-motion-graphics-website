@@ -27,7 +27,7 @@ export function Footer() {
           </div>
 
           <nav aria-label="Footer">
-            <p className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist/70">
+            <p className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist">
               Sitemap
             </p>
             <ul className="mt-5 grid grid-cols-2 gap-x-16 gap-y-3">
@@ -47,7 +47,7 @@ export function Footer() {
 
         {/* First-publication year, kept literal: Cache Components forbids
             reading the clock while prerendering. */}
-        <p className="mt-16 border-t border-graphite/60 pt-6 text-[0.625rem] uppercase tracking-[0.2em] text-mist/60">
+        <p className="mt-16 border-t border-graphite/60 pt-6 text-[0.625rem] uppercase tracking-[0.2em] text-mist">
           © 2026 VEYRA Automotive. All rights reserved.
         </p>
       </div>
