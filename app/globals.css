@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/*
+ * VEYRA design tokens.
+ *
+ * One accent: champagne. Base: obsidian. Text: porcelain.
+ * Motion is mirrored in `lib/motion/tokens.ts` - keep both in sync.
+ */
+@theme {
+  /* Brand palette (design doc 9.1) */
+  --color-obsidian: #0a0b0d; /* page base */
+  --color-ink: #101215; /* raised surface */
+  --color-graphite: #1a1d21; /* borders, cards */
+  --color-porcelain: #f4f1ea; /* primary text */
+  --color-mist: #a7a9ac; /* secondary text */
+  --color-champagne: #c8b48c; /* the one accent */
+  --color-glow: #e8dcc2; /* hover/active accent */
+
+  /* Semantic aliases */
+  --color-background: var(--color-obsidian);
+  --color-foreground: var(--color-porcelain);
+
+  /* Typography - wired from next/font in app/layout.tsx */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, "Times New Roman",
+    serif;
+
+  /* Motion durations (ms) - design doc 9.3 */
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+  --dur-cinematic: 1200ms;
+
+  /* Motion easing - long ease-outs, never back/elastic */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    height: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    background-color: var(--color-obsidian);
+    color: var(--color-porcelain);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-obsidian);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-champagne);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * View Transitions (the car handoff, design §7.4).
+ *
+ * Weighty expo timing for every morph; the page crossfade stays shorter so
+ * the traveling car is the star. Reduced motion disables the transition
+ * furniture entirely - the app also renders no <ViewTransition> under it,
+ * so this is belt and braces.
+ */
+/*
+ * Film grain (the root-layout overlay).
+ *
+ * The turbulence tile is shifted at film rate - twelve discrete positions a
+ * second - with a transform-only animation, so the grain runs on the
+ * compositor and never repaints. Reduced motion keeps the grain but stops the
+ * movement.
+ */
+@keyframes grain-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  8.3333% {
+    transform: translate3d(-18px, 12px, 0);
+  }
+  16.6667% {
+    transform: translate3d(14px, -22px, 0);
+  }
+  25% {
+    transform: translate3d(-8px, -14px, 0);
+  }
+  33.3333% {
+    transform: translate3d(22px, 8px, 0);
+  }
+  41.6667% {
+    transform: translate3d(-26px, 18px, 0);
+  }
+  50% {
+    transform: translate3d(10px, 26px, 0);
+  }
+  58.3333% {
+    transform: translate3d(-14px, -8px, 0);
+  }
+  66.6667% {
+    transform: translate3d(18px, 14px, 0);
+  }
+  75% {
+    transform: translate3d(-22px, 22px, 0);
+  }
+  83.3333% {
+    transform: translate3d(6px, -18px, 0);
+  }
+  91.6667% {
+    transform: translate3d(26px, -6px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.site-header nav {
+  height: clamp(64px, 9svh, 84px);
+}
+
+/* The studio extends behind the navigation on the home page. */
+body:has([data-arrival]) .site-header {
+  margin-bottom: calc(-1 * clamp(64px, 9svh, 84px) - 1px);
+  background: linear-gradient(var(--color-obsidian), rgb(10 11 13 / 84%));
+  backdrop-filter: none;
+}
+
+.grain-layer {
+  opacity: 0.06;
+  animation: grain-shift 1s steps(12, end) infinite;
+  will-change: transform;
+}
+
+/* Let the moving scene use the full frame budget. Bring the texture back
+   gradually after Lenis settles, including after native touch scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+  .grain-layer {
+    transition: opacity 320ms ease-out;
+  }
+
+  .lenis-scrolling .grain-layer {
+    opacity: 0;
+    transition-duration: 90ms;
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain-layer {
+    animation: none;
+  }
+}
+
+/*
+ * The page reveal between routes (PageTransition): opacity only, the same
+ * expo-out weight as the View Transitions below.
+ */
+@keyframes page-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-reveal {
+  animation: page-reveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+::view-transition-group(*) {
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

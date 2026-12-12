@@ -9,11 +9,17 @@ commit-msg:
     conventional-commit:
       run: cog verify --file {1}
 
-# pre-commit: lint, typecheck and format checks are added in M0 once the toolchain exists
+pre-commit:
+  commands:
+    lint:
+      run: pnpm lint
+    typecheck:
+      run: pnpm typecheck
 
 pre-push:
   commands:
     protect-main:
       run: node scripts/git/guard-push-main.mjs
       use_stdin: true
-    # the test suite is added in M0 once it exists
+    tests:
+      run: pnpm test

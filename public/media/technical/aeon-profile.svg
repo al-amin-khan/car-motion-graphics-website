@@ -1,0 +1,177 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  viewBox="0 0 1200 420"
+  role="img"
+  aria-labelledby="aeon-profile-title aeon-profile-desc"
+  color="#f4f1ea"
+  fill="none"
+  stroke="currentColor"
+  stroke-linejoin="round"
+>
+  <title id="aeon-profile-title">VEYRA Aeon, side profile</title>
+  <desc id="aeon-profile-desc">
+    The low nose rises into a continuous glass canopy above two seats.
+    A sculpted sill runs between two ten-blade turbine wheels, rising
+    toward the tapered tail and rear diffuser.
+  </desc>
+
+  <path id="aeon-ground" d="M60 355 H1140" stroke-opacity=".24" stroke-dasharray="10 14" />
+
+  <!-- Coordinates follow the 1600 by 900 gallery profile, with both axles level. -->
+  <g transform="translate(53 -98) scale(.68)">
+    <g id="aeon-body" stroke-width="2.7">
+      <!-- One continuous stroke, starting at the tip of the nose. -->
+      <path
+        data-draw="body"
+        d="M88 512
+           Q90 505 99 501 L136 478
+           C234 418 304 393 414 402
+           C558 339 697 281 873 287
+           C1062 289 1183 332 1344 375
+           C1394 386 1480 410 1524 428
+           Q1531 433 1528 447
+           Q1519 495 1494 549
+           L1522 554 Q1529 555 1525 563 L1511 608
+           Q1508 617 1483 622 Q1444 633 1400 640
+           A127.28 127.28 0 1 0 1220 640
+           C1010 638 734 636 564 640
+           A127.28 127.28 0 1 0 384 640
+           C289 640 113 640 82 627
+           Q78 624 89 622 L132 613
+           L104 587 L117 584 Q97 546 88 512 Z"
+      />
+    </g>
+
+    <g id="aeon-glass" stroke="#c8b48c" stroke-width="2">
+      <path
+        data-draw="glass"
+        d="M397 414
+           C567 342 711 286 880 293
+           C1058 295 1193 339 1379 389
+           C1287 381 1190 382 1076 388
+           C931 395 789 405 657 410
+           C547 413 473 401 397 414 Z"
+      />
+      <path
+        data-draw="glass"
+        stroke-opacity=".55"
+        stroke-width="1.6"
+        d="M703 308 Q735 307 763 319 Q844 309 966 317 Q960 305 945 296
+           M574 410 C759 414 950 393 1076 393"
+      />
+      <path
+        data-draw="glass"
+        stroke-opacity=".7"
+        stroke-width="1.6"
+        d="M728 403 C766 382 749 344 780 343 Q798 341 802 352 L809 399
+           M774 400 Q782 385 786 346
+           M892 395 C927 377 911 338 944 338 Q960 337 962 352 L966 391
+           M939 392 Q948 374 949 341"
+      />
+    </g>
+
+    <!-- Reuse the animated strokes so both turbine wheels draw in step. -->
+    <g id="aeon-wheels" stroke-width="2">
+      <g id="aeon-wheel" transform="translate(474 550)">
+        <circle data-draw="wheels" r="116" stroke-width="2.5" />
+        <circle data-draw="wheels" r="108" stroke-opacity=".4" stroke-width="1.3" />
+        <circle data-draw="wheels" r="99" stroke="#c8b48c" stroke-width="2.2" />
+        <g data-rotor="" stroke="#c8b48c" stroke-width="1.65">
+          <path
+            id="aeon-blade"
+            data-draw="wheels"
+            d="M15 0 C47 -3 74 -2 98.87 5
+               A99 99 0 0 1 92.41 35.51
+               C80 10 52 1 15 0 Z"
+          />
+          <use xlink:href="#aeon-blade" transform="rotate(36)" />
+          <use xlink:href="#aeon-blade" transform="rotate(72)" />
+          <use xlink:href="#aeon-blade" transform="rotate(108)" />
+          <use xlink:href="#aeon-blade" transform="rotate(144)" />
+          <use xlink:href="#aeon-blade" transform="rotate(180)" />
+          <use xlink:href="#aeon-blade" transform="rotate(216)" />
+          <use xlink:href="#aeon-blade" transform="rotate(252)" />
+          <use xlink:href="#aeon-blade" transform="rotate(288)" />
+          <use xlink:href="#aeon-blade" transform="rotate(324)" />
+        </g>
+        <circle data-draw="wheels" r="15" />
+        <circle data-draw="wheels" r="10" stroke-opacity=".55" stroke-width="1.4" />
+      </g>
+      <use xlink:href="#aeon-wheel" x="836" />
+    </g>
+
+    <g id="aeon-details" stroke-width="1.9">
+      <!-- Front fender, hood and flush light blade. -->
+      <path
+        data-draw="details"
+        d="M96 503 C229 461 297 435 397 414
+           M134 479 Q245 443 298 440 Q335 424 388 415"
+      />
+      <path
+        data-draw="details"
+        stroke="#c8b48c"
+        stroke-width="2.4"
+        d="M92 505 C156 514 267 503 334 498 L315 508
+           C246 515 130 520 90 513"
+      />
+      <!-- Splitter and air channel. -->
+      <path
+        data-draw="details"
+        d="M365 485 Q324 508 288 529 Q277 534 270 551
+           L240 623 Q228 644 207 628
+           C174 603 169 594 148 592 L104 587
+           M117 584 Q169 589 221 585 Q241 583 251 593
+           M240 623 C272 630 321 620 358 637"
+      />
+      <!-- The shoulder arcs over the rear haunch. -->
+      <path
+        data-draw="details"
+        d="M397 414 Q503 402 681 418
+           M573 470 Q626 473 665 468
+           C787 451 949 435 1079 439
+           C1158 441 1173 463 1224 456"
+      />
+      <path
+        data-draw="details"
+        stroke-opacity=".62"
+        stroke-width="1.6"
+        d="M632 416 C628 469 644 524 631 638
+           M582 475 L609 484 L631 482
+           M1067 389 Q1094 422 1068 457 Q1035 502 938 577"
+      />
+      <!-- Sill blade and sealed floor. -->
+      <path
+        data-draw="details"
+        stroke="#c8b48c"
+        d="M574 629 C710 601 876 584 1003 584
+           C1115 584 1152 634 1208 626
+           C1148 609 1125 557 1003 558
+           Q858 559 749 583
+           C844 579 980 570 1058 577 Q1107 581 1150 606"
+      />
+      <path
+        data-draw="details"
+        stroke-opacity=".65"
+        d="M1032 631 L1177 631 Q1116 594 1061 588
+           M1118 397 Q1323 374 1524 428
+           M1118 397 Q1345 385 1467 416"
+      />
+      <!-- Rear light and diffuser. -->
+      <path
+        data-draw="details"
+        stroke="#c8b48c"
+        stroke-width="2.4"
+        d="M1403 441 Q1490 438 1528 432 L1528 441
+           Q1494 447 1416 447 Z"
+      />
+      <path
+        data-draw="details"
+        d="M1373 439 L1403 441 M1389 451 L1416 447
+           M1420 615 C1454 598 1467 539 1500 535
+           M1447 588 Q1484 567 1526 557
+           M1419 619 Q1478 615 1489 600 L1514 561"
+      />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,59 @@
+/**
+ * The VEYRA content model.
+ *
+ * These types mirror the shape a CMS would serve, so `lib/cars.ts` can swap
+ * `LocalCarRepository` for a CMS adapter without any component changing.
+ * Keep content files declarative data only - no JSX, no layout concerns.
+ */
+
+export type CarSegment = "hypercar" | "sedan" | "suv" | "gt";
+
+/** A planned or generated image. Paths are site-relative (`public/` is the root). */
+export interface ImageRef {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface Spec {
+  label: string;
+  value: string;
+  unit?: string;
+}
+
+export interface ColorOption {
+  id: string;
+  name: string;
+  hex: string;
+  heroVariant: ImageRef;
+}
+
+export interface Trim {
+  id: string;
+  name: string;
+  priceDelta: number;
+  highlights: string[];
+}
+
+export interface CarModel {
+  slug: string;
+  name: string;
+  segment: CarSegment;
+  tagline: string;
+  thesis: string;
+  /** Starting price in USD. */
+  priceFrom: number;
+  hero: ImageRef;
+  /** 4:5 portrait crop used by the home lineup panels. */
+  lineup: ImageRef;
+  gallery: ImageRef[];
+  keySpecs: Spec[];
+  performanceSpecs: Spec[];
+  colors: ColorOption[];
+  trims: Trim[];
+  /** Story paragraphs, in reading order. */
+  story: string[];
+  /** Position in the lineup, ascending. */
+  order: number;
+}
