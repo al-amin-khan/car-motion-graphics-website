@@ -1,7 +1,7 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import { useRef, type ElementType } from "react";
+import { Fragment, useRef, type ElementType } from "react";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -18,15 +18,25 @@ export interface MaskTextProps {
   lineClassName?: string;
   /** Seconds before the reveal starts - sequences the beat after the boot. */
   delay?: number;
-  /** Seconds between lines. The design language asks for 60-90ms. */
+  /** Seconds between masked tokens. The design language asks for 60-90ms. */
   stagger?: number;
+  /**
+   * What each mask wraps: a whole line (default) or every word. Word masks
+   * give the manifesto its typographic beat.
+   */
+  split?: "line" | "word";
+  /**
+   * When the reveal plays: on mount (default, the hero) or scrubbed to the
+   * scroll position (the manifesto).
+   */
+  trigger?: "mount" | "scroll";
 }
 
 /**
- * Line-mask reveal: each line sits in an `overflow: hidden` track and rises
- * from below it. The server HTML is plain, fully readable text; the hidden
- * start state is only applied in the browser, right before the animation -
- * so no-JS and reduced-motion users always read the final state.
+ * Line- or word-mask reveal: each token sits in an `overflow: hidden` track
+ * and rises from below it. The server HTML is plain, fully readable text; the
+ * hidden start state is only applied in the browser, right before the
+ * animation - so no-JS and reduced-motion users always read the final state.
  */
 export function MaskText({
   as = "p",
@@ -35,6 +45,8 @@ export function MaskText({
   lineClassName,
   delay = 0,
   stagger = 0.09,
+  split = "line",
+  trigger = "mount",
 }: MaskTextProps) {
   registerGsap();
 
@@ -48,6 +60,27 @@ export function MaskText({
       const masked = root.current?.querySelectorAll("[data-mask-inner]");
       if (!masked?.length) return;
 
+      if (trigger === "scroll") {
+        gsap.fromTo(
+          masked,
+          { yPercent: 120 },
+          {
+            yPercent: 0,
+            duration: 1.2,
+            ease: "expo.out",
+            stagger,
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top 85%",
+              end: "bottom 45%",
+              // Slight lag behind the scroll: the mass of the type.
+              scrub: 1,
+            },
+          },
+        );
+        return;
+      }
+
       gsap.from(masked, {
         yPercent: 120,
         duration: 1.2,
@@ -58,7 +91,7 @@ export function MaskText({
     },
     {
       scope: root,
-      dependencies: [reducedMotion, delay, stagger],
+      dependencies: [reducedMotion, delay, stagger, split, trigger],
       revertOnUpdate: true,
     },
   );
@@ -67,21 +100,42 @@ export function MaskText({
 
   return (
     <Tag ref={root} className={className}>
-      {lines.map((line, index) => (
-        // The bottom padding/negative margin pair keeps descenders (commas,
-        // g, y) from being clipped by the mask track.
-        <span
-          key={index}
-          className="block overflow-hidden pb-[0.12em] -mb-[0.12em]"
-        >
+      {lines.map((line, index) =>
+        split === "word" ? (
           <span
-            data-mask-inner
+            key={index}
             className={["block", lineClassName].filter(Boolean).join(" ")}
           >
-            {line}
+            {line
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((word, wordIndex, words) => (
+                <Fragment key={wordIndex}>
+                  {/* The padding/negative-margin pair keeps descenders from
+                      being clipped by the mask track. */}
+                  <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
+                    <span data-mask-inner className="inline-block">
+                      {word}
+                    </span>
+                  </span>
+                  {wordIndex < words.length - 1 ? " " : null}
+                </Fragment>
+              ))}
           </span>
-        </span>
-      ))}
+        ) : (
+          <span
+            key={index}
+            className="block overflow-hidden pb-[0.12em] -mb-[0.12em]"
+          >
+            <span
+              data-mask-inner
+              className={["block", lineClassName].filter(Boolean).join(" ")}
+            >
+              {line}
+            </span>
+          </span>
+        ),
+      )}
     </Tag>
   );
 }

@@ -13,7 +13,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   imagery blocked - ADR 0006) and the WebGL foundation (Task 9: lazy
   `CanvasHost`, `GrainField`, device tiers - ADR 0007) is in place. M2 opened
   with the home showpiece's first two beats: the boot sequence and the Arrival
-  hero (Task 10).
+  hero (Task 10); the Manifesto and the Lineup followed (Task 11).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -76,6 +76,15 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       still blocked (ADR 0006), so the plate is designed around type, atmosphere
       and the alt copy: a declared image that fails to load keeps the layout and
       the alt text. Test-first in `tests/e2e/hero.spec.ts`.
+- [x] Task 11: home showpiece beats 3-4 - `Manifesto` (full-bleed type
+      statements, word-mask reveals scrubbed to scroll, alternating sans and
+      serif italic) and `Lineup` (pinned horizontal track: one panel per model
+      with index, name, segment and one stat, each panel linking to
+      `/models/[slug]`, hover light sweep, keyboard focus scrolling the pin to
+      the focused card). `MaskText` grew `split="word"` and `trigger="scroll"`
+      instead of duplicating the mask logic. The pin distance is the track's
+      measured overflow, never a hardcoded number; reduced motion stacks the
+      panels with no pin. Test-first in `tests/e2e/lineup.spec.ts`.
 
 ## In flight
 
@@ -89,8 +98,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 1. Generate the car imagery when an image model is available (prompt bible and
    inventory are ready; see `docs/CONTENT.md` and ADR 0006).
-2. M2: the remaining home-showpiece beats (manifesto, lineup, aerodynamics,
-   cabin, performance, light field, invitation).
+2. M2: the remaining home-showpiece beats (aerodynamics, cabin, performance,
+   light field, invitation).
 
 ## How to verify current state
 

@@ -1,0 +1,339 @@
+"use client";
+
+import { useGSAP } from "@gsap/react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState, type FocusEvent } from "react";
+import { SectionLabel } from "@/components/ui/SectionLabel";
+import type { CarModel, ImageRef } from "@/content/models";
+import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+
+const SEGMENT_LABEL: Record<CarModel["segment"], string> = {
+  hypercar: "Hypercar",
+  sedan: "Sedan",
+  suv: "SUV",
+  gt: "Grand Tourer",
+};
+
+/** Shared panel height in motion mode: tall enough to feel cinematic, short
+ * enough that the header, track and progress rule share one viewport (the
+ * minimum stays under a short laptop viewport). */
+const PANEL_HEIGHT = "h-[62svh] max-h-[680px] min-h-[360px]";
+
+function Arrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-4 w-4 shrink-0 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out-expo)] group-hover:translate-x-1 motion-reduce:transition-none"
+    >
+      <path
+        d="M4 12h15m-5-5 5 5-5 5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
+/**
+ * The panel image. Car imagery is still blocked (ADR 0006), so the panel is
+ * designed around atmosphere, the index and the alt copy: a declared image
+ * that fails to load keeps the panel - and the alt text - intact.
+ */
+function PanelMedia({ image }: { image: ImageRef }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <div aria-hidden="true" className="absolute inset-0">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_85%,rgba(200,180,140,0.16),transparent_70%)]" />
+        <div className="absolute inset-x-[14%] bottom-[34%] h-px bg-gradient-to-r from-transparent via-champagne/40 to-transparent" />
+      </div>
+
+      {failed ? (
+        <p className="absolute inset-x-5 top-16 text-[0.625rem] leading-relaxed tracking-[0.08em] text-mist/80 md:inset-x-6">
+          {image.alt}
+        </p>
+      ) : (
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          sizes="(max-width: 768px) 78vw, 460px"
+          className="object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          onError={() => setFailed(true)}
+        />
+      )}
+
+      {/* Legibility scrim, then the hover light sweep. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 -left-full w-full -skew-x-12 bg-gradient-to-r from-transparent via-glow/15 to-transparent transition-transform duration-[var(--dur-cinematic)] ease-[var(--ease-out-expo)] group-hover:translate-x-[300%] motion-reduce:hidden"
+      />
+    </div>
+  );
+}
+
+/**
+ * The Lineup - beat 4 of the home choreography.
+ *
+ * A pinned horizontal track: one panel per model (index, name, segment, one
+ * stat), each a link to its model page. The pin's scroll distance and the
+ * track's translateX come from the measured panel widths, never a hardcoded
+ * number, so the section stays correct at any viewport.
+ *
+ * Motion discipline: only `x` (transform) and the progress rule's scaleX
+ * animate; hover is a bounded image scale plus a light sweep.
+ *
+ * Reduced motion: no pin, no track translation - the panels stack vertically,
+ * all visible, and the section flows like ordinary content.
+ */
+export function Lineup({ models }: { models: readonly CarModel[] }) {
+  registerGsap();
+
+  const section = useRef<HTMLElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLUListElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
+  const pin = useRef<ScrollTrigger | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      if (reducedMotion) return;
+
+      const trackEl = track.current;
+      const viewportEl = viewport.current;
+      if (!trackEl || !viewportEl) return;
+
+      // The horizontal overflow is the entire pin distance: one pixel of
+      // scroll moves the track one pixel, so the mapping feels physical.
+      const distance = () =>
+        Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth);
+
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: section.current,
+          start: "top top",
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+      pin.current = timeline.scrollTrigger ?? null;
+
+      timeline.to(trackEl, { x: () => -distance(), ease: "none" }, 0);
+      if (progress.current) {
+        timeline.fromTo(
+          progress.current,
+          { scaleX: 0 },
+          { scaleX: 1, ease: "none" },
+          0,
+        );
+      }
+
+      // Panel widths depend on the webfonts: remeasure once they settle.
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+      return () => {
+        pin.current = null;
+      };
+    },
+    {
+      scope: section,
+      dependencies: [reducedMotion],
+      revertOnUpdate: true,
+    },
+  );
+
+  /**
+   * Tabbing to a panel far down the track scrolls the pin to it, so keyboard
+   * focus is never left off-screen. Card offsets are layout values (transforms
+   * do not affect them), so the target is stable whatever the track's current
+   * translate is.
+   */
+  function revealPanel(event: FocusEvent<HTMLAnchorElement>) {
+    const trigger = pin.current;
+    const trackEl = track.current;
+    const viewportEl = viewport.current;
+    const card = event.currentTarget.closest<HTMLElement>("[data-lineup-card]");
+    if (reducedMotion || !trigger || !trackEl || !viewportEl || !card) return;
+
+    const maxX = Math.max(1, trackEl.scrollWidth - viewportEl.clientWidth);
+    const centered =
+      card.offsetLeft - (viewportEl.clientWidth - card.offsetWidth) / 2;
+    const ratio = Math.min(1, Math.max(0, centered / maxX));
+
+    window.scrollTo({
+      top: trigger.start + ratio * (trigger.end - trigger.start),
+    });
+  }
+
+  return (
+    <section
+      ref={section}
+      data-lineup=""
+      className="relative border-t border-graphite/40 bg-ink"
+    >
+      <h2 className="sr-only">The Lineup</h2>
+
+      <div
+        className={
+          reducedMotion
+            ? "py-20 md:py-28"
+            : "flex h-svh flex-col justify-between pb-6 pt-24"
+        }
+      >
+        <header className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-8 px-6 md:px-12">
+          <SectionLabel index="03">The Lineup</SectionLabel>
+          <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
+            {String(models.length).padStart(2, "0")} Models
+          </p>
+        </header>
+
+        <div
+          ref={viewport}
+          className={
+            reducedMotion
+              ? "mx-auto mt-14 w-full max-w-[1600px] px-6 md:mt-16 md:px-12"
+              : // `clip`, not `hidden`: a hidden overflow box is still
+                // programmatically scrollable, and the browser's native focus
+                // scrolling would shift the track out from under the pin math.
+                "overflow-clip"
+          }
+        >
+          <ul
+            ref={track}
+            data-lineup-track=""
+            className={
+              reducedMotion
+                ? "flex flex-col items-stretch gap-10"
+                : "flex w-max items-stretch gap-6 px-6 md:gap-10 md:px-12"
+            }
+          >
+            {models.map((model, index) => {
+              const stat = model.keySpecs[0];
+
+              return (
+                <li
+                  key={model.slug}
+                  data-lineup-card=""
+                  className={[
+                    "group relative overflow-hidden border border-graphite/60 bg-ink",
+                    "transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/40",
+                    "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-champagne",
+                    reducedMotion
+                      ? "w-full max-w-xl"
+                      : `${PANEL_HEIGHT} w-[min(78vw,460px)] shrink-0`,
+                  ].join(" ")}
+                >
+                  <div
+                    className={[
+                      "relative flex flex-col justify-end",
+                      reducedMotion ? "aspect-[4/5] w-full" : "h-full w-full",
+                    ].join(" ")}
+                  >
+                    <PanelMedia image={model.lineup} />
+
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-5 top-5 z-10 text-[0.6875rem] uppercase tracking-[0.3em] tabular-nums text-champagne md:left-6 md:top-6"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <div className="z-10 p-5 md:p-6">
+                      <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
+                        {SEGMENT_LABEL[model.segment]}
+                      </p>
+                      <h3 className="mt-2 text-3xl font-light tracking-tight text-porcelain md:text-4xl">
+                        {/* The heading is the link; its ::after stretches the
+                            hit area over the whole panel. The accessible name
+                            stays short and matches the visible label, and the
+                            supporting copy outside the link never pollutes it. */}
+                        <Link
+                          href={`/models/${model.slug}`}
+                          data-lineup-panel=""
+                          aria-label={`${model.name}, ${SEGMENT_LABEL[model.segment]}`}
+                          onFocus={revealPanel}
+                          className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                        >
+                          {model.name}
+                        </Link>
+                      </h3>
+                      {stat ? (
+                        <p className="mt-3 flex items-baseline gap-2 text-sm text-mist">
+                          <span className="tabular-nums text-champagne">
+                            {stat.value}
+                            {stat.unit ? ` ${stat.unit}` : ""}
+                          </span>
+                          <span>{stat.label}</span>
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+
+            {reducedMotion ? (
+              <li className="pt-2">
+                <Link
+                  href="/models"
+                  className="group inline-flex items-center gap-4 border-b border-champagne/40 pb-2 text-sm uppercase tracking-[0.3em] text-porcelain transition-colors duration-[var(--dur-fast)] hover:text-glow"
+                >
+                  View all models
+                  <Arrow />
+                </Link>
+              </li>
+            ) : (
+              <li
+                className={`${PANEL_HEIGHT} w-[min(60vw,280px)] shrink-0`}
+              >
+                <Link
+                  href="/models"
+                  className="group flex h-full w-full flex-col items-start justify-between border border-graphite/60 bg-obsidian p-5 transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/40 md:p-6"
+                >
+                  <span className="text-[0.6875rem] uppercase tracking-[0.3em] text-champagne">
+                    The lineup
+                  </span>
+                  <span className="flex w-full items-end justify-between gap-6">
+                    <span className="text-2xl font-light leading-tight tracking-tight text-porcelain md:text-3xl">
+                      View all
+                      <br />
+                      models
+                    </span>
+                    <Arrow />
+                  </span>
+                </Link>
+              </li>
+            )}
+          </ul>
+        </div>
+
+        {reducedMotion ? null : (
+          <div className="mx-auto flex w-full max-w-[1600px] items-center gap-6 px-6 md:px-12">
+            <div className="relative h-px flex-1 overflow-hidden bg-graphite">
+              <div
+                ref={progress}
+                className="absolute inset-0 origin-left scale-x-0 bg-champagne"
+              />
+            </div>
+            <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
+              Scroll
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

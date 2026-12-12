@@ -16,13 +16,16 @@ test.describe("arrival hero", () => {
   test("renders the headline and the supporting hero copy", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.locator("[data-arrival]")).toBeVisible();
+    const hero = page.locator("[data-arrival]");
+    await expect(hero).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 1, name: "Silence, in motion." }),
     ).toBeVisible();
 
+    // Scoped to the hero: other sections legitimately reuse short words
+    // like "Scroll".
     for (const copy of HERO_COPY) {
-      await expect(page.getByText(copy, { exact: true })).toBeVisible();
+      await expect(hero.getByText(copy, { exact: true })).toBeVisible();
     }
   });
 
@@ -32,7 +35,10 @@ test.describe("arrival hero", () => {
     await page.goto("/");
 
     // ScrollTrigger wraps the pinned section in a spacer of its own height.
-    await expect(page.locator(".pin-spacer")).toHaveCount(1);
+    // (Other sections pin too, so scope the assertion to the Arrival.)
+    await expect(
+      page.locator(".pin-spacer").filter({ has: page.locator("[data-arrival]") }),
+    ).toHaveCount(1);
   });
 
   test("reduced motion shows every hero line without scrolling, no pin, no boot", async ({
@@ -46,8 +52,9 @@ test.describe("arrival hero", () => {
       page.getByRole("heading", { level: 1, name: "Silence, in motion." }),
     ).toBeInViewport();
 
+    const hero = page.locator("[data-arrival]");
     for (const copy of HERO_COPY) {
-      await expect(page.getByText(copy, { exact: true })).toBeInViewport();
+      await expect(hero.getByText(copy, { exact: true })).toBeInViewport();
     }
 
     // No pin spacer: the static states variant must not leave dead scroll space.
