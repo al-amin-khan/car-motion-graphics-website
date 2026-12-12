@@ -129,9 +129,11 @@ function Field({ id, label, error, hint, children }: FieldProps) {
  * errors can be rendered in-place, but every message comes from the control's
  * `validity` state. Errors are linked to their field with `aria-describedby`,
  * the field carries `aria-invalid`, and an error summary receives focus on a
- * failed submit with links that focus each offending field. A valid submit
- * lands on the static confirmation state - there is no backend, only the
- * documented `submitReservation` seam.
+ * failed submit with links that focus each offending field. The summary and the
+ * form-level error are focused, not live regions: an element that is both
+ * `role="alert"` and focused is announced twice. A valid submit lands on the
+ * static confirmation state - there is no backend, only the documented
+ * `submitReservation` seam.
  */
 export function ReserveForm({
   models,
@@ -297,8 +299,6 @@ export function ReserveForm({
         <div
           ref={(node) => focusIfPending("summary", node)}
           data-error-summary=""
-          role="alert"
-          aria-labelledby="reserve-error-summary-title"
           tabIndex={-1}
           className="border border-[#e0a48c]/40 bg-[#e0a48c]/[0.06] p-6"
         >
@@ -419,7 +419,6 @@ export function ReserveForm({
         <p
           ref={(node) => focusIfPending("form-error", node)}
           tabIndex={-1}
-          role="alert"
           className={`border border-[#e0a48c]/40 bg-[#e0a48c]/[0.06] p-4 text-sm ${ERROR_TEXT_CLASSES}`}
         >
           {formError}

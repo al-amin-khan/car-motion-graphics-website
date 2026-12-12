@@ -113,7 +113,12 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (reducedMotion) {
+        // A pin torn down when the preference flips can leave the track's
+        // inline transform behind; reduced motion must be plain flow.
+        if (track.current) gsap.set(track.current, { clearProps: "transform" });
+        return;
+      }
 
       const trackEl = track.current;
       const viewportEl = viewport.current;
@@ -238,7 +243,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                   className={[
                     "group relative overflow-hidden border border-graphite/60 bg-ink",
                     "transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/40",
-                    "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-champagne",
+                    "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champagne",
                     reducedMotion
                       ? "w-full max-w-xl"
                       : `${PANEL_HEIGHT} w-[min(78vw,460px)] shrink-0`,

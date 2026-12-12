@@ -79,6 +79,7 @@ export function Invitation() {
           >
             <div
               ref={rule}
+              data-invitation-rule=""
               aria-hidden="true"
               className="h-px w-full origin-left bg-champagne/40"
             />

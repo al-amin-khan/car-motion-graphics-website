@@ -194,7 +194,7 @@ export function ConfigPreview({
                   return (
                     <label
                       key={option.id}
-                      className="flex cursor-pointer items-center gap-4 border-b border-graphite/50 py-4"
+                      className="flex cursor-pointer items-center gap-4 border-b border-graphite/50 py-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champagne"
                     >
                       <input
                         type="radio"
@@ -202,7 +202,7 @@ export function ConfigPreview({
                         value={option.id}
                         checked={checked}
                         onChange={() => setTrimId(option.id)}
-                        className="size-3 shrink-0 appearance-none rounded-full border border-graphite checked:border-champagne checked:bg-champagne"
+                        className="size-3 shrink-0 appearance-none rounded-full border border-graphite checked:border-champagne checked:bg-champagne focus-visible:outline-none"
                       />
                       <span className="min-w-0 flex-1">
                         <span

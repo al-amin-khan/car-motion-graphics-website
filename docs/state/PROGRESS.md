@@ -24,7 +24,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   per-route metadata, JSON-LD, sitemap and robots) closed M4.
   M5 opened with the performance pass (Task 20): the Three.js and Motion
   chunks are off the first load, the grain is CSS, device tiers are scored
-  and the Lighthouse budgets are enforced.
+  and the Lighthouse budgets are enforced. The accessibility pass (Task 21)
+  followed: the axe scan covers every public route and the reduced-motion
+  home walkthrough.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -255,6 +257,21 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       into lite), and added `tests/e2e/lite.spec.ts`: at 390 px with 2 cores
       and 2 GB no canvas ever mounts on home or a model page, the
       Arrival/Aerodynamics pins are gone and the Lineup keeps its one pin.
+- [x] Task 21: the accessibility pass. The axe scan covers every public route
+      (`/`, `/models`, `/models/aeon`, `/models/lucent`, `/marque`,
+      `/reserve`, a real unknown URL for the 404) and the home page under
+      reduced motion; a reduced-motion walkthrough keeps every pinned/scrubbed
+      beat in its final state - no pin spacers or dead scroll space, no
+      leftover track transform, masks at rest, the technical drawing complete,
+      the cabin open, final counters, the invitation rule untouched - and each
+      beat is reachable and not vertically clipped. Fixed the recorded debts:
+      model cards and lineup panels ring on keyboard focus only
+      (`has-[:focus-visible]`, never on mouse click), the trim radios get the
+      same row ring as the wheel options, and the reserve error summary is
+      focused without `role="alert"` so it is announced once. The keyboard
+      focus rings for the model card, trim radio and lineup panel are pinned
+      in `tests/e2e/a11y.spec.ts`. Contrast passes AA on every route (axe,
+      including champagne on obsidian and the 10 px small print).
 
 ## In flight
 
@@ -263,7 +280,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M5 continues: Tasks 21-22 (the quality pass).
+1. M5 continues: Task 22 (the quality pass).
 
 ## How to verify current state
 

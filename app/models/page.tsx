@@ -63,7 +63,7 @@ export default async function ModelsPage() {
               className={[
                 "group relative",
                 EDITORIAL_SPANS[index % EDITORIAL_SPANS.length],
-                "focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-champagne",
+                "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-champagne",
               ].join(" ")}
             >
               <ModelCard model={model} index={index} />
