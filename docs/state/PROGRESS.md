@@ -4,10 +4,10 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
-- Phase: planning - design document drafted, under builder-check review, not yet approved.
+- Phase: planning - design document reviewed by a fresh-context builder, awaiting user approval.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
-- Design: DRAFT (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`),
-  awaiting the fresh-context builder check, then user approval.
+- Design: REVIEWED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`),
+  builder check complete (imagery pipeline question resolved in section 13.1).
 
 ## Done
 
@@ -20,14 +20,13 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## In flight
 
-- [ ] Builder check on the design document (fresh-context subagent review).
+- [ ] User approval of the design document.
 
 ## Next
 
-1. Fold the builder-check findings into the design document.
-2. User approves the design document.
-3. Invoke the writing-plans skill; produce the implementation plan.
-4. Start the build: M0 foundation (Next.js scaffold, Tailwind v4 tokens, fonts, shell).
+1. User approves the design document.
+2. Invoke the writing-plans skill; produce the implementation plan.
+3. Start the build: M0 foundation (Next.js scaffold, Tailwind v4 tokens, fonts, shell).
 
 ## How to verify current state
 

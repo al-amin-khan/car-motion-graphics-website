@@ -1,7 +1,7 @@
 # VEYRA Brand Site - Design Document
 
 - Date: 2026-12-12
-- Status: DRAFT - awaiting builder review, then user approval
+- Status: REVIEWED - builder check passed (one question resolved), awaiting user approval
 - Intent: `docs/intent/2026-12-12-veyra-brand-site.md`
 
 A builder with no access to the original conversation should be able to plan and execute
@@ -254,6 +254,26 @@ interface CarRepository {
 `LocalCarRepository` reads `content/models/*.ts`. A future `CmsCarRepository` implements
 the same interface; no component changes.
 
+### 13.1 Imagery pipeline (the car assets)
+
+- **Source:** the agent's image-generation tool in this environment (`generate_image`),
+  art-directed by the prompt bible in `docs/CONTENT.md`. Real photography is a later
+  swap-in through the same `ImageRef` seam.
+- **Slots and ratios:** model hero 16:9 master (+ 4:5 mobile crop), lineup panels 4:5
+  portrait, gallery 4:5 and 16:9, interior 16:9, color variants 2-3 per model maximum
+  (drift risk grows with every variant).
+- **Consistency loop:** generate a master key view per model first. Every other image
+  reuses the identical car-description block, lighting block and palette block from the
+  prompt bible. Variants are compared side by side in a contact sheet (`docs/media-review/`)
+  and regenerated when silhouette or proportion drifts. The user reviews the final set.
+- **Compositing:** images are generated on dark studio backgrounds so the car can be
+  masked as a cutout for the handoff and light-sweep layers; where masking fails, the
+  section falls back to a framed plate with atmospheric WebGL instead of a cutout.
+- **Fallback if generation is unavailable or drifts unacceptably:** the motion core
+  degrades gracefully to WebGL atmosphere plus SVG technical silhouettes, with fewer
+  color variants and no per-color hero crossfade. This degradation is documented, never
+  silent.
+
 ## 14. Architecture
 
 ```
@@ -336,14 +356,18 @@ docs/CONTENT.md               voice rules + image prompt bible
 
 Protocol: every meaningful change updates `PROGRESS.md`; every architecture-level choice
 gets an ADR; commits are conventional and atomic; the repo is always resumable from
-`main`. A specialized project skill (`veyra-motion`) may be packaged from
-`docs/design-system/MOTION.md` during the build if it proves useful.
+`main`. Git tooling enforces this: **Lefthook** (`lefthook.yml`) runs hooks (commit-msg now;
+lint/typecheck/test once the toolchain exists), **Cocogitto** (`cog.toml`) verifies
+conventional commits and owns versioning and the changelog, `.gitattributes` normalizes
+LF, `.editorconfig` and `.gitmessage` keep the repo uniform. A specialized project skill
+(`veyra-motion`) may be packaged from `docs/design-system/MOTION.md` during the build if
+it proves useful.
 
 ## 19. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
-| Generated car images look inconsistent | Prompt bible, fixed palette/lighting/angle language, reuse a master composition; accept and art-direct variation |
+| Generated car images look inconsistent | Prompt bible, fixed palette/lighting/angle language, master composition per model, contact-sheet review, regenerate on drift (section 13.1) |
 | Scroll jank | GPU-only properties, scrub lag tuning, mobile lite mode, profiling in browser |
 | GSAP + Next hydration issues | Client islands, no SSR of animated initial states, `useGSAP` cleanup |
 | Shared-element transition brittleness | One geometry utility, View Transitions primary + overlay fallback, Playwright coverage |
@@ -370,6 +394,8 @@ gets an ADR; commits are conventional and atomic; the repo is always resumable f
 - Home beats and their order (section 11). Model page anatomy (section 12).
 - View Transitions API + overlay fallback for the handoff (section 7.4).
 - Content as local TS behind a repository interface (section 7.3).
+- Imagery via the environment's image-generation tool with a documented fallback
+  (section 13.1).
 - Testing tools: Vitest + Playwright + axe + Lighthouse.
 
 These are marked "my call"; override any of them before approval if you disagree.
