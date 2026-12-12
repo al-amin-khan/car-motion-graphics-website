@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * VEYRA design tokens.
+ *
+ * One accent: champagne. Base: obsidian. Text: porcelain.
+ * Motion is mirrored in `lib/motion/tokens.ts` - keep both in sync.
+ */
+@theme {
+  /* Brand palette (design doc 9.1) */
+  --color-obsidian: #0a0b0d; /* page base */
+  --color-ink: #101215; /* raised surface */
+  --color-graphite: #1a1d21; /* borders, cards */
+  --color-porcelain: #f4f1ea; /* primary text */
+  --color-mist: #a7a9ac; /* secondary text */
+  --color-champagne: #c8b48c; /* the one accent */
+  --color-glow: #e8dcc2; /* hover/active accent */
+
+  /* Semantic aliases */
+  --color-background: var(--color-obsidian);
+  --color-foreground: var(--color-porcelain);
+
+  /* Typography - wired from next/font in app/layout.tsx */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, "Times New Roman",
+    serif;
+
+  /* Motion durations (ms) - design doc 9.3 */
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+  --dur-cinematic: 1200ms;
+
+  /* Motion easing - long ease-outs, never back/elastic */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: dark;
+    height: 100%;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    min-height: 100%;
+    background-color: var(--color-obsidian);
+    color: var(--color-porcelain);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-obsidian);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-champagne);
+    outline-offset: 2px;
+  }
 }

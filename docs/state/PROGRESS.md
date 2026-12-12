@@ -4,8 +4,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
-- Phase: M0 foundation in progress - Next.js scaffold landed (Task 1). Next: tokens,
-  fonts, layout shell, QA pipeline.
+- Phase: M0 foundation in progress - Next.js scaffold (Task 1) and design tokens,
+  fonts, global styles + unit-test runner (Task 2) landed. Next: motion runtime,
+  content model, UI primitives, chrome, QA pipeline.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -25,15 +26,18 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - [x] Implementation plan committed; execution method: subagent-driven.
 - [x] M0 Task 1: Next.js app scaffolded at the repo root (Next 16.5.1, React 19.3.1,
       Tailwind v4.3.3, Turbopack) and `pnpm build` passes.
+- [x] M0 Task 2: design tokens in `app/globals.css` (Tailwind v4 `@theme`) mirrored in
+      `lib/motion/tokens.ts`; Geist + Instrument Serif via `next/font`; global styles;
+      Vitest unit-test runner (`pnpm test`) with the first token test.
 
 ## In flight
 
-- [ ] M0 continues: design tokens and fonts (Task 2), motion runtime (Task 3), content
-      model (Task 4), UI primitives (Task 5), chrome (Task 6), QA pipeline (Task 7).
+- [ ] M0 continues: motion runtime (Task 3), content model (Task 4), UI primitives
+      (Task 5), chrome (Task 6), QA pipeline (Task 7).
 
 ## Next
 
-1. M0: Tailwind v4 tokens, fonts, shell, QA pipeline.
+1. M0: motion runtime, content model, UI primitives, chrome, QA pipeline.
 2. M1: brand system, content model and the four car models.
 
 ## How to verify current state
@@ -41,8 +45,10 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - `git log --oneline` - history with one commit per state change.
 - `docs/` - intent, design, decisions, design system, content bible.
 - `pnpm build` - the Next.js app builds.
+- `pnpm test` - the Vitest unit tests pass.
 
 ## Decisions so far
 
 See the design document sections 7 and 21, and `docs/decisions/` for ADRs:
-`0001-stack-versions.md` records the resolved Next.js/React/Tailwind versions.
+`0001-stack-versions.md` records the resolved Next.js/React/Tailwind versions,
+`0002-unit-test-tooling.md` records the Vitest/Testing Library versions.

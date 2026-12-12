@@ -54,4 +54,11 @@ Read it first, then follow the read order below before touching code.
 
 ## Commands
 
-(Filled in as the build lands - see `docs/state/PROGRESS.md` for current status.)
+- `pnpm dev` - dev server (Turbopack).
+- `pnpm build` - production build.
+- `pnpm start` - serve the production build.
+- `pnpm lint` - ESLint over the repo.
+- `pnpm test` - unit tests (Vitest, files in `tests/unit/`).
+
+More gates (typecheck, e2e, CI) land with the QA pipeline task - see
+`docs/state/PROGRESS.md` for current status.
