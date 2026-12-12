@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ConfigPreview } from "@/components/model/ConfigPreview";
 import { Gallery } from "@/components/model/Gallery";
 import { ModelHero } from "@/components/model/ModelHero";
+import { SpecGrid } from "@/components/model/SpecGrid";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { localCars } from "@/lib/cars";
 
@@ -44,7 +46,8 @@ export async function generateMetadata(
 
 /**
  * The model detail page - this task's slice of the anatomy in design §12:
- * the hero (name, segment, price-from, key specs), the story, and the gallery.
+ * the hero (name, segment, price-from, key specs), the story, the gallery,
+ * the performance spec grid and the static configuration preview.
  * Content comes from the repository; an unknown slug is the cinematic 404.
  */
 export default async function ModelPage(props: ModelPageProps) {
@@ -100,6 +103,10 @@ export default async function ModelPage(props: ModelPageProps) {
       </section>
 
       <Gallery model={model} />
+
+      <SpecGrid model={model} />
+
+      <ConfigPreview model={model} mode="static" />
     </article>
   );
 }

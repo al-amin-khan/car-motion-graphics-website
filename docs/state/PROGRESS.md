@@ -16,8 +16,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   hero (Task 10); the Manifesto and the Lineup followed (Task 11), the
   technical beats - Aerodynamics, the Cabin and Performance - followed
   (Task 12), and the Light Field and the Invitation closed M2 (Task 13). The
-  home page is complete. M3 opened with the Models index (Task 14) and the
-  model detail pages followed (Task 15).
+  home page is complete. M3 opened with the Models index (Task 14), the
+  model detail pages followed (Task 15), and the spec grid + configuration
+  preview landed on them (Task 16).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -161,6 +162,19 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       Note: under Cache Components an unknown slug is a soft 404 (the 404 UI
       plus a noindex tag on a streamed 200), as Next documents; a hard 404
       would need a Proxy-level slug check.
+- [x] Task 16: specs and configuration preview - `components/model/SpecGrid.tsx`
+      (the performance figures as a semantic `<dl>`: `dt` label, `dd` tabular
+      value, champagne unit, one CSS-only hairline flourish; a server
+      component) and `components/model/ConfigPreview.tsx` (the client island:
+      stacked paint layers crossfaded by opacity, `ColorSwatch` selection,
+      trim radios driving `priceFrom + priceDelta` as USD, a three-option
+      wheel list, and the `ConfiguratorMode` seam - `"static"` today,
+      `"gltf"` reserved, no canvas in either). A missing colour variant keeps
+      the plate's declared aspect ratio and its alt copy (ADR 0006); the
+      crossfade is `motion-reduce` aware. Wired into `/models/[slug]` after the
+      gallery. Wheel options are presentation-only local data until the GLTF
+      configurator owns real wheel geometry. Test-first in
+      `tests/unit/config-preview.test.tsx`.
 
 ## In flight
 
@@ -169,8 +183,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M3 continues: the car handoff transitions (Task 17) and the configuration
-   preview (Task 16).
+1. M3 continues: the car handoff transitions (Task 17), then the Marque and
+   Reserve pages (Task 18), the SEO surface (Task 19), and the performance,
+   accessibility and release passes (Tasks 20-22).
 
 ## How to verify current state
 
