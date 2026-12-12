@@ -210,6 +210,22 @@ describe("CanvasHost", () => {
     expect(props.dpr).toEqual([1, 2]);
   });
 
+  it("keeps the decorative canvas from capturing pointer events", () => {
+    installMatchMedia(false);
+    renderWithMotion(
+      <CanvasHost>
+        <div />
+      </CanvasHost>,
+    );
+
+    triggerIntersection();
+
+    // R3F's wrapper defaults to `pointer-events: auto` inline; the host must
+    // override it or the fixed grain canvas swallows every click on the page.
+    const props = canvasMock.mock.calls[0][0];
+    expect(props.style).toEqual({ pointerEvents: "none" });
+  });
+
   it("disconnects the observer on unmount", () => {
     installMatchMedia(false);
     const { unmount } = renderWithMotion(

@@ -78,11 +78,15 @@ export function CanvasHost({
       data-canvas-host=""
     >
       {active ? (
+        // R3F's wrapper div hard-codes `pointer-events: auto` inline; since it
+        // spreads `style` last, this override keeps every decorative canvas
+        // from swallowing clicks meant for the page beneath it.
         <Canvas
           dpr={DPR_RANGE}
           frameloop={frameloop}
           gl={CANVAS_GL_OPTIONS}
           fallback={null}
+          style={{ pointerEvents: "none" }}
         >
           {children}
         </Canvas>
