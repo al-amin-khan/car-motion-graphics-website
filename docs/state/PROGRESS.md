@@ -295,6 +295,17 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       command table, and deployment (import the repo in Vercel, `main` is
       production, the only env var is `NEXT_PUBLIC_SITE_URL`, no backend,
       no `vercel.json` needed).
+- [x] Final whole-branch review fixes. The model page gained its Reserve
+      CTA (`components/model/ReserveCTA.tsx`, section 06; Next moved to 07):
+      it links to `/reserve?model=<slug>` and the reserve form pre-selects
+      that model. `/reserve` reads `searchParams` (validated against the
+      repository) inside a Suspense boundary, so the route keeps its static
+      shell under Cache Components. `docs/design-system/` now exists -
+      TOKENS.md, MOTION.md and ART-DIRECTION.md, written from what the code
+      actually does. `.env` and `.env.*` are ignored, `.env.example` stays
+      tracked. Covered by `tests/e2e/model-page.spec.ts` (CTA click lands on
+      `/reserve?model=aeon` with Aeon selected) and `tests/e2e/reserve.spec.ts`
+      (a known `model` param pre-selects, an unknown one is ignored).
 
 ## In flight
 
