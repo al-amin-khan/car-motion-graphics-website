@@ -4,10 +4,10 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
-- Phase: planning - design document reviewed by a fresh-context builder, awaiting user approval.
+- Phase: planning - design APPROVED. Next: implementation plan, then M0.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
-- Design: REVIEWED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`),
-  builder check complete (imagery pipeline question resolved in section 13.1).
+- Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
+- Branching: `main` = deployment only (locally guarded), `develop` = integration.
 
 ## Done
 
@@ -17,16 +17,18 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - [x] Git repository initialized; docs committed.
 - [x] Professional git tooling: Lefthook hooks + Cocogitto conventional commits,
       `.gitattributes` (LF), `.editorconfig`, commit template.
+- [x] Builder check on the design; imagery pipeline question resolved.
+- [x] Design approved by the user.
+- [x] Branch model: `develop` created; local guards block commits/pushes on `main`.
 
 ## In flight
 
-- [ ] User approval of the design document.
+- [ ] Implementation plan (writing-plans), then M0 foundation.
 
 ## Next
 
-1. User approves the design document.
-2. Invoke the writing-plans skill; produce the implementation plan.
-3. Start the build: M0 foundation (Next.js scaffold, Tailwind v4 tokens, fonts, shell).
+1. Implementation plan committed.
+2. M0: Next.js scaffold, Tailwind v4 tokens, fonts, shell, CI workflow.
 
 ## How to verify current state
 

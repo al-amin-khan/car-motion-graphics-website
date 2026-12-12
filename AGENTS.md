@@ -17,6 +17,10 @@ Read it first, then follow the read order below before touching code.
 - Luxury-grade, weighty motion. Never gimmicky, never bouncy, never cheap.
 - Accessibility is not optional: reduced-motion paths, keyboard support, contrast.
 - Performance budgets are enforced, not aspirational (see design doc).
+- Next.js-first: follow official Next.js/React/Vercel guidance (server components by
+  default, streaming with Suspense, Cache Components where they pay, `next/font`,
+  `next/image`, the Metadata API). Verify APIs against current docs (`npx ctx7@latest`)
+  instead of memory, and use the latest stable versions for future-proof deployment.
 - Every non-trivial decision gets an ADR. Every session updates `docs/state/PROGRESS.md`.
 
 ## Commit discipline
@@ -24,6 +28,19 @@ Read it first, then follow the read order below before touching code.
 - Conventional commits. One milestone slice per commit.
 - Each commit that changes direction also updates `docs/state/PROGRESS.md` and, if needed, an ADR.
 - The repo must always be resumable from `main` alone.
+
+## Branching and releases
+
+- **main** is the deployment branch. It only receives merges from `develop` through a
+  pull request on the remote. Never commit or push to it directly.
+- **develop** is the integration branch. All work lands here first.
+- Work happens on short-lived branches: `feature/<slice>`, `fix/<slice>`, `docs/<slice>`,
+  branched from `develop`, merged back into `develop`.
+- Release flow: `develop` -> pull request -> all CI checks green -> merge on the remote ->
+  deploy from `main`.
+- Local guards (Lefthook) block commits on `main` and pushes to `main`. Server-side
+  protection (GitHub ruleset on `main`: no direct pushes, required PR + status checks)
+  must be configured as soon as a remote exists - it is the real lock.
 
 ## Git tooling
 

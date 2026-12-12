@@ -1,7 +1,7 @@
 # VEYRA Brand Site - Design Document
 
 - Date: 2026-12-12
-- Status: REVIEWED - builder check passed (one question resolved), awaiting user approval
+- Status: APPROVED by the user (2026-12-12)
 - Intent: `docs/intent/2026-12-12-veyra-brand-site.md`
 
 A builder with no access to the original conversation should be able to plan and execute
@@ -51,6 +51,9 @@ The motion is the product: every scroll should feel the mass, speed and silence 
 - Motion core: hybrid - photoreal car stills as truth, WebGL for atmosphere and abstract
   moments, SVG technical line-work for engineering beats.
 - Weighty premium motion language, no gimmicks.
+- Next.js philosophy is non-negotiable: server components by default, streaming with
+  Suspense, official framework patterns, latest stable versions verified against current
+  documentation at build time.
 - Windows dev environment; deploy target Vercel.
 
 ## 6. Audience and tone
@@ -308,6 +311,10 @@ tests/             unit (vitest), e2e (playwright)
 Rules:
 - Server components render content and pass data down; motion is isolated in client
   islands ("use client") with `useGSAP()` for scoped, auto-cleaned animations.
+- Follow official Next.js patterns: route segments, `generateStaticParams`, Metadata API,
+  `next/font`, `next/image`, Suspense boundaries around slow/dynamic parts, and Cache
+  Components where they measurably help. Verify each API against current docs (`ctx7`)
+  before use; never rely on training data for framework APIs.
 - No animation of layout properties. Transform/opacity/clip-path only (plus bounded
   filter use).
 - WebGL canvases mount only after their section is within ~1 viewport, DPR clamped to 2,
@@ -333,6 +340,21 @@ Rules:
 - Testing/quality gates: `tsc --noEmit`, ESLint, Vitest (repository, content schema),
   Playwright smoke (routes render, handoff works, reduced-motion path), axe scan,
   Lighthouse budget check. CI via GitHub Actions.
+
+### 16.1 Branching, QA gates and release model
+
+- `main` = deployment only. `develop` = integration. Short-lived branches per slice
+  (`feature/*`, `fix/*`, `docs/*`) merge into `develop`.
+- Every change must pass the gates before it reaches `develop`, and `develop` must be
+  green before a release PR.
+- Gate layers:
+  1. **pre-commit** (Lefthook): branch guard, format, lint, typecheck on staged files.
+  2. **pre-push** (Lefthook): branch guard, unit tests.
+  3. **CI on PR** (GitHub Actions): lint, typecheck, unit tests, Playwright e2e, axe
+     accessibility scan, Lighthouse budget, production build.
+- Release: PR `develop` -> `main`, all checks required, merge on the remote, deploy.
+- Local git guards block direct commits to `main` and pushes to `main`. The remote
+  ruleset is the authoritative lock and is configured when the remote is created.
 
 ## 17. Future seams (reserved now, not built)
 
