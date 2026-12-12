@@ -47,7 +47,10 @@ const FRAGMENT_SHADER = /* glsl */ `
     float diagonal = vUv.x * 0.72 + (1.0 - vUv.y) * 0.52;
     // The band travels across the frame as the section is scrubbed.
     float travel = mix(-0.45, 1.45, uProgress);
-    float band = exp(-pow((diagonal - travel) * 3.2, 2.0));
+    // Square by hand: GLSL leaves pow(x, y) undefined for x < 0, and the
+    // offset is negative over most of the frame.
+    float d = (diagonal - travel) * 3.2;
+    float band = exp(-d * d);
     // Light gathers toward the floor - it has a source, not a wash.
     float floor = smoothstep(0.0, 1.0, 1.0 - vUv.y);
     float vignette = 1.0 - smoothstep(0.3, 1.4, length(vUv - vec2(0.5, 0.72)));

@@ -112,7 +112,7 @@ export function Arrival({ model }: { model: CarModel }) {
           "relative z-10 mx-auto flex w-full max-w-[1600px] flex-col px-6 md:px-12",
           reducedMotion
             ? "gap-8 py-10"
-            : "h-svh justify-between pb-10 pt-24 md:pb-14",
+            : "h-svh justify-between pb-[clamp(1rem,4svh,3.5rem)] pt-[clamp(4rem,14svh,6rem)]",
         ].join(" ")}
       >
         <div
@@ -128,7 +128,7 @@ export function Arrival({ model }: { model: CarModel }) {
         <div
           className={[
             "flex flex-1 items-center justify-center",
-            reducedMotion ? "py-2" : "py-8",
+            reducedMotion ? "py-2" : "py-[clamp(0.5rem,3svh,2rem)]",
           ].join(" ")}
         >
           <div
@@ -138,7 +138,7 @@ export function Arrival({ model }: { model: CarModel }) {
               "relative aspect-[16/9] overflow-hidden border border-graphite/60 bg-ink/40",
               reducedMotion
                 ? "w-[min(92vw,880px,44svh)]"
-                : "w-[min(92vw,880px,56svh)]",
+                : "w-[min(92vw,880px,48svh)]",
             ].join(" ")}
           >
             {/* The atmosphere the car would sit in: always present, so a
@@ -176,9 +176,9 @@ export function Arrival({ model }: { model: CarModel }) {
             as="h1"
             lines={["Silence,", "in motion."]}
             delay={0.95}
-            className="text-[clamp(2.75rem,8vw,9rem)] font-light leading-[0.92] tracking-[-0.03em] text-porcelain"
+            className="text-[clamp(2.75rem,min(8vw,12svh),9rem)] font-light leading-[0.92] tracking-[-0.03em] text-porcelain"
           />
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <div className="mt-[clamp(0.75rem,2svh,1.5rem)] flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <p className="font-serif text-xl italic leading-snug text-mist md:text-2xl">
               {model.tagline}
             </p>
