@@ -22,6 +22,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   closed the M3 motion story (Task 17), the Marque and Reserve pages
   opened M4's secondary pages (Task 18), and the SEO surface (Task 19:
   per-route metadata, JSON-LD, sitemap and robots) closed M4.
+  M5 opened with the performance pass (Task 20): the Three.js and Motion
+  chunks are off the first load, the grain is CSS, device tiers are scored
+  and the Lighthouse budgets are enforced.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -224,6 +227,27 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       with sharp; model pages keep their hero as the social image.
       Test-first in `tests/e2e/seo.spec.ts` plus `tests/unit/seo.test.ts`.
       ADR 0008 records the site-URL strategy.
+- [x] Task 20: the performance pass, with Lighthouse before/after evidence.
+      `lib/motion/device.ts` became a scored capability tier (viewport, cores,
+      memory, DPR, data saver; `deviceLite()` at score >= 3) with a reactive
+      `useDeviceLite()`. `GrainField` is now pure CSS (a film-rate steps()
+      transform animation, no canvas or RAF, kept on lite devices and static
+      under reduced motion). The Three.js scenes are dynamic chunks:
+      `LightSweep` arms on scroll intent and `LightField` on approach
+      (`useNearViewport`), so Three.js/R3F no longer loads on first paint.
+      Framer Motion left the root layout: `PageTransition` is a CSS keyframe
+      and the handoff overlay is a lazy `HandoffOverlay` chunk. Lite devices
+      skip the pinned Arrival/Aerodynamics scrubs (Lineup keeps its pin
+      without smoothing). The hero image uses Next 16's `preload` +
+      `fetchPriority="high"`, `next.config.ts` enables AVIF before WebP, the
+      Light Field recomputes its particle count on resize, Playwright runs on
+      its own port (3100) so `reuseExistingServer` can never test a dev
+      server, CI caches the Playwright browser, and a mobile Lighthouse
+      config joins the desktop one with the numeric budgets as hard
+      assertions. Desktop script transfer 507 KB -> 227 KB (budget 256 KB),
+      LCP 686 -> 634 ms, score 98 -> 99; mobile script 502 -> 216 KB, TBT
+      660 -> 365 ms, score 83 -> 88, LCP 2.4 s (budget 4 s); wheel-scroll on
+      real GPU averaged 59.2 fps (p95 frame 16.8 ms). ADR 0009.
 
 ## In flight
 
@@ -232,7 +256,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M4 is complete (Tasks 18-19). Next: the M5 quality pass (Tasks 20-22).
+1. M5 continues: Tasks 21-22 (the quality pass).
 
 ## How to verify current state
 
@@ -257,4 +281,6 @@ two-variant cap and the documented generation fallback,
 `0007-webgl-foundation.md` records the lazy canvas host, R3F-owned disposal,
 the reduced-motion static grain and the device tiers (`deviceLite`),
 `0008-site-url-and-seo-surface.md` records the env-driven site URL and the SEO
-surface's absolute-URL and JSON-LD-serialization decisions.
+surface's absolute-URL and JSON-LD-serialization decisions,
+`0009-performance-pass.md` records the scored device tiers, the lazy Three.js
+scene modules and the CSS grain (superseding parts of 0007).

@@ -171,10 +171,11 @@ describe("CanvasHost", () => {
 
   it("skips WebGL on lite devices", () => {
     installMatchMedia(false);
-    const width = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", {
+    // Two cores puts the device below the motion tier (lib/motion/device.ts);
+    // a small viewport alone does not - capable phones keep their shaders.
+    Object.defineProperty(navigator, "hardwareConcurrency", {
       configurable: true,
-      value: 320,
+      value: 2,
     });
 
     try {
@@ -189,10 +190,7 @@ describe("CanvasHost", () => {
       expect(canvasMock).not.toHaveBeenCalled();
       expect(observers).toHaveLength(0);
     } finally {
-      Object.defineProperty(window, "innerWidth", {
-        configurable: true,
-        value: width,
-      });
+      delete (navigator as { hardwareConcurrency?: number }).hardwareConcurrency;
     }
   });
 
@@ -252,22 +250,20 @@ describe("GrainField", () => {
     expect(overlay).toHaveClass("pointer-events-none");
   });
 
-  it("shows a static grain instead of WebGL under reduced motion", () => {
+  it("renders the grain as CSS - no WebGL, ever", () => {
+    installMatchMedia(false);
+    const { container } = renderWithMotion(<GrainField />);
+
+    expect(container.querySelector("[data-grain-layer]")).not.toBeNull();
+    expect(canvasMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the grain but marks it static under reduced motion", () => {
     installMatchMedia(true);
     const { container } = renderWithMotion(<GrainField />);
 
-    triggerIntersection();
-
-    expect(canvasMock).not.toHaveBeenCalled();
+    expect(container.querySelector("[data-grain-layer]")).not.toBeNull();
     expect(container.querySelector("[data-static-grain]")).not.toBeNull();
-  });
-
-  it("mounts the animated grain canvas when motion is allowed", () => {
-    installMatchMedia(false);
-    renderWithMotion(<GrainField />);
-
-    triggerIntersection();
-
-    expect(canvasMock).toHaveBeenCalledTimes(1);
+    expect(canvasMock).not.toHaveBeenCalled();
   });
 });

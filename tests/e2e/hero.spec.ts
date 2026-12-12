@@ -41,6 +41,28 @@ test.describe("arrival hero", () => {
     ).toHaveCount(1);
   });
 
+  test("lite devices keep the entrance but skip the pinned scrub", async ({
+    page,
+  }) => {
+    // Two cores puts the device below the motion tier (lib/motion/device.ts).
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "hardwareConcurrency", {
+        configurable: true,
+        get: () => 2,
+      });
+    });
+    await page.goto("/");
+
+    await expect(page.locator("[data-arrival]")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Silence, in motion." }),
+    ).toBeVisible();
+    // No pin spacer: the scrub timeline collapses on a lite device.
+    await expect(
+      page.locator(".pin-spacer").filter({ has: page.locator("[data-arrival]") }),
+    ).toHaveCount(0);
+  });
+
   test("reduced motion shows every hero line without scrolling, no pin, no boot", async ({
     page,
   }) => {

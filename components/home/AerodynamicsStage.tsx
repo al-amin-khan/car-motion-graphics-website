@@ -3,6 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
 import type { Spec } from "@/content/models/types";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -81,11 +82,18 @@ export function AerodynamicsStage({
   const progress = useRef<HTMLDivElement>(null);
   const calloutEls = useRef<Array<HTMLDivElement | null>>([]);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
+  /** No pin, no scrub: the drawing is simply complete. */
+  const staticMode = reducedMotion || lite;
   const annotations = buildCallouts(drag);
 
   useGSAP(
     () => {
       if (reducedMotion) return;
+      // Lite devices skip the pinned draw: the profile stays in its final,
+      // fully inked state and every callout visible - the same composition
+      // reduced motion gets.
+      if (lite || deviceLite()) return;
 
       const root = profileEl.current;
       const sectionEl = section.current;
@@ -140,7 +148,7 @@ export function AerodynamicsStage({
     },
     {
       scope: section,
-      dependencies: [reducedMotion],
+      dependencies: [reducedMotion, lite],
       revertOnUpdate: true,
     },
   );
@@ -150,7 +158,7 @@ export function AerodynamicsStage({
       ref={section}
       data-aerodynamics-stage=""
       className={
-        reducedMotion
+        staticMode
           ? "relative py-14 md:py-20"
           : "relative flex h-svh flex-col justify-center overflow-hidden"
       }
@@ -195,7 +203,7 @@ export function AerodynamicsStage({
         </div>
       </figure>
 
-      {reducedMotion ? null : (
+      {staticMode ? null : (
         <div className="mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-6 px-6 md:px-12">
           <div className="relative h-px flex-1 overflow-hidden bg-graphite">
             <div

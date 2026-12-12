@@ -1,34 +1,102 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
 /**
- * Coarse device-capability probe for WebGL features.
+ * Device-capability tiers.
  *
- * This is deliberately blunt - it only answers "is a WebGL canvas worth
- * mounting on this device at all?". The thresholds are tunable defaults:
- * Task 20 owns the final device tiers (and any adaptive quality levels that
- * build on this).
+ * `deviceLite()` answers one question: should this device skip the animated
+ * WebGL layers and keep the cheap static compositions? It is a coarse score
+ * over the signals browsers actually expose - viewport, cores, memory, pixel
+ * ratio, data saving - so a capable phone keeps its motion while a mid-range
+ * one degrades gracefully. Missing signals count as capable.
+ *
+ * The same tier drives the scrub-timeline simplification in the home sections:
+ * on a lite device the pinned timelines collapse to their static final states.
  *
  * Reads `window`/`navigator`, so call it from an effect or an event handler,
- * never during render on the server.
+ * never during render on the server. In components, prefer `useDeviceLite()`,
+ * which re-evaluates on resize.
  */
-export function deviceLite(): boolean {
-  if (typeof window === "undefined") return false;
 
-  // Reduced motion is the strongest signal: no animated canvas, period.
-  if (
+/** Score at or above which a device is treated as lite. */
+const LITE_THRESHOLD = 3;
+
+/** Reduced motion is the strongest signal: no animated canvas, period. */
+function prefersReducedMotion(): boolean {
+  return (
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    return true;
-  }
+  );
+}
 
-  // Phone-class viewports are treated as lite until Task 20 tunes tiers.
-  if (window.innerWidth < 768) return true;
+/**
+ * The capability score. Higher is weaker:
+ * - small viewport (phone, then small phone),
+ * - few CPU cores or little memory,
+ * - a high-DPR screen (more fill-rate per CSS pixel),
+ * - data-saver mode (the user asked for less).
+ */
+function capabilityScore(): number {
+  let score = 0;
+
+  const width = window.innerWidth;
+  if (width < 768) score += 1;
+  if (width < 480) score += 1;
 
   const cores = navigator.hardwareConcurrency;
-  if (typeof cores === "number" && cores > 0 && cores <= 2) return true;
+  if (typeof cores === "number" && cores > 0) {
+    if (cores <= 2) score += 3;
+    else if (cores <= 4) score += 1;
+  }
 
   const memory = (navigator as Navigator & { deviceMemory?: number })
     .deviceMemory;
-  if (typeof memory === "number" && memory <= 2) return true;
+  if (typeof memory === "number") {
+    if (memory <= 2) score += 3;
+    else if (memory <= 4) score += 1;
+  }
 
+  if ((window.devicePixelRatio || 1) >= 3) score += 1;
+
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
+  if (connection?.saveData) score += 3;
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-data: reduce)").matches
+  ) {
+    score += 3;
+  }
+
+  return score;
+}
+
+/** Whether this device sits below the motion-capable threshold. */
+export function deviceLite(): boolean {
+  if (typeof window === "undefined") return false;
+  if (prefersReducedMotion()) return true;
+  return capabilityScore() >= LITE_THRESHOLD;
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+
+function getSnapshot() {
+  return deviceLite();
+}
+
+function getServerSnapshot() {
   return false;
+}
+
+/**
+ * `deviceLite()` as a reactive value: `false` during SSR and hydration, then
+ * the real tier, re-evaluated when the viewport changes.
+ */
+export function useDeviceLite(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

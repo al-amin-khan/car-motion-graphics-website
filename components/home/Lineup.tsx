@@ -7,6 +7,7 @@ import { useRef, useState, type FocusEvent } from "react";
 import { HandoffView } from "@/components/motion/CarHandoff";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel, ImageRef } from "@/content/models";
+import { useDeviceLite } from "@/lib/motion/device";
 import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -108,6 +109,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
   const progress = useRef<HTMLDivElement>(null);
   const pin = useRef<ScrollTrigger | null>(null);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
 
   useGSAP(
     () => {
@@ -128,7 +130,9 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
           start: "top top",
           end: () => `+=${distance()}`,
           pin: true,
-          scrub: 1,
+          // Lite devices drop the one-second scrub smoothing: the track
+          // follows the finger directly instead of easing behind it.
+          scrub: lite ? true : 1,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -154,7 +158,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
     },
     {
       scope: section,
-      dependencies: [reducedMotion],
+      dependencies: [reducedMotion, lite],
       revertOnUpdate: true,
     },
   );

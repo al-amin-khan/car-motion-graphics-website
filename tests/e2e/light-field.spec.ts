@@ -38,16 +38,20 @@ test.describe("light field and invitation", () => {
     await expect(reserve).toHaveAttribute("href", "/reserve");
   });
 
-  test("with motion allowed the light field mounts a canvas host", async ({
+  test("with motion allowed the light field mounts a canvas host on approach", async ({
     page,
   }) => {
     await page.goto("/");
 
-    // The host is the mount seam: whether WebGL actually starts depends on
-    // the device, but the host (and the static base under it) always exist.
-    await expect(
-      page.locator("[data-light-field] [data-canvas-host]"),
-    ).toHaveCount(1);
+    // The Three.js layer is a lazy chunk: nothing is fetched or mounted while
+    // the section is far below the fold...
+    const host = page.locator("[data-light-field] [data-canvas-host]");
+    await expect(host).toHaveCount(0);
+    await expect(page.locator("[data-static-light-field]")).toBeVisible();
+
+    // ...and it mounts (with the static base still under it) once scrolled to.
+    await page.locator("[data-light-field]").scrollIntoViewIfNeeded();
+    await expect(host).toHaveCount(1);
     await expect(page.locator("[data-static-light-field]")).toBeVisible();
   });
 

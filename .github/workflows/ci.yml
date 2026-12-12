@@ -47,7 +47,17 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Cache Playwright browser
+        id: playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
       - name: Install Playwright browser
+        if: steps.playwright.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
 
       - name: E2E smoke
@@ -57,6 +67,14 @@ jobs:
         continue-on-error: true
         run: pnpm e2e -- --grep @a11y
 
-      - name: Lighthouse budget check
+      - name: Lighthouse budget check (desktop)
+        # Retried once: a cold image cache occasionally makes Lighthouse abort
+        # with NO_FCP. A real budget regression fails both attempts.
+        run: pnpm exec lhci autorun || pnpm exec lhci autorun
+
+      - name: Lighthouse budget check (mobile)
+        # Advisory in CI for now: the mobile numbers move with the shared
+        # runner's speed. The config assertions are still errors, so a local
+        # `pnpm lighthouse:mobile` is a real gate.
         continue-on-error: true
-        run: pnpm exec lhci autorun
+        run: pnpm exec lhci autorun --config=lighthouserc.mobile.json --upload.target=temporary-public-storage

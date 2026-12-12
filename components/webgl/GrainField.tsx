@@ -1,72 +1,30 @@
 "use client";
 
-import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
-import type { ShaderMaterial } from "three";
-import { CanvasHost } from "@/components/webgl/CanvasHost";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
-import {
-  GRAIN_FPS,
-  GRAIN_FRAGMENT_SHADER,
-  GRAIN_OPACITY,
-  GRAIN_VERTEX_SHADER,
-} from "@/lib/webgl/renderer";
-
-/** Minimum seconds between noise updates - the grain runs at ~12 fps. */
-const FRAME_INTERVAL = 1 / GRAIN_FPS;
-
-/**
- * Static grain for reduced motion: an SVG turbulence tile, no WebGL at all.
- * The spec allows "no WebGL except a static grain" - this is that grain.
- */
-const STATIC_GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")";
-
-function GrainPlane() {
-  const material = useRef<ShaderMaterial>(null);
-  const lastUpdate = useRef(0);
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uOpacity: { value: GRAIN_OPACITY },
-    }),
-    [],
-  );
-
-  useFrame((state) => {
-    const shader = material.current;
-    if (!shader) return;
-
-    const elapsed = state.clock.elapsedTime;
-    if (elapsed - lastUpdate.current < FRAME_INTERVAL) return;
-    lastUpdate.current = elapsed;
-    shader.uniforms.uTime.value = elapsed;
-  });
-
-  return (
-    <mesh frustumCulled={false}>
-      {/* The vertex shader writes clip space directly: a full-screen quad. */}
-      <planeGeometry args={[2, 2]} />
-      <shaderMaterial
-        ref={material}
-        uniforms={uniforms}
-        vertexShader={GRAIN_VERTEX_SHADER}
-        fragmentShader={GRAIN_FRAGMENT_SHADER}
-        transparent
-        depthTest={false}
-        depthWrite={false}
-      />
-    </mesh>
-  );
-}
 
 /**
  * Full-screen film grain over the whole site.
  *
- * Animated as a WebGL shader plane at low opacity (~0.06) when motion is
- * allowed; under reduced motion it degrades to a static SVG grain. The
- * overlay never captures pointer events. Mounted once in the root layout.
+ * Pure CSS: a turbulence tile on a slightly oversized fixed layer, shifted at
+ * film rate (12 steps per second) with a compositor-only transform animation.
+ * No WebGL, no canvas, no RAF - the grain costs one cached tile and a GPU
+ * transform, works on lite devices that skip WebGL, and is visible from the
+ * first paint. Under reduced motion the layer is static (the media query stops
+ * the animation); the grain itself stays, per the spec's "static grain".
+ *
+ * The overlay never captures pointer events. Mounted once in the root layout.
  */
+
+/** Peak opacity of the grain overlay - barely-there film grain. */
+const GRAIN_OPACITY = 0.06;
+
+/**
+ * The turbulence tile: fractal noise, desaturated, stitched so it repeats
+ * seamlessly. A data URI so it costs no request.
+ */
+const GRAIN_TILE =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")";
+
 export function GrainField({ className }: { className?: string }) {
   const reducedMotion = useReducedMotion();
 
@@ -81,17 +39,13 @@ export function GrainField({ className }: { className?: string }) {
         .filter(Boolean)
         .join(" ")}
     >
-      {reducedMotion ? (
-        <div
-          data-static-grain=""
-          className="absolute inset-0"
-          style={{ backgroundImage: STATIC_GRAIN, opacity: GRAIN_OPACITY }}
-        />
-      ) : (
-        <CanvasHost className="h-full w-full">
-          <GrainPlane />
-        </CanvasHost>
-      )}
+      <div
+        data-grain-layer=""
+        data-static-grain={reducedMotion ? "" : undefined}
+        aria-hidden="true"
+        className="grain-layer absolute -inset-8"
+        style={{ backgroundImage: GRAIN_TILE, opacity: GRAIN_OPACITY }}
+      />
     </div>
   );
 }

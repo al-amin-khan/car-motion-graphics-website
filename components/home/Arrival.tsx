@@ -7,6 +7,7 @@ import { MaskText } from "@/components/motion/MaskText";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { LightSweep } from "@/components/webgl/LightSweep";
 import type { CarModel } from "@/content/models";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -41,6 +42,7 @@ export function Arrival({ model }: { model: CarModel }) {
   const cue = useRef<HTMLParagraphElement>(null);
   const sweepProgress = useRef(0);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
   const [heroFailed, setHeroFailed] = useState(false);
 
   useGSAP(
@@ -61,6 +63,11 @@ export function Arrival({ model }: { model: CarModel }) {
           0.2,
         )
         .from(cue.current, { autoAlpha: 0, duration: 0.8, ease: "power2.out" }, 0.9);
+
+      // Lite devices keep the entrance but skip the pinned scrub: the pin is
+      // the most expensive scroll work on the page and the hero still reads
+      // as designed without it (the same trade reduced motion makes).
+      if (lite || deviceLite()) return;
 
       // The pinned two-viewport arrival. Only children of the pinned section
       // are animated - never the pinned element itself.
@@ -87,7 +94,7 @@ export function Arrival({ model }: { model: CarModel }) {
     },
     {
       scope: section,
-      dependencies: [reducedMotion],
+      dependencies: [reducedMotion, lite],
       revertOnUpdate: true,
     },
   );
@@ -162,7 +169,8 @@ export function Arrival({ model }: { model: CarModel }) {
                 src={model.hero.src}
                 alt={model.hero.alt}
                 fill
-                priority
+                preload
+                fetchPriority="high"
                 sizes="(max-width: 768px) 92vw, 880px"
                 className="object-cover"
                 onError={() => setHeroFailed(true)}
