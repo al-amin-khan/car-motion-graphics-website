@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import NotFound from "@/app/not-found";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { Footer } from "@/components/chrome/Footer";
 import { Nav } from "@/components/chrome/Nav";
 
@@ -16,10 +17,10 @@ describe("Nav", () => {
   it("renders the wordmark as a link home", () => {
     render(<Nav />);
 
-    expect(screen.getByRole("link", { name: "VEYRA" })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    const link = screen.getByRole("link", { name: "VEYRA" });
+
+    expect(link).toHaveAttribute("href", "/");
+    expect(link.querySelector("svg")).not.toBeNull();
   });
 
   it("renders Models, Marque and Reserve with accessible names", () => {
@@ -56,6 +57,20 @@ describe("Nav", () => {
     fireEvent.click(button);
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(menu).toHaveClass("hidden");
+  });
+});
+
+describe("Wordmark", () => {
+  it("is decorative by default", () => {
+    const { container } = render(<Wordmark />);
+
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("takes an accessible name when labelled", () => {
+    render(<Wordmark label="VEYRA" />);
+
+    expect(screen.getByRole("img", { name: "VEYRA" })).toBeInTheDocument();
   });
 });
 

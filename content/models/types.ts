@@ -45,6 +45,8 @@ export interface CarModel {
   /** Starting price in USD. */
   priceFrom: number;
   hero: ImageRef;
+  /** 4:5 portrait crop used by the home lineup panels. */
+  lineup: ImageRef;
   gallery: ImageRef[];
   keySpecs: Spec[];
   performanceSpecs: Spec[];

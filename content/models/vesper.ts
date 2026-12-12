@@ -14,6 +14,12 @@ export const vesper: CarModel = {
     width: 1600,
     height: 900,
   },
+  lineup: {
+    src: "/media/models/vesper/lineup-4x5.jpg",
+    alt: "The VEYRA Vesper grand tourer in Obsidian Noir, the full car in a front three-quarter portrait view on the dark studio floor.",
+    width: 1200,
+    height: 1500,
+  },
   gallery: [
     {
       src: "/media/models/vesper/gallery-profile-16x9.jpg",
@@ -66,17 +72,6 @@ export const vesper: CarModel = {
       heroVariant: {
         src: "/media/models/vesper/colors/vesper-merlot-4x5.jpg",
         alt: "The VEYRA Vesper in Vesper Merlot, front three-quarter view, deep red paint warming under the studio light.",
-        width: 1200,
-        height: 1500,
-      },
-    },
-    {
-      id: "champagne-mist",
-      name: "Champagne Mist",
-      hex: "#c8b48c",
-      heroVariant: {
-        src: "/media/models/vesper/colors/champagne-mist-4x5.jpg",
-        alt: "The VEYRA Vesper in Champagne Mist, front three-quarter view, pale warm paint catching the studio light.",
         width: 1200,
         height: 1500,
       },

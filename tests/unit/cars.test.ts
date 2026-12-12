@@ -78,6 +78,7 @@ describe("local car repository", () => {
       it("points every image at its planned media folder with real alt text", () => {
         const images = [
           model.hero,
+          model.lineup,
           ...model.gallery,
           ...model.colors.map((color) => color.heroVariant),
         ];

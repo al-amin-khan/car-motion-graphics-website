@@ -14,6 +14,12 @@ export const aeon: CarModel = {
     width: 1600,
     height: 900,
   },
+  lineup: {
+    src: "/media/models/aeon/lineup-4x5.jpg",
+    alt: "The VEYRA Aeon hypercar in Obsidian Noir, the full car in a front three-quarter portrait view on the dark studio floor.",
+    width: 1200,
+    height: 1500,
+  },
   gallery: [
     {
       src: "/media/models/aeon/gallery-profile-16x9.jpg",
@@ -66,17 +72,6 @@ export const aeon: CarModel = {
       heroVariant: {
         src: "/media/models/aeon/colors/champagne-mist-4x5.jpg",
         alt: "The VEYRA Aeon in Champagne Mist, front three-quarter view, warm pale paint catching the studio light.",
-        width: 1200,
-        height: 1500,
-      },
-    },
-    {
-      id: "glacier-porcelain",
-      name: "Glacier Porcelain",
-      hex: "#e9e5dc",
-      heroVariant: {
-        src: "/media/models/aeon/colors/glacier-porcelain-4x5.jpg",
-        alt: "The VEYRA Aeon in Glacier Porcelain, front three-quarter view, a cool white body against the dark studio floor.",
         width: 1200,
         height: 1500,
       },

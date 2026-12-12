@@ -14,6 +14,12 @@ export const lucent: CarModel = {
     width: 1600,
     height: 900,
   },
+  lineup: {
+    src: "/media/models/lucent/lineup-4x5.jpg",
+    alt: "The VEYRA Lucent executive sedan in Glacier Porcelain, the full car in a front three-quarter portrait view on the dark studio floor.",
+    width: 1200,
+    height: 1500,
+  },
   gallery: [
     {
       src: "/media/models/lucent/gallery-profile-16x9.jpg",
@@ -55,17 +61,6 @@ export const lucent: CarModel = {
       heroVariant: {
         src: "/media/models/lucent/colors/glacier-porcelain-4x5.jpg",
         alt: "The VEYRA Lucent in Glacier Porcelain, front three-quarter view, its white body soft against the dark studio floor.",
-        width: 1200,
-        height: 1500,
-      },
-    },
-    {
-      id: "obsidian-noir",
-      name: "Obsidian Noir",
-      hex: "#0b0c0e",
-      heroVariant: {
-        src: "/media/models/lucent/colors/obsidian-noir-4x5.jpg",
-        alt: "The VEYRA Lucent in Obsidian Noir, front three-quarter view, its long surfaces almost black under a single band of light.",
         width: 1200,
         height: 1500,
       },

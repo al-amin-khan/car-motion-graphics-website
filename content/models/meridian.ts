@@ -14,6 +14,12 @@ export const meridian: CarModel = {
     width: 1600,
     height: 900,
   },
+  lineup: {
+    src: "/media/models/meridian/lineup-4x5.jpg",
+    alt: "The VEYRA Meridian luxury SUV in Champagne Mist, the full car in a front three-quarter portrait view on the dark studio floor.",
+    width: 1200,
+    height: 1500,
+  },
   gallery: [
     {
       src: "/media/models/meridian/gallery-profile-16x9.jpg",
@@ -66,17 +72,6 @@ export const meridian: CarModel = {
       heroVariant: {
         src: "/media/models/meridian/colors/forest-verdigris-4x5.jpg",
         alt: "The VEYRA Meridian in Forest Verdigris, front three-quarter view, deep green paint holding a soft reflection.",
-        width: 1200,
-        height: 1500,
-      },
-    },
-    {
-      id: "obsidian-noir",
-      name: "Obsidian Noir",
-      hex: "#0b0c0e",
-      heroVariant: {
-        src: "/media/models/meridian/colors/obsidian-noir-4x5.jpg",
-        alt: "The VEYRA Meridian in Obsidian Noir, front three-quarter view, its tall body almost black under a single band of light.",
         width: 1200,
         height: 1500,
       },

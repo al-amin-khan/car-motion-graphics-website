@@ -58,12 +58,16 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## In flight
 
-- [ ] Nothing in flight - M0 complete, M1 brand system is next.
+- [ ] Task 8: visual identity - `docs/CONTENT.md` prompt bible, the SVG `<Wordmark />`
+      (now in `Nav` and `Footer`) and the aligned image inventory (`lineup` slot,
+      two color variants per model) have landed. **Generated car imagery is blocked:**
+      no reachable image model in this environment (empty balance / unconfigured
+      providers - see ADR 0006). Fallback per spec §13.1 is documented, not silent.
 
 ## Next
 
-1. Task 8: visual identity and imagery - `docs/CONTENT.md`, `<Wordmark />` SVG,
-   generated car imagery (M1 brand system).
+1. Generate the car imagery when an image model is available (prompt bible and
+   inventory are ready; see `docs/CONTENT.md` and ADR 0006).
 2. M2: home showpiece sections.
 
 ## How to verify current state
@@ -83,4 +87,6 @@ See the design document sections 7 and 21, and `docs/decisions/` for ADRs:
 `0003-motion-runtime.md` records the GSAP/Lenis/Motion/Three.js versions and the
 single-RAF-loop wiring, `0004-content-model-and-repository.md` records the content
 schema and repository semantics, `0005-qa-pipeline.md` records the QA tooling
-versions, the typecheck/typegen decision and the soft-gate policy.
+versions, the typecheck/typegen decision and the soft-gate policy,
+`0006-media-assets.md` records the imagery pipeline, the lineup slot, the
+two-variant cap and the documented generation fallback.

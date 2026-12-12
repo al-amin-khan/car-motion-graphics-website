@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "@/components/brand/Wordmark";
 
 /** Every top-level route. Model detail pages are reached through /models. */
 const SITEMAP = [
@@ -18,9 +19,7 @@ export function Footer() {
       <div className="mx-auto max-w-[1600px] px-6 pt-16 md:px-12 md:pt-24">
         <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
-            <p className="text-[0.6875rem] uppercase tracking-[0.4em] text-porcelain">
-              VEYRA
-            </p>
+            <Wordmark className="h-3 w-auto text-porcelain" />
             <p className="mt-5 font-serif text-2xl italic leading-snug text-porcelain">
               Silence, in motion.
             </p>
@@ -53,9 +52,7 @@ export function Footer() {
       </div>
 
       <div aria-hidden="true" className="overflow-hidden px-6 md:px-12">
-        <p className="-mb-[0.22em] text-center text-[clamp(4rem,21vw,17rem)] font-medium uppercase leading-none tracking-[0.16em] text-porcelain/[0.06]">
-          VEYRA
-        </p>
+        <Wordmark className="block w-full translate-y-[14%] text-porcelain/[0.06]" />
       </div>
     </footer>
   );

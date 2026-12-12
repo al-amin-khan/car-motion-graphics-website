@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Wordmark } from "@/components/brand/Wordmark";
 
 /**
  * The primary routes. They are the site's fixed spine - the pages themselves
@@ -21,8 +22,8 @@ const MENU_ID = "primary-menu";
  * (`aria-expanded` / `aria-controls`), not a modal - one tab stop, no focus
  * trap, Escape-free by design.
  *
- * The wordmark is text for now (wide-tracked uppercase); the drawn SVG
- * wordmark replaces it in a later task.
+ * The wordmark is the drawn SVG mark; the link carries the accessible
+ * name "VEYRA" itself, so the mark stays decorative.
  */
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -35,9 +36,10 @@ export function Nav() {
       >
         <Link
           href="/"
-          className="text-[0.8125rem] font-medium uppercase tracking-[0.5em] text-porcelain transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out-expo)] hover:text-glow"
+          aria-label="VEYRA"
+          className="text-porcelain transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out-expo)] hover:text-glow"
         >
-          VEYRA
+          <Wordmark className="h-4 w-auto" />
         </Link>
 
         <button
