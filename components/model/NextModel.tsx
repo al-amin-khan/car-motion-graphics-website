@@ -51,7 +51,7 @@ export function NextModel({ next }: { next: CarModel }) {
       <Link
         href={`/models/${next.slug}`}
         data-handoff={next.slug}
-        className="group relative block overflow-hidden focus-visible:outline-none"
+        className="group relative block overflow-hidden"
       >
         <div className="relative flex min-h-[62svh] flex-col justify-between overflow-hidden p-6 pb-10 md:min-h-[70svh] md:p-12">
           {/* The atmosphere the car sits in: always present, so a missing

@@ -89,11 +89,18 @@ export function HandoffView({
 }
 
 interface Overlay {
+  /** Identity of one handoff: the overlay is keyed on it so every handoff
+   * mounts a fresh element and Framer Motion's `initial` (the clicked plate's
+   * rect) applies again - a reused node would retarget from the previous
+   * landing rect. */
+  id: number;
   from: DOMRect;
   to: DOMRect;
   src: string;
   phase: "fly" | "done";
 }
+
+let handoffCount = 0;
 
 /**
  * The transition layer, mounted once in the root layout: records the car's
@@ -172,7 +179,13 @@ export function CarHandoff() {
       if (target && src && isMeasurable(rect)) {
         const source = takePendingHandoff();
         if (source) {
-          setOverlay({ from: source.rect, to: rect, src, phase: "fly" });
+          setOverlay({
+            id: ++handoffCount,
+            from: source.rect,
+            to: rect,
+            src,
+            phase: "fly",
+          });
         }
         return;
       }
@@ -198,8 +211,15 @@ export function CarHandoff() {
 
   return (
     <motion.div
+      key={overlay.id}
       data-handoff-overlay=""
       data-handoff-phase={overlay.phase}
+      data-handoff-from={[
+        Math.round(overlay.from.x),
+        Math.round(overlay.from.y),
+        Math.round(overlay.from.width),
+        Math.round(overlay.from.height),
+      ].join(" ")}
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[60] overflow-hidden"
       style={{
