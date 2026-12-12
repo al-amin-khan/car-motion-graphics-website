@@ -12,9 +12,15 @@ import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 import { Airflow } from "./Airflow";
 import styles from "./AerodynamicsStage.module.css";
 
+// Timeline units, shared by the range, presets and scroll distance. Leave
+// the drawing and wind tunnel at their original speed. Give the transition
+// to photography almost as much travel as those two shots combined.
+const FINISH_AT = 0.82;
+const EXPOSURE = 0.8;
+const LENGTH = FINISH_AT + EXPOSURE + 0.06;
 const SHOTS = [
-  { name: "Outline", position: 0.24 },
-  { name: "Airflow", position: 0.54 },
+  { name: "Outline", position: 0.24 / LENGTH },
+  { name: "Airflow", position: 0.54 / LENGTH },
   { name: "Finish", position: 1 },
 ] as const;
 
@@ -99,12 +105,14 @@ export function AerodynamicsStage({
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: "+=210%",
+          end: () =>
+            `+=${Math.round(Math.max(1680, innerHeight * 2.1) * LENGTH)}`,
           pin: true,
           scrub: true,
           anticipatePin: 1,
           onUpdate: ({ progress }) => {
-            const next = progress < 0.3 ? 0 : progress < 0.8 ? 1 : 2;
+            const time = progress * LENGTH;
+            const next = time < 0.3 ? 0 : time < FINISH_AT ? 1 : 2;
             if (selected === next) return;
             selected = next;
             buttons.forEach((button, i) =>
@@ -115,8 +123,7 @@ export function AerodynamicsStage({
       });
       pin.current = timeline.scrollTrigger ?? null;
 
-      // The pinned timeline is one unit long. Its time is the fraction of
-      // actual scroll distance, including when the user drags the rail.
+      // Read progress directly from the pin, including on reverse scroll.
       for (const { path, length, body, at } of strokes) {
         (body ? entry : timeline).fromTo(
           path,
@@ -186,14 +193,20 @@ export function AerodynamicsStage({
         )
         .fromTo(
           "[data-finish]",
-          { clipPath: "inset(0 100% 0 0)" },
-          { clipPath: "inset(0 0% 0 0)", duration: 0.18, ease: "power2.inOut" },
-          0.82,
+          { maskPosition: "100% 0%" },
+          { maskPosition: "0% 0%", duration: EXPOSURE, ease: "none" },
+          FINISH_AT,
+        )
+        .fromTo(
+          "[data-reflection]",
+          { xPercent: -100 },
+          { xPercent: 645, duration: EXPOSURE, ease: "none" },
+          FINISH_AT,
         )
         .fromTo(
           "[data-scroll-rail]",
           { value: 0 },
-          { value: 100, duration: 1, ease: "none" },
+          { value: 100, duration: LENGTH, ease: "none" },
           0,
         );
 
@@ -267,12 +280,19 @@ export function AerodynamicsStage({
                   {/* Keep this crop aligned with the SVG's translate(53 -98) scale(.68). */}
                   <div data-finish="" className={styles.finish}>
                     {!failed && (
-                      <Image
-                        {...photograph}
-                        alt={photograph.alt}
-                        sizes="(max-width: 1400px) 91vw, 1240px"
-                        onError={() => setFailed(true)}
-                      />
+                      <>
+                        <Image
+                          {...photograph}
+                          alt={photograph.alt}
+                          sizes="(max-width: 1400px) 91vw, 1240px"
+                          onError={() => setFailed(true)}
+                        />
+                        <span
+                          data-reflection=""
+                          aria-hidden="true"
+                          className={styles.reflection}
+                        />
+                      </>
                     )}
                   </div>
                 </>

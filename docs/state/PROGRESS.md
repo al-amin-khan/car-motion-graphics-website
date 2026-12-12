@@ -7,7 +7,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - 2026-12-13 · Homepage revision on `feature/home-cinematography` from
   `develop`. The Aeon opens at studio scale and the four models can be
   explored directly from the first screen. The lineup and Aeon flow study
-  have precision scroll controls. See ADRs 0010 and 0011 and the verification
+  have precision scroll controls. See ADRs 0010–0012 and the verification
   entry below. No changes to the release branch or deployment.
 
 - Phase: M0 foundation - Next.js scaffold (Task 1), design tokens,
@@ -401,3 +401,5 @@ scene modules and the CSS grain (superseding parts of 0007).
 and the distinct studio and lineup sources for model transitions.
 `0011-precision-scroll.md` covers direct pin scrubbing, the SVG flow study
 and the rendering budget during scroll.
+`0012-photo-reveal-and-cabin.md` covers the longer photographic reveal
+and the framing of the interior.

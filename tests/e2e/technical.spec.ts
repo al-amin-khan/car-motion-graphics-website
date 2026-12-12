@@ -70,9 +70,44 @@ test.describe("technical beats", () => {
     );
     await expect(page.locator("[data-finish] img")).toBeInViewport();
     await expect(page.locator("[data-finish]")).toHaveCSS(
-      "clip-path",
-      /^inset\((?:0(?:px|%)\s*)+\)$/,
+      "mask-position",
+      "0% 0%",
     );
+  });
+
+  test("each wheel step reveals only a portion of the photograph in either direction", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1846, height: 976 });
+    await page.goto("/");
+    const stage = page.locator("[data-aerodynamics-stage]");
+    const pin = page.locator(".pin-spacer").filter({ has: stage });
+    await expect(page.locator("[data-boot]")).toHaveCount(0);
+    const start = await pin.evaluate((el) => {
+      const { top, height } = el.getBoundingClientRect();
+      return Math.round(top + scrollY + (height - innerHeight) * 0.57);
+    });
+    await page.evaluate((y) => window.scrollTo(0, y), start);
+    const revealed = () =>
+      stage
+        .locator("[data-finish]")
+        .evaluate((el) => 100 - parseFloat(getComputedStyle(el).maskPosition));
+    await expect.poll(revealed).toBeGreaterThan(10);
+    const initial = await revealed();
+    expect(initial).toBeLessThan(25);
+    let previous = initial;
+    let y = start;
+    for (const delta of [120, 120, 120, -120, -120, -120]) {
+      await page.mouse.wheel(0, delta);
+      y += delta;
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+      const current = await revealed();
+      const advance = (current - previous) * Math.sign(delta);
+      expect(advance).toBeGreaterThan(5);
+      expect(advance).toBeLessThan(10);
+      previous = current;
+    }
+    expect(previous).toBeCloseTo(initial, 1);
   });
 
   test("the flow study returns to the same frame when scrubbed backwards", async ({
@@ -83,7 +118,7 @@ test.describe("technical beats", () => {
     const rail = stage.getByRole("slider");
     await expect(page.locator("[data-boot]")).toHaveCount(0);
     await stage.getByRole("button", { name: "Airflow" }).click();
-    await expect(rail).toHaveValue("54");
+    await expect(rail).toHaveValue(/^32\.[12]$/);
     await expect(stage.locator("[data-airflow]")).toHaveCSS("opacity", "1");
 
     const frame = () =>
@@ -172,6 +207,26 @@ test.describe("technical beats", () => {
     });
 
     await expect.poll(readClip, { timeout: 10_000 }).toMatch(/inset\(0/);
+  });
+
+  test("the cabin fills and centers on wide screens and phones", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const plate = page.locator("[data-cabin-plate]");
+    for (const [width, height] of [
+      [1846, 976],
+      [2560, 1080],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const bounds = await plate.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return [rect.left, rect.right, document.documentElement.clientWidth];
+      });
+      expect(bounds[0]).toBe(0);
+      expect(bounds[1]).toBe(bounds[2]);
+    }
   });
 
   test("performance counts up to the content figures", async ({ page }) => {

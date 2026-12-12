@@ -106,8 +106,8 @@ export function Cabin({ model }: { model: CarModel }) {
         scrollTrigger: {
           trigger: plate.current,
           start: "top 85%",
-          end: "center 45%",
-          scrub: 0.2,
+          end: "center 47%",
+          scrub: true,
         },
       });
 
@@ -115,15 +115,25 @@ export function Cabin({ model }: { model: CarModel }) {
         .fromTo(
           plate.current,
           { clipPath: "inset(44% 28% 53% 28%)" },
-          { clipPath: "inset(39% 0% 46% 0%)", ease: "power2.out", duration: 0.32 },
+          {
+            clipPath: "inset(36% 0% 43% 0%)",
+            ease: "power2.out",
+            duration: 0.28,
+          },
           0,
         )
-        .to(plate.current, {
-          clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.68,
-        }, 0.32)
+        .to(
+          plate.current,
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            duration: 0.62,
+          },
+          0.28,
+        )
         .fromTo(
           mid.current,
-          { scale: 1.32 },
+          { scale: 1.2, transformOrigin: "50% 44%" },
           { scale: 1, ease: "none", duration: 1 },
           0,
         )
@@ -152,7 +162,11 @@ export function Cabin({ model }: { model: CarModel }) {
           0.6,
         );
     },
-    { scope: plate, dependencies: [near, reducedMotion, lite], revertOnUpdate: true },
+    {
+      scope: plate,
+      dependencies: [near, reducedMotion, lite],
+      revertOnUpdate: true,
+    },
   );
 
   return (
@@ -160,8 +174,8 @@ export function Cabin({ model }: { model: CarModel }) {
       data-cabin=""
       className="relative overflow-hidden border-t border-graphite/40 bg-ink"
     >
-      <div className="mx-auto w-full max-w-[1600px] px-6 py-[clamp(5rem,14vh,9rem)] md:px-12">
-        <header className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+      <div className="py-[clamp(5rem,14vh,9rem)]">
+        <header className="mx-auto flex w-full max-w-[1600px] flex-wrap items-end justify-between gap-x-12 gap-y-8 px-6 md:px-12">
           <div>
             <SectionLabel index="05">The Cabin</SectionLabel>
             <h2 className="mt-6 max-w-3xl text-[clamp(2.5rem,6vw,5.5rem)] font-light leading-[0.95] tracking-[-0.03em] text-porcelain">
@@ -169,16 +183,16 @@ export function Cabin({ model }: { model: CarModel }) {
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-mist">
-            Two seats, low and far apart, under one sweep of glass. The cabin
-            is a room first and a cockpit second.
+            Two seats, low and far apart, under one sweep of glass. The cabin is
+            a room first and a cockpit second.
           </p>
         </header>
 
-        <figure className="relative left-1/2 mt-14 w-screen -translate-x-1/2 md:mt-20">
+        <figure className="mt-14 md:mt-20">
           <div
             ref={plate}
             data-cabin-plate=""
-            className="relative aspect-[4/5] max-h-[92svh] overflow-hidden bg-ink sm:aspect-video"
+            className="relative aspect-[4/5] max-h-[92svh] w-full overflow-hidden bg-ink sm:aspect-video"
           >
             {/* Mid layer: the interior image slot over the cabin study. */}
             <div ref={mid} data-cabin-mid="" className="absolute inset-0">
@@ -193,7 +207,7 @@ export function Cabin({ model }: { model: CarModel }) {
                   alt={interior.alt}
                   fill
                   sizes="(max-width: 639px) 200vw, 100vw"
-                  className="object-cover object-[31%_center] sm:object-center"
+                  className="object-cover object-[18%_center] sm:object-center"
                   onError={() => setImageFailed(true)}
                 />
               ) : (
@@ -226,7 +240,7 @@ export function Cabin({ model }: { model: CarModel }) {
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_90%_at_50%_50%,transparent_40%,rgba(10,11,13,0.85)_100%)]" />
             </div>
 
-            <div className="pointer-events-none absolute inset-x-6 top-5 flex items-center justify-between gap-6 text-[0.625rem] uppercase tracking-[0.3em] text-mist md:inset-x-8 md:top-7">
+            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-6 bg-linear-to-b from-obsidian/80 to-transparent px-6 pb-12 pt-5 text-[0.625rem] uppercase tracking-[0.3em] text-mist md:px-8 md:pt-7">
               <span className="tabular-nums text-champagne">05</span>
               <span>Interior</span>
             </div>
@@ -240,7 +254,6 @@ export function Cabin({ model }: { model: CarModel }) {
             <span className="text-champagne">Driver’s view</span>
           </figcaption>
         </figure>
-
       </div>
     </section>
   );

@@ -87,9 +87,12 @@ On a lite device:
 - The departing camera pushes toward the wheel. The wheel crop opens vertically
   and the lineup plates follow in order. The Aeon profile draws on approach,
   accelerates through the flow study, then resolves into its photograph from
-  nose to tail. The three buttons seek to 24%, 54% and 100% of the pin.
+  nose to tail. Outline, Airflow and Finish seek to approximately 14%, 32%
+  and 100% of the pin. From 49% to 96% a feathered mask crosses the
+  registered photograph at constant speed, followed by a short hold.
   On lite devices and under reduced motion the complete drawing stays in view.
-  The cabin opens first along the dashboard and then into the full interior.
+  The cabin opens along the dashboard and then into the full interior.
+  Frame the center console on wide screens and the steering wheel on phones.
   The closing particle paths follow the same curves as the static light field.
   The entire field opens from a narrow band and folds away on exit.
 - Hover motion is composite-only and small: image scale `1.02`, arrow

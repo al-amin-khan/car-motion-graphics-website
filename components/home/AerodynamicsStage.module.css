@@ -123,7 +123,38 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  clip-path: inset(0 100% 0 0);
+  /* The sloping feather travels from -4% to 104%. The wheels and roof
+     stay fixed on their SVG registration marks throughout the exposure. */
+  mask-image: linear-gradient(100deg, black 48%, transparent 52%);
+  mask-size: 208% 100%;
+  mask-position: 100% 0%;
+  mask-repeat: no-repeat;
+}
+
+.reflection {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 16%;
+  transform: translateX(-100%);
+}
+
+.reflection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: skewX(-10deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(232 220 194 / 16%) 70%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    transparent 8%,
+    black 46%,
+    black 75%,
+    transparent
+  );
 }
 
 .finish img {
