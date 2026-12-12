@@ -4,6 +4,14 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
+- 2026-12-13 · Release. The model contact sheet was reviewed and approved:
+      28 plates across four models, with consistent silhouette, roofline,
+      wheelbase, stance, glasshouse and wheel design between each pair of
+      paints, and legible three-row interiors. The release PR was merged on
+      the remote into `main` (merge commit `bf1b4ef`) after the Quality gates
+      check passed, and the annotated tag `v1.0.0` was pushed pointing at that
+      commit. No changes to the deployment branch were made locally.
+
 - 2026-12-13 · Homepage revision on `feature/home-cinematography` from
   `develop`. The Aeon opens at studio scale and the four models can be
   explored directly from the first screen. The lineup and Aeon flow study
@@ -361,15 +369,13 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## In flight
 
-- [ ] User review of the [model contact sheet](../media-review/contact-sheet.jpg)
-      per design section 13.1.
+Nothing. The contact sheet review is approved.
 
 ## Next
 
-1. Final whole-branch review, then the release PR `develop` -> `main` (merge on
-   the remote, never locally) and the deploy from `main`.
-2. Tag `v1.0.0` on `main` after the release merge - pending, deliberately not
-   done in Task 22.
+1. Deploy from `main` (the release merge commit is already there). Set
+   `NEXT_PUBLIC_SITE_URL` to the production origin in Vercel.
+2. Confirm the `v1.0.0` tag appears in the GitHub release / deploy pipeline.
 
 ## How to verify current state
 
