@@ -26,7 +26,10 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   chunks are off the first load, the grain is CSS, device tiers are scored
   and the Lighthouse budgets are enforced. The accessibility pass (Task 21)
   followed: the axe scan covers every public route and the reduced-motion
-  home walkthrough.
+  home walkthrough. The final QA and deployment readiness pass (Task 22)
+  closed M5: the README now documents the real project, Lighthouse asserts on
+  the median of three runs, and the viewport x reduced-motion walkthrough is
+  recorded. The build is release-ready; the tag is not cut yet.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -272,6 +275,23 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       focus rings for the model card, trim radio and lineup panel are pinned
       in `tests/e2e/a11y.spec.ts`. Contrast passes AA on every route (axe,
       including champagne on obsidian and the 10 px small print).
+- [x] Task 22: final QA and deployment readiness, closing M5.
+      Full gate: `pnpm lint`, `pnpm typecheck`, `pnpm test` (94 unit),
+      `pnpm e2e` (80 Playwright tests) and `pnpm build` all pass.
+      Lighthouse now asserts on the median of three runs in both configs
+      (a single mobile run once flaked: LCP 4040 ms, 1% over
+      the 4000 ms budget, then 2458 ms on rerun). Desktop median: performance
+      0.95, LCP 928 ms, CLS 0, script transfer 228.7 KB. Mobile median:
+      performance 0.88 (warning only), LCP 2.6 s, CLS 0, script 216.5 KB.
+      Every hard budget (LCP, CLS, script size, total weight) passes.
+      Visual walkthrough at 320 / 768 / 1440 / 2560 px with and without
+      reduced motion on `/`, `/models`, `/models/aeon`, `/marque` and
+      `/reserve`: no horizontal overflow, no broken images, no console errors;
+      screenshots of the home hero, pinned beats, models index and model page
+      reviewed. `README.md` rewritten: what the site is, stack, setup, the
+      command table, and deployment (import the repo in Vercel, `main` is
+      production, the only env var is `NEXT_PUBLIC_SITE_URL`, no backend,
+      no `vercel.json` needed).
 
 ## In flight
 
@@ -280,7 +300,10 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M5 continues: Task 22 (the quality pass).
+1. Final whole-branch review, then the release PR `develop` -> `main` (merge on
+   the remote, never locally) and the deploy from `main`.
+2. Tag `v1.0.0` on `main` after the release merge - pending, deliberately not
+   done in Task 22.
 
 ## How to verify current state
 
