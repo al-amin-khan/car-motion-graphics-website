@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type FocusEvent } from "react";
+import { HandoffView } from "@/components/motion/CarHandoff";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel, ImageRef } from "@/content/models";
 import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
@@ -43,7 +44,7 @@ function Arrow() {
  * designed around atmosphere, the index and the alt copy: a declared image
  * that fails to load keeps the panel - and the alt text - intact.
  */
-function PanelMedia({ image }: { image: ImageRef }) {
+function PanelMedia({ image, slug }: { image: ImageRef; slug: string }) {
   const [failed, setFailed] = useState(false);
 
   return (
@@ -58,14 +59,17 @@ function PanelMedia({ image }: { image: ImageRef }) {
           {image.alt}
         </p>
       ) : (
-        <Image
-          src={image.src}
-          alt={image.alt}
-          fill
-          sizes="(max-width: 768px) 78vw, 460px"
-          className="object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          onError={() => setFailed(true)}
-        />
+        <HandoffView name={`car-${slug}`}>
+          <Image
+            data-handoff-source={slug}
+            src={image.src}
+            alt={image.alt}
+            fill
+            sizes="(max-width: 768px) 78vw, 460px"
+            className="object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            onError={() => setFailed(true)}
+          />
+        </HandoffView>
       )}
 
       {/* Legibility scrim, then the hover light sweep. */}
@@ -242,7 +246,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                       reducedMotion ? "aspect-[4/5] w-full" : "h-full w-full",
                     ].join(" ")}
                   >
-                    <PanelMedia image={model.lineup} />
+                    <PanelMedia image={model.lineup} slug={model.slug} />
 
                     <span
                       aria-hidden="true"
@@ -263,6 +267,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                         <Link
                           href={`/models/${model.slug}`}
                           data-lineup-panel=""
+                          data-handoff={model.slug}
                           aria-label={`${model.name}, ${SEGMENT_LABEL[model.segment]}`}
                           onFocus={revealPanel}
                           className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"

@@ -3,6 +3,10 @@
 import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import {
+  HandoffView,
+  hasPendingHandoff,
+} from "@/components/motion/CarHandoff";
 import { MaskText } from "@/components/motion/MaskText";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Stat } from "@/components/ui/Stat";
@@ -48,25 +52,30 @@ export function ModelHero({ model }: { model: CarModel }) {
     () => {
       if (reducedMotion) return;
 
-      const entrance = gsap.timeline();
-      entrance
-        .fromTo(
-          plate.current,
-          { clipPath: "inset(10% 6% 10% 6%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.out" },
-          0,
-        )
-        .fromTo(
-          image.current,
-          { scale: 1.08 },
-          { scale: 1, duration: 1.8, ease: "expo.out" },
-          0,
-        )
-        .from(
-          copy.current,
-          { autoAlpha: 0, y: 18, duration: 1, ease: "expo.out" },
-          0.35,
-        );
+      // A car handoff already carries the arrival: the hero must sit in its
+      // final state when the traveling car lands, so skip the entrance wipe
+      // (the parallax still runs).
+      if (!hasPendingHandoff()) {
+        const entrance = gsap.timeline();
+        entrance
+          .fromTo(
+            plate.current,
+            { clipPath: "inset(10% 6% 10% 6%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.out" },
+            0,
+          )
+          .fromTo(
+            image.current,
+            { scale: 1.08 },
+            { scale: 1, duration: 1.8, ease: "expo.out" },
+            0,
+          )
+          .from(
+            copy.current,
+            { autoAlpha: 0, y: 18, duration: 1, ease: "expo.out" },
+            0.35,
+          );
+      }
 
       // The plate lags behind the scroll: mass, not snapping.
       gsap.to(image.current, {
@@ -120,15 +129,19 @@ export function ModelHero({ model }: { model: CarModel }) {
                 {model.hero.alt}
               </p>
             ) : (
-              <Image
-                src={model.hero.src}
-                alt={model.hero.alt}
-                fill
-                preload
-                sizes="100vw"
-                className="object-cover"
-                onError={() => setFailedSrc(model.hero.src)}
-              />
+              <HandoffView name={`car-${model.slug}`}>
+                <Image
+                  data-handoff-target={model.slug}
+                  data-handoff-image={model.hero.src}
+                  src={model.hero.src}
+                  alt={model.hero.alt}
+                  fill
+                  preload
+                  sizes="100vw"
+                  className="object-cover"
+                  onError={() => setFailedSrc(model.hero.src)}
+                />
+              </HandoffView>
             )}
 
             <div

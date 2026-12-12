@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
 import { Footer } from "@/components/chrome/Footer";
 import { Nav } from "@/components/chrome/Nav";
+import { CarHandoff } from "@/components/motion/CarHandoff";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { ReducedMotionProvider } from "@/components/motion/ReducedMotionProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { GrainField } from "@/components/webgl/GrainField";
@@ -50,15 +52,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ReducedMotionProvider>
           <SmoothScroll />
           <Nav />
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="flex-1 focus:outline-none"
-          >
-            {children}
-          </main>
+          <PageTransition>
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="flex-1 focus:outline-none"
+            >
+              {children}
+            </main>
+          </PageTransition>
           <Footer />
           <GrainField />
+          <CarHandoff />
         </ReducedMotionProvider>
       </body>
     </html>

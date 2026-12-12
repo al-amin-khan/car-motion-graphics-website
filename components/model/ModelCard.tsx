@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { HandoffView } from "@/components/motion/CarHandoff";
 import type { CarModel } from "@/content/models";
 
 const SEGMENT_LABEL: Record<CarModel["segment"], string> = {
@@ -68,17 +69,20 @@ export function ModelCard({
               {model.hero.alt}
             </p>
           ) : (
-            <Image
-              data-model-media=""
-              src={model.hero.src}
-              alt={model.hero.alt}
-              width={model.hero.width}
-              height={model.hero.height}
-              preload={index === 0}
-              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 55vw, 900px"
-              className="h-full w-full object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-              onError={() => setFailed(true)}
-            />
+            <HandoffView name={`car-${model.slug}`}>
+              <Image
+                data-model-media=""
+                data-handoff-source={model.slug}
+                src={model.hero.src}
+                alt={model.hero.alt}
+                width={model.hero.width}
+                height={model.hero.height}
+                preload={index === 0}
+                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 55vw, 900px"
+                className="h-full w-full object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                onError={() => setFailed(true)}
+              />
+            </HandoffView>
           )}
 
           <div
@@ -105,6 +109,7 @@ export function ModelCard({
             <Link
               href={`/models/${model.slug}`}
               data-model-link=""
+              data-handoff={model.slug}
               aria-label={`${model.name}, ${SEGMENT_LABEL[model.segment]}`}
               className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
             >

@@ -17,8 +17,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   technical beats - Aerodynamics, the Cabin and Performance - followed
   (Task 12), and the Light Field and the Invitation closed M2 (Task 13). The
   home page is complete. M3 opened with the Models index (Task 14), the
-  model detail pages followed (Task 15), and the spec grid + configuration
-  preview landed on them (Task 16).
+  model detail pages followed (Task 15), the spec grid + configuration
+  preview landed on them (Task 16), and the car handoff page transitions
+  closed the M3 motion story (Task 17).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -175,6 +176,23 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       gallery. Wheel options are presentation-only local data until the GLTF
       configurator owns real wheel geometry. Test-first in
       `tests/unit/config-preview.test.tsx`.
+- [x] Task 17: the car handoff and page transitions - `lib/motion/geometry.ts`
+      (`measure`/`isMeasurable`: the one geometry utility both handoff paths
+      share), `components/motion/CarHandoff.tsx` (records the car's source rect
+      at click time; when the browser supports View Transitions the car image
+      is paired with React `<ViewTransition>` across the App Router navigation
+      - no Next config flag exists in Next 16 - otherwise a Framer Motion
+      overlay flies the hero from the source rect to the measured hero rect;
+      reduced motion opts out entirely) and
+      `components/motion/PageTransition.tsx` (the keyed, opacity-only page
+      reveal, armed by internal link clicks so a fresh load never fades under
+      an accessibility scan). `components/model/NextModel.tsx` closes each
+      model page with the cyclic next car as another handoff source, and the
+      hero skips its entrance wipe when a handoff is arriving so the traveling
+      car lands on a settled page. Test-first in `tests/e2e/handoff.spec.ts`
+      (both paths: a `startViewTransition` counter for the morph, a mocked-away
+      API plus the overlay's landing rect for the fallback; reduced motion and
+      the cyclic next-model link) and `tests/unit/geometry.test.ts`.
 
 ## In flight
 
@@ -183,9 +201,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M3 continues: the car handoff transitions (Task 17), then the Marque and
-   Reserve pages (Task 18), the SEO surface (Task 19), and the performance,
-   accessibility and release passes (Tasks 20-22).
+1. M3 continues: the Marque and Reserve pages (Task 18), the SEO surface
+   (Task 19), and the performance, accessibility and release passes
+   (Tasks 20-22).
 
 ## How to verify current state
 

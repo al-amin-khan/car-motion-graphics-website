@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ConfigPreview } from "@/components/model/ConfigPreview";
 import { Gallery } from "@/components/model/Gallery";
 import { ModelHero } from "@/components/model/ModelHero";
+import { NextModel } from "@/components/model/NextModel";
 import { SpecGrid } from "@/components/model/SpecGrid";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { localCars } from "@/lib/cars";
@@ -58,6 +59,8 @@ export default async function ModelPage(props: ModelPageProps) {
     notFound();
   }
 
+  const next = await localCars.next(model.slug);
+
   return (
     <article data-model-page={model.slug}>
       <ModelHero model={model} />
@@ -107,6 +110,8 @@ export default async function ModelPage(props: ModelPageProps) {
       <SpecGrid model={model} />
 
       <ConfigPreview model={model} mode="static" />
+
+      <NextModel next={next} />
     </article>
   );
 }

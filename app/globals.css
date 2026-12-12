@@ -61,3 +61,36 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * View Transitions (the car handoff, design §7.4).
+ *
+ * Weighty expo timing for every morph; the page crossfade stays shorter so
+ * the traveling car is the star. Reduced motion disables the transition
+ * furniture entirely - the app also renders no <ViewTransition> under it,
+ * so this is belt and braces.
+ */
+::view-transition-group(*) {
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 900ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
