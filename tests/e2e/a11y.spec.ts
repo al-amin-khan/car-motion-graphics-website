@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
  * Accessibility scan, tagged `@a11y` so CI can run it as a soft gate
  * (`--grep @a11y`) until the budgets are enforced in the final QA pass.
  */
-for (const path of ["/", "/this-route-does-not-exist"]) {
+for (const path of ["/", "/models", "/this-route-does-not-exist"]) {
   test(`@a11y ${path} has no detectable WCAG A/AA violations`, async ({
     page,
   }) => {
