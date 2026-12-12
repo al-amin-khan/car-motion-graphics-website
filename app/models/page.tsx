@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { ModelCard } from "@/components/model/ModelCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { localCars } from "@/lib/cars";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Models",
   description:
     "The VEYRA lineup: hypercar, executive sedan, luxury SUV and grand tourer. Four cars, one silence.",
-};
+  path: "/models",
+});
 
 /**
  * The editorial rhythm of the grid: wide, narrow, narrow, wide - the narrow

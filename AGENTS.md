@@ -59,6 +59,15 @@ Read it first, then follow the read order below before touching code.
 - `pnpm start` - serve the production build.
 - `pnpm lint` - ESLint over the repo.
 - `pnpm test` - unit tests (Vitest, files in `tests/unit/`).
+- `pnpm typecheck` - Next route types then `tsc --noEmit`.
+- `pnpm e2e` - Playwright against the production build.
 
-More gates (typecheck, e2e, CI) land with the QA pipeline task - see
-`docs/state/PROGRESS.md` for current status.
+## Environment
+
+- `NEXT_PUBLIC_SITE_URL` - the public origin used by metadata, Open Graph
+  images, `sitemap.xml`, `robots.txt` and JSON-LD. Unset it falls back to
+  `https://veyra.example` (a reserved placeholder); deployments must set the
+  real domain. See `.env.example` and ADR 0008.
+
+CI runs the same gates on every pull request - see `.github/workflows/ci.yml`
+and `docs/state/PROGRESS.md` for the current status.

@@ -5,8 +5,10 @@ import { Gallery } from "@/components/model/Gallery";
 import { ModelHero } from "@/components/model/ModelHero";
 import { NextModel } from "@/components/model/NextModel";
 import { SpecGrid } from "@/components/model/SpecGrid";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { localCars } from "@/lib/cars";
+import { buildMetadata, productJsonLd } from "@/lib/seo";
 
 type ModelPageProps = PageProps<"/models/[slug]">;
 
@@ -27,22 +29,17 @@ export async function generateMetadata(
     return { title: "Model not found" };
   }
 
-  return {
+  return buildMetadata({
     title: model.name,
     description: model.thesis,
-    openGraph: {
-      title: `${model.name} | VEYRA`,
-      description: model.thesis,
-      images: [
-        {
-          url: model.hero.src,
-          width: model.hero.width,
-          height: model.hero.height,
-          alt: model.hero.alt,
-        },
-      ],
+    path: `/models/${model.slug}`,
+    image: {
+      url: model.hero.src,
+      width: model.hero.width,
+      height: model.hero.height,
+      alt: model.hero.alt,
     },
-  };
+  });
 }
 
 /**
@@ -63,6 +60,8 @@ export default async function ModelPage(props: ModelPageProps) {
 
   return (
     <article data-model-page={model.slug}>
+      <JsonLd data={productJsonLd(model)} />
+
       <ModelHero model={model} />
 
       <section

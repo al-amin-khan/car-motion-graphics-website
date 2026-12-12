@@ -3,12 +3,14 @@ import Link from "next/link";
 import { MaskText } from "@/components/motion/MaskText";
 import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Marque",
   description:
     "The VEYRA marque: a luxury electric car company built on restraint, silence and one held light.",
-};
+  path: "/marque",
+});
 
 /**
  * The three principles that decide almost everything VEYRA builds. Each one

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Boot } from "@/components/chrome/Boot";
 import { Aerodynamics } from "@/components/home/Aerodynamics";
 import { Arrival } from "@/components/home/Arrival";
@@ -6,8 +7,22 @@ import { Invitation } from "@/components/home/Invitation";
 import { Lineup } from "@/components/home/Lineup";
 import { Manifesto } from "@/components/home/Manifesto";
 import { Performance } from "@/components/home/Performance";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { LightField } from "@/components/webgl/LightField";
 import { localCars } from "@/lib/cars";
+import {
+  buildMetadata,
+  organizationJsonLd,
+  SITE_DESCRIPTION,
+} from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: "VEYRA - Silence, in motion",
+  description: SITE_DESCRIPTION,
+  path: "/",
+  // The home page owns the full brand line; no "| VEYRA" suffix.
+  absoluteTitle: true,
+});
 
 /**
  * Home - the cinematic showcase, complete: the boot sequence, the Arrival,
@@ -20,6 +35,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
       <Boot />
       <Arrival model={heroModel} />
       <Manifesto />

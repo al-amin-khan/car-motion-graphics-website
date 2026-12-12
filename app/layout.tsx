@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/motion/PageTransition";
 import { ReducedMotionProvider } from "@/components/motion/ReducedMotionProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { GrainField } from "@/components/webgl/GrainField";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,12 +25,24 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
+  // The base every URL-based metadata field resolves against. Pages build
+  // their own absolute URLs through `buildMetadata`, but this keeps any
+  // future relative field honest.
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "VEYRA",
-    template: "%s | VEYRA",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "VEYRA - next-generation luxury electric vehicles. Silence, in motion.",
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export const viewport: Viewport = {

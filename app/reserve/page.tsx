@@ -3,12 +3,14 @@ import { MaskText } from "@/components/motion/MaskText";
 import { ReserveForm } from "@/components/reserve/ReserveForm";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { localCars } from "@/lib/cars";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: "Reserve",
   description:
     "Begin a reservation with the VEYRA concierge. Four cars, one silence - the collection is open.",
-};
+  path: "/reserve",
+});
 
 /**
  * The Reserve page (spec §10): the front-end reservation experience and the

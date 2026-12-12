@@ -19,8 +19,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   home page is complete. M3 opened with the Models index (Task 14), the
   model detail pages followed (Task 15), the spec grid + configuration
   preview landed on them (Task 16), the car handoff page transitions
-  closed the M3 motion story (Task 17), and the Marque and Reserve pages
-  opened M4's secondary pages (Task 18).
+  closed the M3 motion story (Task 17), the Marque and Reserve pages
+  opened M4's secondary pages (Task 18), and the SEO surface (Task 19:
+  per-route metadata, JSON-LD, sitemap and robots) closed M4.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -209,6 +210,20 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       no backend, `submitReservation` is the documented seam) plus the
       concierge contact details. Test-first in `tests/e2e/reserve.spec.ts`;
       `/marque` and `/reserve` joined the axe scan.
+- [x] Task 19: the SEO surface - `lib/seo.ts` (the single origin `SITE_URL`
+      from `NEXT_PUBLIC_SITE_URL`, `absoluteUrl`, `buildMetadata`, the
+      Organization / Product + Offer JSON-LD builders and the escaping
+      `serializeJsonLd`), `components/seo/JsonLd.tsx`, `app/sitemap.ts` (the
+      four static routes plus every model page from the repository) and
+      `app/robots.ts`. Every route now carries an absolute canonical, a
+      description, Open Graph and Twitter metadata; `metadataBase` is set in
+      the root layout (closing the earlier review finding about relative OG
+      URLs); Organization is on `/` and each model page declares its Product
+      with a priced Offer. The brand OG card
+      (`public/media/og/veyra-og.jpg`) is rendered from the committed SVG
+      with sharp; model pages keep their hero as the social image.
+      Test-first in `tests/e2e/seo.spec.ts` plus `tests/unit/seo.test.ts`.
+      ADR 0008 records the site-URL strategy.
 
 ## In flight
 
@@ -217,8 +232,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M4 continues: the SEO surface (Task 19), then the M5 quality pass
-   (Tasks 20-22).
+1. M4 is complete (Tasks 18-19). Next: the M5 quality pass (Tasks 20-22).
 
 ## How to verify current state
 
@@ -241,4 +255,6 @@ versions, the typecheck/typegen decision and the soft-gate policy,
 `0006-media-assets.md` records the imagery pipeline, the lineup slot, the
 two-variant cap and the documented generation fallback,
 `0007-webgl-foundation.md` records the lazy canvas host, R3F-owned disposal,
-the reduced-motion static grain and the device tiers (`deviceLite`).
+the reduced-motion static grain and the device tiers (`deviceLite`),
+`0008-site-url-and-seo-surface.md` records the env-driven site URL and the SEO
+surface's absolute-URL and JSON-LD-serialization decisions.
