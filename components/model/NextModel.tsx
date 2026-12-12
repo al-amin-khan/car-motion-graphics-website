@@ -87,7 +87,7 @@ export function NextModel({ next }: { next: CarModel }) {
           </div>
 
           <div className="relative z-10 flex items-center justify-between gap-6">
-            <SectionLabel index="06">Next</SectionLabel>
+            <SectionLabel index="07">Next</SectionLabel>
             <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
               {SEGMENT_LABEL[next.segment]}
             </p>

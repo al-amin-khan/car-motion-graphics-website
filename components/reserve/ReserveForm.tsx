@@ -137,8 +137,14 @@ function Field({ id, label, error, hint, children }: FieldProps) {
  */
 export function ReserveForm({
   models,
+  defaultModelSlug,
 }: {
   models: readonly ReserveModelOption[];
+  /**
+   * Pre-selects the model select - the reserve CTA on a model page links to
+   * `/reserve?model=<slug>`, and the page resolves that (validated) slug here.
+   */
+  defaultModelSlug?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -366,6 +372,7 @@ export function ReserveForm({
             id="reserve-model"
             name="model"
             required
+            defaultValue={defaultModelSlug ?? ""}
             aria-invalid={errors.model ? true : undefined}
             aria-describedby={errors.model ? "reserve-model-error" : undefined}
             onChange={() => revalidate("model")}

@@ -15,6 +15,7 @@ import { expect, test } from "@playwright/test";
  * 5. Under reduced motion the hero and gallery are in their final state:
  *    no clip, no parallax transform.
  * 6. The page fits a 320px viewport without horizontal overflow.
+ * 7. The reserve CTA carries the model to `/reserve` pre-selected.
  */
 
 const MODELS = [
@@ -169,5 +170,20 @@ test.describe("model detail page", () => {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("the reserve CTA pre-selects the model on the reserve page", async ({
+    page,
+  }) => {
+    await page.goto("/models/aeon");
+
+    const cta = page.locator("[data-model-reserve]");
+    await expect(cta).toBeVisible();
+    await cta.getByRole("link", { name: "Reserve yours" }).click();
+
+    await expect(page).toHaveURL(/\/reserve\?model=aeon$/);
+    const select = page.getByLabel("Model", { exact: true });
+    await expect(select).toHaveValue("aeon");
+    await expect(select.locator("option:checked")).toHaveText("Aeon");
   });
 });

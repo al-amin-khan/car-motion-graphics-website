@@ -17,6 +17,7 @@ import { expect, test, type Locator } from "@playwright/test";
  *    field.
  * 8. Reduced motion leaves the Marque and Reserve type in its final state.
  * 9. Both pages fit a 320px viewport without horizontal overflow.
+ * 10. `?model=<slug>` pre-selects that model; an unknown slug is ignored.
  */
 
 /** Every id in `aria-describedby`, resolved to its visible text. */
@@ -231,5 +232,17 @@ test.describe("reserve", () => {
         0,
       );
     }
+  });
+
+  test("a model param pre-selects the model and an unknown one is ignored", async ({
+    page,
+  }) => {
+    await page.goto("/reserve?model=vesper");
+    await expect(page.getByLabel("Model", { exact: true })).toHaveValue(
+      "vesper",
+    );
+
+    await page.goto("/reserve?model=not-a-model");
+    await expect(page.getByLabel("Model", { exact: true })).toHaveValue("");
   });
 });

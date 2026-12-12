@@ -4,6 +4,7 @@ import { ConfigPreview } from "@/components/model/ConfigPreview";
 import { Gallery } from "@/components/model/Gallery";
 import { ModelHero } from "@/components/model/ModelHero";
 import { NextModel } from "@/components/model/NextModel";
+import { ReserveCTA } from "@/components/model/ReserveCTA";
 import { SpecGrid } from "@/components/model/SpecGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -45,7 +46,8 @@ export async function generateMetadata(
 /**
  * The model detail page - this task's slice of the anatomy in design §12:
  * the hero (name, segment, price-from, key specs), the story, the gallery,
- * the performance spec grid and the static configuration preview.
+ * the performance spec grid, the static configuration preview and the reserve
+ * CTA (which pre-selects this model on `/reserve`).
  * Content comes from the repository; an unknown slug is the cinematic 404.
  */
 export default async function ModelPage(props: ModelPageProps) {
@@ -109,6 +111,8 @@ export default async function ModelPage(props: ModelPageProps) {
       <SpecGrid model={model} />
 
       <ConfigPreview model={model} mode="static" />
+
+      <ReserveCTA model={model} />
 
       <NextModel next={next} />
     </article>

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { MaskText } from "@/components/motion/MaskText";
-import { ReserveForm } from "@/components/reserve/ReserveForm";
+import {
+  ReserveForm,
+  type ReserveModelOption,
+} from "@/components/reserve/ReserveForm";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { localCars } from "@/lib/cars";
 import { buildMetadata } from "@/lib/seo";
@@ -13,15 +17,46 @@ export const metadata: Metadata = buildMetadata({
 });
 
 /**
+ * The form's model pre-selection, isolated so `/reserve` stays a static shell.
+ *
+ * `searchParams` is request-time data; under Cache Components it must be read
+ * inside a Suspense boundary or the whole route stops prerendering. The
+ * fallback is the same form with no selection, so the swap changes one select
+ * value and nothing else.
+ */
+async function ReserveFormWithModel({
+  models,
+  searchParams,
+}: {
+  models: readonly ReserveModelOption[];
+  searchParams: PageProps<"/reserve">["searchParams"];
+}) {
+  const requestedModel = (await searchParams)?.model;
+  const defaultModelSlug =
+    typeof requestedModel === "string" &&
+    models.some((model) => model.slug === requestedModel)
+      ? requestedModel
+      : undefined;
+
+  return <ReserveForm models={models} defaultModelSlug={defaultModelSlug} />;
+}
+
+/**
  * The Reserve page (spec §10): the front-end reservation experience and the
  * concierge's contact details. This is a server component - it reads the
  * lineup from the repository and hands the form its model options; the form
  * itself is the client island. There is no backend: `submitReservation` in
  * `ReserveForm` is the documented seam, and a successful submit lands on the
  * static confirmation state.
+ *
+ * `/reserve?model=<slug>` (the reserve CTA on every model page) pre-selects
+ * that model; an unknown slug is ignored.
  */
-export default async function ReservePage() {
+export default async function ReservePage({
+  searchParams,
+}: PageProps<"/reserve">) {
   const models = await localCars.list();
+  const options = models.map(({ slug, name }) => ({ slug, name }));
 
   return (
     <section data-reserve-page="" className="relative">
@@ -44,9 +79,12 @@ export default async function ReservePage() {
 
         <div className="mt-[clamp(3rem,8vh,6rem)] grid gap-16 border-t border-graphite/40 pt-[clamp(2.5rem,6vh,5rem)] md:grid-cols-12 md:gap-10">
           <div className="md:col-span-7">
-            <ReserveForm
-              models={models.map(({ slug, name }) => ({ slug, name }))}
-            />
+            <Suspense fallback={<ReserveForm models={options} />}>
+              <ReserveFormWithModel
+                models={options}
+                searchParams={searchParams}
+              />
+            </Suspense>
           </div>
 
           <aside
