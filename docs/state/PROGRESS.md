@@ -115,6 +115,13 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `tests/e2e/technical.spec.ts` covering the pin/draw, the clip-path
       opening, the counter targets, the reduced-motion final states and a
       320px overflow check.
+- [x] Redrew the [Aeon technical profile](../../public/media/technical/aeon-profile.svg)
+      against the [gallery side view](../../public/media/models/aeon/gallery-profile-16x9.jpg).
+      The canopy, light blades, sill and diffuser follow the reference. Both
+      ten-blade wheels share one drawing and sit on a common ground line.
+      The SVG parses as standalone XML and retains the 1200 × 420 viewBox and
+      all four draw groups. Verified the overlay and the Chromium scroll
+      sequence, reduced motion and narrow layout in `tests/e2e/technical.spec.ts`.
 - [x] Task 13: home showpiece beats 8-9, closing M2 - `LightField` (a Three.js
       `Points` field of champagne light streaks mounted through `CanvasHost`;
       the shader derives every particle from a seeded attribute, integrates
