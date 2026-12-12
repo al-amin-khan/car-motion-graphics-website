@@ -5,8 +5,12 @@ const baseURL = `http://localhost:${PORT}`;
 
 /**
  * E2E runs against the production build on its own port (3100, not the dev
- * server's 3000): `reuseExistingServer` can then never silently test a
- * `next dev` server that happens to be running on the default port.
+ * server's 3000).
+ *
+ * `reuseExistingServer` stays off everywhere: a server left running by an
+ * earlier command can outlive the build it was started from, and after a
+ * rebuild it serves stale chunk references - tests then fail against code
+ * that no longer exists. Failing fast on a busy port is the honest signal.
  *
  * `next start` serves precompiled routes, where the dev server compiles on
  * demand and can blow past a test timeout on a cold route. Locally the config
@@ -32,7 +36,7 @@ export default defineConfig({
       ? `pnpm exec next start -p ${PORT}`
       : `pnpm build && pnpm exec next start -p ${PORT}`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

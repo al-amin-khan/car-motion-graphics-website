@@ -6,6 +6,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SpecRow } from "@/components/ui/SpecRow";
 import type { CarModel, Spec } from "@/content/models";
 import { formatCounter, parseSpecNumber } from "@/lib/motion/counter";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -52,6 +53,7 @@ export function Performance({ model }: { model: CarModel }) {
   const section = useRef<HTMLElement>(null);
   const figures = useRef<HTMLDListElement>(null);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
 
   const metrics: Metric[] = COUNTERS.flatMap(({ label, decimals }) => {
     const spec = findSpec(model, label);
@@ -69,6 +71,9 @@ export function Performance({ model }: { model: CarModel }) {
   useGSAP(
     () => {
       if (reducedMotion) return;
+      // Lite devices keep the server-rendered final figures: no per-frame
+      // counter writes during the scroll.
+      if (lite || deviceLite()) return;
 
       const sectionEl = section.current;
       if (!sectionEl || !figures.current) return;
@@ -121,7 +126,7 @@ export function Performance({ model }: { model: CarModel }) {
         });
       };
     },
-    { scope: section, dependencies: [reducedMotion], revertOnUpdate: true },
+    { scope: section, dependencies: [reducedMotion, lite], revertOnUpdate: true },
   );
 
   return (

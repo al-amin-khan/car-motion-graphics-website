@@ -11,6 +11,7 @@ import { MaskText } from "@/components/motion/MaskText";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Stat } from "@/components/ui/Stat";
 import type { CarModel } from "@/content/models";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -43,6 +44,7 @@ export function ModelHero({ model }: { model: CarModel }) {
   const image = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
   // Keyed by src, not a boolean: the route can switch models without
   // remounting, and a failure on one hero must not blank the next.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -77,7 +79,10 @@ export function ModelHero({ model }: { model: CarModel }) {
           );
       }
 
-      // The plate lags behind the scroll: mass, not snapping.
+      // The plate lags behind the scroll: mass, not snapping. Lite devices
+      // keep the entrance but skip this continuous scrub.
+      if (lite || deviceLite()) return;
+
       gsap.to(image.current, {
         yPercent: 6,
         ease: "none",
@@ -91,7 +96,7 @@ export function ModelHero({ model }: { model: CarModel }) {
     },
     {
       scope: section,
-      dependencies: [reducedMotion],
+      dependencies: [reducedMotion, lite],
       revertOnUpdate: true,
     },
   );

@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { MaskText } from "@/components/motion/MaskText";
 import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -25,10 +26,14 @@ export function Invitation() {
   const cta = useRef<HTMLDivElement>(null);
   const rule = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
 
   useGSAP(
     () => {
       if (reducedMotion) return;
+      // Lite devices keep the final state - rule drawn, CTA in place - with
+      // no scrubbed writes per frame.
+      if (lite || deviceLite()) return;
 
       const timeline = gsap.timeline({
         scrollTrigger: {
@@ -47,7 +52,7 @@ export function Invitation() {
           0.1,
         );
     },
-    { scope: section, dependencies: [reducedMotion], revertOnUpdate: true },
+    { scope: section, dependencies: [reducedMotion, lite], revertOnUpdate: true },
   );
 
   return (

@@ -26,18 +26,25 @@ treated every phone as lite and gave lite devices no grain at all.
 
 **Device tiers are a capability score, not a viewport check.**
 `lib/motion/device.ts` scores small viewport (+1, +1 under 480 px), cores
-(<= 2: +3, <= 4: +1), memory (<= 2 GB: +3, <= 4 GB: +1), DPR >= 3 (+1) and
-data-saver / `prefers-reduced-data` (+3). `deviceLite()` is `score >= 3`, and
+(<= 2: +3, <= 4: +1), memory (<= 2 GB: +3, <= 4 GB: +1) and data-saver /
+`prefers-reduced-data` (+3). `deviceLite()` is `score >= 3`, and
 `useDeviceLite()` exposes it reactively (`useSyncExternalStore` on resize,
 `false` during SSR/hydration). Reduced motion is still an unconditional lite.
 Missing signals count as capable. A flagship phone therefore keeps its
 shaders while a mid-range phone (small screen + 4 cores + 4 GB) does not.
 
-**Lite devices simplify scrub timelines, not just WebGL.** The Arrival and the
-Aerodynamics stage keep their entrance/final states but create no pinned
-scrub timeline (the same composition reduced motion gets); the Lineup keeps
-its pin - it is the browsing mechanic - but drops the 1 s scrub smoothing.
-Full-capability devices are unchanged.
+DPR is deliberately *not* scored: every VEYRA canvas is DPR-clamped to 2
+(`DPR_RANGE`), so a 3x phone screen costs the same fill rate as a 2x one.
+Scoring it pushed every flagship phone into lite for no saving (review
+finding, fixed here).
+
+**Lite devices simplify every scrubbed timeline.** Arrival and Aerodynamics
+keep their entrance/final states but create no pinned scrub timeline;
+Lineup keeps its pin (the browsing mechanic) with `scrub: true` instead of
+the 1 s smoothing; Cabin, Performance, Invitation and the scroll-triggered
+`MaskText` reveals stay at their server-rendered final states; the model
+hero and gallery parallaxes are skipped. One-shot entrance animations still
+run - they are not scrub work. Full-capability devices are unchanged.
 
 **WebGL scenes are dynamically imported, gated by approach or intent.**
 - `GrainField` is now pure CSS: the turbulence tile on an oversized fixed
@@ -72,4 +79,10 @@ deprecated in Next 16 - and `next.config.ts` enables AVIF before WebP.
 - Device classification depends on browser-exposed hardware signals; a
   browser that hides them gets the full experience. E2E runs on desktop
   viewports where a 4-core CI runner is not lite.
+- The lite path is validated by `tests/e2e/lite.spec.ts` (390 px viewport,
+  2 cores, 2 GB): no canvas on the home or model routes even after a full
+  scroll, no Arrival/Aerodynamics pin, one Lineup pin, untouched final states
+  in Cabin/Performance/Invitation. The mobile Lighthouse run is *not* a lite
+  device (it emulates the network and CPU, not the hardware signals), so the
+  Playwright run is the lite-path evidence.
 - Lite devices now keep the grain (it is CSS), fixing 0007's noted gap.

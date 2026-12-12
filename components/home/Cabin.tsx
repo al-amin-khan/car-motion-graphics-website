@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel } from "@/content/models";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -89,12 +90,17 @@ export function Cabin({ model }: { model: CarModel }) {
   const shaft = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
   const [imageFailed, setImageFailed] = useState(false);
   const interior = interiorOf(model);
 
   useGSAP(
     () => {
       if (reducedMotion) return;
+      // Lite devices skip the scrubbed layer parallax: the plate is open and
+      // every layer is in its final state - the same composition reduced
+      // motion gets, without the continuous clip/scale/translate work.
+      if (lite || deviceLite()) return;
       if (!plate.current) return;
 
       const timeline = gsap.timeline({
@@ -144,7 +150,7 @@ export function Cabin({ model }: { model: CarModel }) {
           0.6,
         );
     },
-    { scope: plate, dependencies: [reducedMotion], revertOnUpdate: true },
+    { scope: plate, dependencies: [reducedMotion, lite], revertOnUpdate: true },
   );
 
   return (

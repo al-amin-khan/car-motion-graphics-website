@@ -17,6 +17,13 @@ function setViewport(width: number) {
   });
 }
 
+function setDpr(dpr: number) {
+  Object.defineProperty(window, "devicePixelRatio", {
+    configurable: true,
+    value: dpr,
+  });
+}
+
 function setHardware({
   cores,
   memory,
@@ -74,6 +81,7 @@ function setMediaPreferences({
 
 afterEach(() => {
   setViewport(originalWidth);
+  delete (window as { devicePixelRatio?: number }).devicePixelRatio;
   delete (navigator as { hardwareConcurrency?: number }).hardwareConcurrency;
   delete (navigator as { deviceMemory?: number }).deviceMemory;
   delete (navigator as { connection?: unknown }).connection;
@@ -120,6 +128,35 @@ describe("deviceLite", () => {
     setMediaPreferences();
 
     // Small screen is only +2: a phone with headroom keeps its shaders.
+    expect(deviceLite()).toBe(false);
+  });
+
+  it("keeps a high-DPR flagship phone in full motion", () => {
+    setViewport(390);
+    setDpr(3);
+    setHardware({ cores: 8, memory: 8 });
+    setMediaPreferences();
+
+    // DPR is not scored - canvases clamp to DPR 2, so a 3x screen costs the
+    // same fill rate as a 2x one.
+    expect(deviceLite()).toBe(false);
+  });
+
+  it("marks a high-DPR mid-range phone lite", () => {
+    setViewport(390);
+    setDpr(3);
+    setHardware({ cores: 4, memory: 4 });
+    setMediaPreferences();
+
+    expect(deviceLite()).toBe(true);
+  });
+
+  it("never marks a desktop lite on pixel ratio alone", () => {
+    setViewport(1280);
+    setDpr(4);
+    setHardware({ cores: 8, memory: 8 });
+    setMediaPreferences();
+
     expect(deviceLite()).toBe(false);
   });
 

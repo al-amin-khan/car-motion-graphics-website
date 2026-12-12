@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel, ImageRef } from "@/content/models";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -41,6 +42,7 @@ export function Gallery({ model }: { model: CarModel }) {
 
   const root = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
   // Keyed by src: the route can switch models without remounting.
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
 
@@ -50,6 +52,8 @@ export function Gallery({ model }: { model: CarModel }) {
   useGSAP(
     () => {
       if (reducedMotion) return;
+      // Lite devices keep the plates static: no per-frame parallax writes.
+      if (lite || deviceLite()) return;
 
       const media = gsap.utils.toArray<HTMLElement>(
         "[data-gallery-media]",
@@ -74,7 +78,7 @@ export function Gallery({ model }: { model: CarModel }) {
     },
     {
       scope: root,
-      dependencies: [reducedMotion, model.slug],
+      dependencies: [reducedMotion, lite, model.slug],
       revertOnUpdate: true,
     },
   );

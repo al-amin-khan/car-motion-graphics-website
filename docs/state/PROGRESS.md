@@ -248,6 +248,13 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       LCP 686 -> 634 ms, score 98 -> 99; mobile script 502 -> 216 KB, TBT
       660 -> 365 ms, score 83 -> 88, LCP 2.4 s (budget 4 s); wheel-scroll on
       real GPU averaged 59.2 fps (p95 frame 16.8 ms). ADR 0009.
+      Review round 1 extended the lite tier to every scrubbed timeline
+      (Cabin, Performance, Invitation, the scroll-triggered MaskText reveals
+      and the model hero/gallery parallaxes), dropped DPR from the device
+      score (canvases clamp to DPR 2 anyway - it was pushing flagship phones
+      into lite), and added `tests/e2e/lite.spec.ts`: at 390 px with 2 cores
+      and 2 GB no canvas ever mounts on home or a model page, the
+      Arrival/Aerodynamics pins are gone and the Lineup keeps its one pin.
 
 ## In flight
 

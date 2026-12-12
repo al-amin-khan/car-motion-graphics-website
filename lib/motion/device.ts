@@ -7,9 +7,9 @@ import { useSyncExternalStore } from "react";
  *
  * `deviceLite()` answers one question: should this device skip the animated
  * WebGL layers and keep the cheap static compositions? It is a coarse score
- * over the signals browsers actually expose - viewport, cores, memory, pixel
- * ratio, data saving - so a capable phone keeps its motion while a mid-range
- * one degrades gracefully. Missing signals count as capable.
+ * over the signals browsers actually expose - viewport, cores, memory, data
+ * saving - so a capable phone keeps its motion while a mid-range one degrades
+ * gracefully. Missing signals count as capable.
  *
  * The same tier drives the scrub-timeline simplification in the home sections:
  * on a lite device the pinned timelines collapse to their static final states.
@@ -34,8 +34,11 @@ function prefersReducedMotion(): boolean {
  * The capability score. Higher is weaker:
  * - small viewport (phone, then small phone),
  * - few CPU cores or little memory,
- * - a high-DPR screen (more fill-rate per CSS pixel),
  * - data-saver mode (the user asked for less).
+ *
+ * DPR is deliberately not scored: every VEYRA canvas is DPR-clamped to 2
+ * (`DPR_RANGE`), so a 3x phone screen costs the same fill rate as a 2x one.
+ * Scoring it would push every flagship phone into lite for no saving.
  */
 function capabilityScore(): number {
   let score = 0;
@@ -56,8 +59,6 @@ function capabilityScore(): number {
     if (memory <= 2) score += 3;
     else if (memory <= 4) score += 1;
   }
-
-  if ((window.devicePixelRatio || 1) >= 3) score += 1;
 
   const connection = (
     navigator as Navigator & { connection?: { saveData?: boolean } }

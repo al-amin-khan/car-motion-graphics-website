@@ -2,6 +2,7 @@
 
 import { useGSAP } from "@gsap/react";
 import { Fragment, useRef, type ElementType } from "react";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -52,6 +53,7 @@ export function MaskText({
 
   const root = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const lite = useDeviceLite();
 
   useGSAP(
     () => {
@@ -61,6 +63,10 @@ export function MaskText({
       if (!masked?.length) return;
 
       if (trigger === "scroll") {
+        // Lite devices read the final state: the server HTML is already the
+        // fully revealed text, so skipping the scrub loses nothing.
+        if (lite || deviceLite()) return;
+
         gsap.fromTo(
           masked,
           { yPercent: 120 },
@@ -91,7 +97,7 @@ export function MaskText({
     },
     {
       scope: root,
-      dependencies: [reducedMotion, delay, stagger, split, trigger],
+      dependencies: [reducedMotion, delay, stagger, split, trigger, lite],
       revertOnUpdate: true,
     },
   );
