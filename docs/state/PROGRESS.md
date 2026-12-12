@@ -19,7 +19,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `.gitattributes` (LF), `.editorconfig`, commit template.
 - [x] Builder check on the design; imagery pipeline question resolved.
 - [x] Design approved by the user.
-- [x] Branch model: `develop` created; local guards block commits/pushes on `main`.
+- [x] Branch model: `develop` created; local guards block commits/pushes on `main`
+      (verified: a test commit on `main` was rejected by the hook).
 
 ## In flight
 
