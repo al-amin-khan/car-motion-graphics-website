@@ -72,6 +72,37 @@ describe("Wordmark", () => {
 
     expect(screen.getByRole("img", { name: "VEYRA" })).toBeInTheDocument();
   });
+
+  it("draws five distinct letterforms at strictly increasing x offsets", () => {
+    const { container } = render(<Wordmark />);
+
+    const letters = [...container.querySelectorAll("svg g[data-letter]")];
+
+    expect(letters.map((letter) => letter.getAttribute("data-letter"))).toEqual([
+      "V",
+      "E",
+      "Y",
+      "R",
+      "A",
+    ]);
+
+    const offsets = letters.map((letter) => {
+      const match = letter
+        .getAttribute("transform")
+        ?.match(/^translate\((-?\d+(?:\.\d+)?) 0\)$/);
+
+      expect(match).not.toBeNull();
+      return Number(match?.[1]);
+    });
+
+    for (let index = 1; index < offsets.length; index += 1) {
+      expect(offsets[index]).toBeGreaterThan(offsets[index - 1]);
+    }
+
+    for (const letter of letters) {
+      expect(letter.querySelector("path")?.getAttribute("d")).toBeTruthy();
+    }
+  });
 });
 
 describe("Footer", () => {
