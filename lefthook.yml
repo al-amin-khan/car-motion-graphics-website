@@ -13,11 +13,13 @@ pre-commit:
   commands:
     lint:
       run: pnpm lint
-    # typecheck is added with the QA pipeline (Task 7) once the script exists
+    typecheck:
+      run: pnpm typecheck
 
 pre-push:
   commands:
     protect-main:
       run: node scripts/git/guard-push-main.mjs
       use_stdin: true
-    # the test suite is added in M0 once it exists
+    tests:
+      run: pnpm test

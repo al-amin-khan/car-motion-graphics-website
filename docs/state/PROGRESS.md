@@ -4,11 +4,12 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
-- Phase: M0 foundation in progress - Next.js scaffold (Task 1), design tokens,
+- Phase: M0 foundation - Next.js scaffold (Task 1), design tokens,
   fonts, global styles + unit-test runner (Task 2), the motion runtime (Task 3),
   the content model + car repository (Task 4), the shared UI primitives
-  (Task 5) and the site chrome (Task 6: nav, footer, 404) landed. Next: the QA
-  pipeline.
+  (Task 5), the site chrome (Task 6: nav, footer, 404) and the QA pipeline
+  (Task 7: typecheck, Playwright e2e, Lefthook gates, CI workflow, Lighthouse
+  budgets) landed. M0 is complete; next: M1 brand system.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -48,15 +49,22 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       ("The road ends here."), skip link and nav/footer wired in the root
       layout, and a minimal home placeholder replacing the starter page.
       Test-first in `tests/unit/chrome.test.tsx`.
+- [x] M0 Task 7: QA pipeline - `pnpm typecheck` (`next typegen && tsc --noEmit`),
+      `pnpm e2e` (Playwright: smoke spec for `/` + the 404 route, axe spec tagged
+      `@a11y`), Lefthook pre-commit lint + typecheck and pre-push unit tests,
+      `.github/workflows/ci.yml` (PRs to develop/main: install, lint, typecheck,
+      test, build, e2e, axe and Lighthouse as soft gates), Lighthouse budgets in
+      `lighthouserc.json`. ADR 0005.
 
 ## In flight
 
-- [ ] M0 continues: QA pipeline (Task 7).
+- [ ] Nothing in flight - M0 complete, M1 brand system is next.
 
 ## Next
 
-1. M0: QA pipeline.
-2. M1: brand system and chrome around the four car models.
+1. Task 8: visual identity and imagery - `docs/CONTENT.md`, `<Wordmark />` SVG,
+   generated car imagery (M1 brand system).
+2. M2: home showpiece sections.
 
 ## How to verify current state
 
@@ -64,6 +72,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - `docs/` - intent, design, decisions, design system, content bible.
 - `pnpm build` - the Next.js app builds.
 - `pnpm test` - the Vitest unit tests pass.
+- `pnpm typecheck` - Next route types generate and TypeScript is clean.
+- `pnpm e2e` - Playwright boots the production server and the smoke + axe specs pass.
 
 ## Decisions so far
 
@@ -72,4 +82,5 @@ See the design document sections 7 and 21, and `docs/decisions/` for ADRs:
 `0002-unit-test-tooling.md` records the Vitest/Testing Library versions,
 `0003-motion-runtime.md` records the GSAP/Lenis/Motion/Three.js versions and the
 single-RAF-loop wiring, `0004-content-model-and-repository.md` records the content
-schema and repository semantics.
+schema and repository semantics, `0005-qa-pipeline.md` records the QA tooling
+versions, the typecheck/typegen decision and the soft-gate policy.
