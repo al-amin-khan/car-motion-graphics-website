@@ -10,7 +10,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       paints, and legible three-row interiors. The release PR was merged on
       the remote into `main` (merge commit `bf1b4ef`) after the Quality gates
       check passed, and the annotated tag `v1.0.0` was pushed pointing at that
-      commit. No changes to the deployment branch were made locally.
+      commit. A GitHub Release for `v1.0.0` was published from that tag.
+      No changes to the deployment branch were made locally.
 
 - 2026-12-13 · Homepage revision on `feature/home-cinematography` from
   `develop`. The Aeon opens at studio scale and the four models can be
@@ -374,8 +375,8 @@ Nothing. The contact sheet review is approved.
 ## Next
 
 1. Deploy from `main` (the release merge commit is already there). Set
-   `NEXT_PUBLIC_SITE_URL` to the production origin in Vercel.
-2. Confirm the `v1.0.0` tag appears in the GitHub release / deploy pipeline.
+   `NEXT_PUBLIC_SITE_URL` to the production origin in Vercel; the repo is not
+   linked to a Vercel project yet.
 
 ## How to verify current state
 
