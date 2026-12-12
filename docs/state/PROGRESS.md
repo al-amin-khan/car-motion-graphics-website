@@ -9,8 +9,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   the content model + car repository (Task 4), the shared UI primitives
   (Task 5), the site chrome (Task 6: nav, footer, 404) and the QA pipeline
   (Task 7: typecheck, Playwright e2e, Lefthook gates, CI workflow, Lighthouse
-  budgets) landed. M0 is complete. In M1: the SVG wordmark landed (Task 8,
-  imagery blocked - ADR 0006) and the WebGL foundation (Task 9: lazy
+  budgets) landed. M0 is complete. In M1 the SVG wordmark and all 28 model
+  images landed (Task 8, ADR 0006) and the WebGL foundation (Task 9: lazy
   `CanvasHost`, `GrainField`, device tiers - ADR 0007) is in place. M2 opened
   with the home showpiece's first two beats: the boot sequence and the Arrival
   hero (Task 10); the Manifesto and the Lineup followed (Task 11), and the
@@ -61,6 +61,18 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `.github/workflows/ci.yml` (PRs to develop/main: install, lint, typecheck,
       test, build, e2e, axe and Lighthouse as soft gates), Lighthouse budgets in
       `lighthouserc.json`. ADR 0005.
+- [x] Task 8 completed the SVG wordmark, prompt bible and model imagery (ADR 0006).
+      The built-in image generator produced four master heroes, then six views
+      per model using the corresponding master. Sharp 0.35.6 compressed 28 JPEGs
+      under `public/media/models/`. The 12 landscape images were reduced to
+      1600x900 and the 16 portraits enlarged from 1122x1402 to 1200x1500.
+      Verified all paths and dimensions against `content/models/*.ts`. Each file
+      decoded successfully and had a unique hash. Originals remain outside Git.
+      Review [the heroes](../media-review/heroes.jpg) and
+      [all 28 images](../media-review/contact-sheet.jpg). The first Meridian
+      interior obscured the seating layout. Its replacement shows all three
+      rows. Both paints per model passed comparison for silhouette, roofline,
+      wheelbase, stance, glasshouse and wheel design. No variants were dropped.
 - [x] Task 9: WebGL foundation - `CanvasHost` (IntersectionObserver lazy mount,
       DPR clamped to 2, shared GL options, no canvas under reduced motion /
       `deviceLite()`), `GrainField` (full-screen grain shader at ~0.06 opacity,
@@ -74,10 +86,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       rendered under reduced motion), `MaskText` (hand-rolled line-mask reveal -
       no paid SplitText dependency), `Arrival` (pinned two-viewport hero: plate
       wipe-in, headline parallax-out, rising floor light) with the WebGL
-      `LightSweep` plane driven by the pin's scroll progress. Car imagery is
-      still blocked (ADR 0006), so the plate is designed around type, atmosphere
-      and the alt copy: a declared image that fails to load keeps the layout and
-      the alt text. Test-first in `tests/e2e/hero.spec.ts`.
+      `LightSweep` plane driven by the pin's scroll progress. The plate keeps
+      the layout and alt text if the hero fails to load (ADR 0006).
+      Test-first in `tests/e2e/hero.spec.ts`.
 - [x] Task 11: home showpiece beats 3-4 - `Manifesto` (full-bleed type
       statements, word-mask reveals scrubbed to scroll, alternating sans and
       serif italic) and `Lineup` (pinned horizontal track: one panel per model
@@ -96,26 +107,21 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       moving light shaft, a blurred wordmark ghost and vignette as foreground)
       and `Performance` (tabular figures scrubbed up through the
       `formatCounter`/`parseSpecNumber` helper - fixed decimal width, grouped
-      thousands, power-out easing, never spinning). Imagery is still blocked
-      (ADR 0006), so the Cabin's media slot shows the declared alt copy over
-      the study. Test-first in `tests/unit/performance-counter.test.ts`, with
+      thousands, power-out easing, never spinning). If the interior fails to
+      load, the Cabin shows the declared alt copy over the study (ADR 0006).
+      Test-first in `tests/unit/performance-counter.test.ts`, with
       `tests/e2e/technical.spec.ts` covering the pin/draw, the clip-path
       opening, the counter targets, the reduced-motion final states and a
       320px overflow check.
 
 ## In flight
 
-- [ ] Task 8: visual identity - `docs/CONTENT.md` prompt bible, the SVG `<Wordmark />`
-      (now in `Nav` and `Footer`) and the aligned image inventory (`lineup` slot,
-      two color variants per model) have landed. **Generated car imagery is blocked:**
-      no reachable image model in this environment (empty balance / unconfigured
-      providers - see ADR 0006). Fallback per spec §13.1 is documented, not silent.
+- [ ] User review of the [model contact sheet](../media-review/contact-sheet.jpg)
+      per design section 13.1.
 
 ## Next
 
-1. Generate the car imagery when an image model is available (prompt bible and
-   inventory are ready; see `docs/CONTENT.md` and ADR 0006).
-2. M2: the remaining home-showpiece beats (light field, invitation).
+1. M2: the remaining home-showpiece beats (light field, invitation).
 
 ## How to verify current state
 
