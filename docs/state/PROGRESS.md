@@ -24,7 +24,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## In flight
 
-- [ ] Implementation plan (writing-plans), then M0 foundation.
+- [ ] Choose an execution method for the plan (subagent-driven vs native), then M0.
 
 ## Next
 
