@@ -4,14 +4,12 @@ min_version: 2.3.0
 
 commit-msg:
   commands:
+    protect-main:
+      run: node scripts/git/guard-main.mjs
     conventional-commit:
       run: cog verify --file {1}
 
-pre-commit:
-  commands:
-    protect-main:
-      run: node scripts/git/guard-main.mjs
-    # lint, typecheck and format checks are added in M0 once the toolchain exists
+# pre-commit: lint, typecheck and format checks are added in M0 once the toolchain exists
 
 pre-push:
   commands:
