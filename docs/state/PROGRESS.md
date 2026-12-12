@@ -11,7 +11,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   (Task 7: typecheck, Playwright e2e, Lefthook gates, CI workflow, Lighthouse
   budgets) landed. M0 is complete. In M1: the SVG wordmark landed (Task 8,
   imagery blocked - ADR 0006) and the WebGL foundation (Task 9: lazy
-  `CanvasHost`, `GrainField`, device tiers - ADR 0007) is in place.
+  `CanvasHost`, `GrainField`, device tiers - ADR 0007) is in place. M2 opened
+  with the home showpiece's first two beats: the boot sequence and the Arrival
+  hero (Task 10).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -65,6 +67,15 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `lib/webgl/renderer.ts` (shared renderer config + shaders). Wired in
       `app/layout.tsx`. `@types/three` added. Test-first in
       `tests/unit/canvas-host.test.tsx`. ADR 0007.
+- [x] Task 10: home showpiece beats 1-2 - `Boot` (SVG wordmark stroke draw,
+      champagne progress rule, tabular percentage; 1.4s max, skippable, never
+      rendered under reduced motion), `MaskText` (hand-rolled line-mask reveal -
+      no paid SplitText dependency), `Arrival` (pinned two-viewport hero: plate
+      wipe-in, headline parallax-out, rising floor light) with the WebGL
+      `LightSweep` plane driven by the pin's scroll progress. Car imagery is
+      still blocked (ADR 0006), so the plate is designed around type, atmosphere
+      and the alt copy: a declared image that fails to load keeps the layout and
+      the alt text. Test-first in `tests/e2e/hero.spec.ts`.
 
 ## In flight
 
@@ -78,7 +89,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 1. Generate the car imagery when an image model is available (prompt bible and
    inventory are ready; see `docs/CONTENT.md` and ADR 0006).
-2. M2: home showpiece sections.
+2. M2: the remaining home-showpiece beats (manifesto, lineup, aerodynamics,
+   cabin, performance, light field, invitation).
 
 ## How to verify current state
 
