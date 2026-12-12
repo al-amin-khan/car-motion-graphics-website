@@ -13,9 +13,10 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   images landed (Task 8, ADR 0006) and the WebGL foundation (Task 9: lazy
   `CanvasHost`, `GrainField`, device tiers - ADR 0007) is in place. M2 opened
   with the home showpiece's first two beats: the boot sequence and the Arrival
-  hero (Task 10); the Manifesto and the Lineup followed (Task 11), and the
+  hero (Task 10); the Manifesto and the Lineup followed (Task 11), the
   technical beats - Aerodynamics, the Cabin and Performance - followed
-  (Task 12).
+  (Task 12), and the Light Field and the Invitation closed M2 (Task 13). The
+  home page is complete.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -113,6 +114,18 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `tests/e2e/technical.spec.ts` covering the pin/draw, the clip-path
       opening, the counter targets, the reduced-motion final states and a
       320px overflow check.
+- [x] Task 13: home showpiece beats 8-9, closing M2 - `LightField` (a Three.js
+      `Points` field of champagne light streaks mounted through `CanvasHost`;
+      the shader derives every particle from a seeded attribute, integrates
+      travel distance so speed changes never jump, and accelerates with the
+      section's ScrollTrigger velocity, damping back to idle when the scroll
+      stops; particle count scales with viewport area; no car geometry) and
+      `Invitation` (the closing act above the footer's viewport-clipped
+      wordmark: masked "Silence, reserved." headline, a scrubbed champagne rule
+      and the "Reserve yours" CTA to `/reserve`). Both carry a static
+      composition where the canvas cannot run (reduced motion, lite devices):
+      a deterministic SVG streak field. Test-first in
+      `tests/e2e/light-field.spec.ts`.
 
 ## In flight
 
@@ -121,7 +134,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M2: the remaining home-showpiece beats (light field, invitation).
+1. M3: the Models index page (Task 14), then the model detail pages, the car
+   handoff transitions and the configuration preview.
 
 ## How to verify current state
 
