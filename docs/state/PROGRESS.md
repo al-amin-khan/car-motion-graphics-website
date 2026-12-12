@@ -6,8 +6,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 - Phase: M0 foundation in progress - Next.js scaffold (Task 1), design tokens,
   fonts, global styles + unit-test runner (Task 2), the motion runtime (Task 3),
-  the content model + car repository (Task 4) and the shared UI primitives
-  (Task 5) landed. Next: chrome, QA pipeline.
+  the content model + car repository (Task 4), the shared UI primitives
+  (Task 5) and the site chrome (Task 6: nav, footer, 404) landed. Next: the QA
+  pipeline.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -41,14 +42,20 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `asChild` without a runtime dependency), `SectionLabel`, `Stat`, `SpecRow`,
       `ColorSwatch` (real button, `aria-pressed`, Enter/Space activation). Test-first
       in `tests/unit/ui-primitives.test.tsx`.
+- [x] M0 Task 6: site chrome - `Nav` (text wordmark, Models / Marque / Reserve,
+      mobile disclosure with `aria-expanded` / `aria-controls`), `Footer`
+      (sitemap, legal line, oversized clipped wordmark), `app/not-found.tsx`
+      ("The road ends here."), skip link and nav/footer wired in the root
+      layout, and a minimal home placeholder replacing the starter page.
+      Test-first in `tests/unit/chrome.test.tsx`.
 
 ## In flight
 
-- [ ] M0 continues: chrome (Task 6), QA pipeline (Task 7).
+- [ ] M0 continues: QA pipeline (Task 7).
 
 ## Next
 
-1. M0: chrome, QA pipeline.
+1. M0: QA pipeline.
 2. M1: brand system and chrome around the four car models.
 
 ## How to verify current state

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
+import { Footer } from "@/components/chrome/Footer";
+import { Nav } from "@/components/chrome/Nav";
 import { ReducedMotionProvider } from "@/components/motion/ReducedMotionProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "./globals.css";
@@ -38,9 +40,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${instrumentSerif.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-champagne focus:px-4 focus:py-2 focus:text-[0.6875rem] focus:uppercase focus:tracking-[0.2em] focus:text-obsidian"
+        >
+          Skip to content
+        </a>
         <ReducedMotionProvider>
           <SmoothScroll />
-          {children}
+          <Nav />
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 focus:outline-none"
+          >
+            {children}
+          </main>
+          <Footer />
         </ReducedMotionProvider>
       </body>
     </html>
