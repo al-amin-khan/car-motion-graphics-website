@@ -19,8 +19,7 @@ function interiorOf(model: CarModel) {
 }
 
 /**
- * The cabin study - line art standing in for the interior photograph while
- * imagery is blocked (ADR 0006): a canopy sweep, the dashboard horizon, one
+ * Fallback for a failed interior photograph. A canopy sweep, dashboard horizon, one
  * curved display, the wheel and two seatbacks. Purely decorative; the alt
  * copy beside it carries the information.
  */
@@ -73,9 +72,7 @@ function CabinStudy() {
  * A depth-layered interior plate revealed by a scrubbed clip-path opening:
  * the foreground (blurred wordmark ghost and edge vignette) moves against the
  * mid layer (the interior image slot over the cabin study) while the light
- * layer sweeps across. With the interior photograph blocked (ADR 0006), the
- * mid slot is the line-art study plus the declared alt copy - the architecture
- * is real, the media degrades.
+ * layer sweeps across. The dashboard light opens into the full cabin.
  *
  * Motion discipline: clip-path, transform and opacity only. Reduced motion:
  * the plate is open and still, every layer at its final state.
@@ -115,13 +112,16 @@ export function Cabin({ model }: { model: CarModel }) {
       timeline
         .fromTo(
           plate.current,
-          { clipPath: "inset(18% 12% 18% 12%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 1 },
+          { clipPath: "inset(44% 28% 53% 28%)" },
+          { clipPath: "inset(39% 0% 46% 0%)", ease: "power2.out", duration: 0.32 },
           0,
         )
+        .to(plate.current, {
+          clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.68,
+        }, 0.32)
         .fromTo(
           mid.current,
-          { scale: 1.14 },
+          { scale: 1.32 },
           { scale: 1, ease: "none", duration: 1 },
           0,
         )
@@ -139,8 +139,8 @@ export function Cabin({ model }: { model: CarModel }) {
         )
         .fromTo(
           shaft.current,
-          { xPercent: -30 },
-          { xPercent: 20, ease: "none", duration: 1 },
+          { xPercent: -180 },
+          { xPercent: 390, ease: "none", duration: 1 },
           0,
         )
         .fromTo(
@@ -172,11 +172,11 @@ export function Cabin({ model }: { model: CarModel }) {
           </p>
         </header>
 
-        <figure className="mt-14 md:mt-20">
+        <figure className="relative left-1/2 mt-14 w-screen -translate-x-1/2 md:mt-20">
           <div
             ref={plate}
             data-cabin-plate=""
-            className="relative aspect-[16/9] overflow-hidden border border-graphite/60 bg-ink"
+            className="relative aspect-[4/5] max-h-[92svh] overflow-hidden bg-ink sm:aspect-video"
           >
             {/* Mid layer: the interior image slot over the cabin study. */}
             <div ref={mid} data-cabin-mid="" className="absolute inset-0">
@@ -190,8 +190,8 @@ export function Cabin({ model }: { model: CarModel }) {
                   src={interior.src}
                   alt={interior.alt}
                   fill
-                  sizes="(max-width: 768px) 92vw, 1200px"
-                  className="object-cover"
+                  sizes="(max-width: 639px) 200vw, 100vw"
+                  className="object-cover object-[31%_center] sm:object-center"
                   onError={() => setImageFailed(true)}
                 />
               ) : (
@@ -218,7 +218,7 @@ export function Cabin({ model }: { model: CarModel }) {
             <div
               ref={foreground}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
+              className="pointer-events-none absolute -inset-[12%]"
             >
               <Wordmark className="absolute -bottom-[12%] left-1/2 w-[54%] -translate-x-1/2 text-porcelain/[0.05] blur-[6px]" />
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_90%_at_50%_50%,transparent_40%,rgba(10,11,13,0.85)_100%)]" />
@@ -232,16 +232,13 @@ export function Cabin({ model }: { model: CarModel }) {
 
           <figcaption
             ref={caption}
-            className="mt-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 text-[0.625rem] uppercase tracking-[0.3em] text-mist"
+            className="mx-auto mt-6 flex max-w-[1600px] flex-wrap items-baseline justify-between gap-x-8 gap-y-2 px-6 text-[0.625rem] uppercase tracking-[0.3em] text-mist md:px-12"
           >
             <span>{model.name} / Cabin</span>
-            <span className="tabular-nums text-champagne">16:9</span>
+            <span className="text-champagne">Driver’s view</span>
           </figcaption>
         </figure>
 
-        <p className="mt-16 max-w-xl font-serif text-2xl italic leading-snug text-porcelain md:mt-20 md:text-3xl">
-          What remains was removed with care, not haste.
-        </p>
       </div>
     </section>
   );

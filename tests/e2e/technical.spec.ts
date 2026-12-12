@@ -29,7 +29,9 @@ async function expectedCounters(page: Page) {
 }
 
 test.describe("technical beats", () => {
-  test("aerodynamics pins and draws the profile on scroll", async ({ page }) => {
+  test("aerodynamics pins and draws the profile on scroll", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const pin = page
@@ -43,7 +45,9 @@ test.describe("technical beats", () => {
     const readDashoffset = () =>
       page
         .locator("[data-profile] path[data-draw='body']")
-        .evaluate((element) => parseFloat(getComputedStyle(element).strokeDashoffset));
+        .evaluate((element) =>
+          parseFloat(getComputedStyle(element).strokeDashoffset),
+        );
 
     // Before the pin the stroke is fully dashed off.
     const initial = await readDashoffset();
@@ -51,12 +55,24 @@ test.describe("technical beats", () => {
 
     const spacer = await pin.boundingBox();
     if (!spacer) throw new Error("aerodynamics pin spacer has no bounding box");
-    await page.evaluate((top) => window.scrollTo(0, top), spacer.y + spacer.height / 2);
+    await page.evaluate(
+      (top) => window.scrollTo(0, top),
+      spacer.y + spacer.height / 2,
+    );
 
     // Halfway through the pin the stroke has drawn (scrub lags, so poll).
     await expect
       .poll(readDashoffset, { timeout: 10_000 })
       .toBeLessThan(initial / 2);
+    await page.evaluate(
+      (bottom) => window.scrollTo(0, bottom - innerHeight),
+      spacer.y + spacer.height,
+    );
+    await expect(page.locator("[data-finish] img")).toBeInViewport();
+    await expect(page.locator("[data-finish]")).toHaveCSS(
+      "clip-path",
+      /^inset\((?:0(?:px|%)\s*)+\)$/,
+    );
   });
 
   test("the cabin plate opens its clip-path as it enters", async ({ page }) => {
@@ -86,11 +102,17 @@ test.describe("technical beats", () => {
     await expect(counters).toHaveCount(4);
 
     const expected = await expectedCounters(page);
-    await page.locator("[data-performance] dl").first().evaluate((element) => {
-      // Past the timeline's end (the figures' bottom at 60% viewport).
-      const rect = element.getBoundingClientRect();
-      window.scrollTo(0, rect.bottom + window.scrollY - window.innerHeight * 0.5);
-    });
+    await page
+      .locator("[data-performance] dl")
+      .first()
+      .evaluate((element) => {
+        // Past the timeline's end (the figures' bottom at 60% viewport).
+        const rect = element.getBoundingClientRect();
+        window.scrollTo(
+          0,
+          rect.bottom + window.scrollY - window.innerHeight * 0.5,
+        );
+      });
 
     // Each counter settles exactly on its formatted content value.
     for (let index = 0; index < expected.length; index++) {
@@ -100,18 +122,21 @@ test.describe("technical beats", () => {
     }
   });
 
-  test("reduced motion shows every beat in its final state", async ({ page }) => {
+  test("reduced motion shows every beat in its final state", async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
 
     // Aerodynamics: no pin, drawing complete, every callout visible.
     await expect(
-      page.locator(".pin-spacer").filter({ has: page.locator("[data-aerodynamics-stage]") }),
+      page
+        .locator(".pin-spacer")
+        .filter({ has: page.locator("[data-aerodynamics-stage]") }),
     ).toHaveCount(0);
-    await expect(page.locator("[data-profile] path[data-draw='body']")).not.toHaveAttribute(
-      "style",
-      /stroke-dash/,
-    );
+    await expect(
+      page.locator("[data-profile] path[data-draw='body']"),
+    ).not.toHaveAttribute("style", /stroke-dash/);
     const callouts = page.locator("[data-callout]");
     await expect(callouts).toHaveCount(3);
     for (let index = 0; index < 3; index++) {
@@ -119,7 +144,10 @@ test.describe("technical beats", () => {
     }
 
     // Cabin: the plate is fully open, no clip applied by motion.
-    await expect(page.locator("[data-cabin-plate]")).toHaveJSProperty("style.clipPath", "");
+    await expect(page.locator("[data-cabin-plate]")).toHaveJSProperty(
+      "style.clipPath",
+      "",
+    );
 
     // Performance: the final figures are the server-rendered text.
     const expected = await expectedCounters(page);

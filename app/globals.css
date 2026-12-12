@@ -120,6 +120,16 @@
   }
 }
 
+.site-header nav {
+  height: clamp(64px, 9svh, 84px);
+}
+
+/* The studio extends behind the navigation on the home page. */
+body:has([data-arrival]) .site-header {
+  margin-bottom: calc(-1 * clamp(64px, 9svh, 84px) - 1px);
+  background: linear-gradient(var(--color-obsidian), rgb(10 11 13 / 65%));
+}
+
 .grain-layer {
   animation: grain-shift 1s steps(12, end) infinite;
   will-change: transform;

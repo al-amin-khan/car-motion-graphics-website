@@ -77,8 +77,16 @@ On a lite device:
 
 - The boot sequence is capped at ~1.4s, skippable, and never rendered under
   reduced motion.
-- Hero entrances (masked headline, plate wipe) delay after the boot so the
-  beats read in order.
+- The boot curtain uncovers the Aeon light blade. The photograph resolves
+  as the headline rises. Skip and Escape finish both sequences. The pinned
+  camera moves closer as the name rises behind the roof. The previous and
+  next controls change models on request, with an immediate cut for reduced
+  motion. The model page receives the selected car from that stage.
+- The wheel crop opens vertically and the lineup plates follow in order.
+  The Aeon drawing resolves into the matching photograph from nose to tail.
+  On lite devices and under reduced motion the complete drawing stays in view.
+  The cabin opens first along the dashboard and then into the full interior.
+  The closing particle paths follow the same curves as the static light field.
 - Hover motion is composite-only and small: image scale `1.02`, arrow
   `translate-x-1`, colour fades at `--dur-base`; under reduced motion the
   hover transforms are removed, the colour change stays.

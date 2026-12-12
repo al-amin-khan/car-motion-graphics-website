@@ -4,6 +4,11 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
+- 2026-12-13 · Homepage revision on `feature/home-cinematography` from
+  `develop`. The Aeon opens at studio scale and the four models can be
+  explored directly from the first screen. See ADR 0010 and the verification
+  entry below. No changes to the release branch or deployment.
+
 - Phase: M0 foundation - Next.js scaffold (Task 1), design tokens,
   fonts, global styles + unit-test runner (Task 2), the motion runtime (Task 3),
   the content model + car repository (Task 4), the shared UI primitives
@@ -307,6 +312,23 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `/reserve?model=aeon` with Aeon selected) and `tests/e2e/reserve.spec.ts`
       (a known `model` param pre-selects, an unknown one is ignored).
 
+- [x] Home photography and motion pass. The headlamp draw, roofline masks,
+      selected-model handoff, wheel reveal, lineup shutters, drawing-to-photo
+      wipe, dashboard opening and curved light field use existing VEYRA imagery.
+      Checked desktop, tablet, short landscape and phone views. Production
+      build, lint, typecheck, 94 unit tests and 85 Chromium tests passed
+      (three workers, zero retries). The new tests exercise reverse scrolling,
+      mobile model switching, both native handoff sources and the profile
+      reveal. The fallback regression test waits for the second overlay
+      before checking its final position.
+      Lighthouse local production medians (three runs, no uploads) passed
+      all enforced budgets. Mobile scored 85 with 2.69 s LCP, 0.00002 CLS
+      and 218,935 bytes of scripts. The performance target of 90 is a
+      warning. The first desktop set scored 78 with 0.90 s LCP as the
+      Lighthouse CPU benchmark fell from 1809 to 454. An isolated repeat
+      scored 99 on all three runs with median 0.66 s LCP, 0.000006 CLS
+      and 231,115 bytes of scripts.
+
 ## In flight
 
 - [ ] User review of the [model contact sheet](../media-review/contact-sheet.jpg)
@@ -345,3 +367,5 @@ the reduced-motion static grain and the device tiers (`deviceLite`),
 surface's absolute-URL and JSON-LD-serialization decisions,
 `0009-performance-pass.md` records the scored device tiers, the lazy Three.js
 scene modules and the CSS grain (superseding parts of 0007).
+`0010-home-studio.md` covers the image-led home sequence, roof masks
+and the distinct studio and lineup sources for model transitions.

@@ -47,7 +47,7 @@ export function Aerodynamics({ model }: { model: CarModel }) {
         </header>
       </div>
 
-      <AerodynamicsStage profile={profile} drag={drag} />
+      <AerodynamicsStage profile={profile} photograph={model.gallery[0]} drag={drag} />
     </section>
   );
 }

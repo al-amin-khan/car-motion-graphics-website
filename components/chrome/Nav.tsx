@@ -29,17 +29,17 @@ export function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-graphite/60 bg-obsidian/80 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-40 border-b border-porcelain/10 bg-obsidian/90 backdrop-blur-md">
       <nav
         aria-label="Primary"
-        className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-6 py-5 md:px-12"
+        className="relative mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-6 md:px-12"
       >
         <Link
           href="/"
           aria-label="VEYRA"
           className="text-porcelain transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out-expo)] hover:text-glow"
         >
-          <Wordmark className="h-4 w-auto" />
+          <Wordmark className="h-[18px] w-auto md:h-[22px]" />
         </Link>
 
         <button
@@ -47,16 +47,24 @@ export function Nav() {
           aria-expanded={open}
           aria-controls={MENU_ID}
           onClick={() => setOpen((value) => !value)}
-          className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist transition-colors duration-[var(--dur-fast)] hover:text-porcelain md:hidden"
+          className="flex h-11 items-center gap-3 text-[0.6875rem] uppercase tracking-[0.22em] text-porcelain md:hidden"
         >
           Menu
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 16"
+            className="w-6"
+            stroke="currentColor"
+          >
+            <path d={open ? "M5 1L19 15 M5 15L19 1" : "M0 5H24 M6 11H24"} />
+          </svg>
         </button>
 
         <ul
           id={MENU_ID}
           className={[
-            "w-full flex-col gap-4 border-t border-graphite/40 pt-4",
-            "md:w-auto md:flex-row md:items-center md:gap-10 md:border-0 md:pt-0",
+            "absolute inset-x-0 top-full w-full flex-col gap-6 border-b border-graphite bg-obsidian px-6 py-8",
+            "md:static md:w-auto md:flex-row md:items-center md:gap-10 md:border-0 md:bg-transparent md:p-0",
             // Class-based hiding, not the `hidden` attribute: Tailwind v4
             // preflight forces `[hidden] { display: none !important }`, which
             // would also hide the links at desktop widths.
@@ -68,9 +76,20 @@ export function Nav() {
               <Link
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out-expo)] hover:text-porcelain"
+                className={`group inline-flex items-center gap-5 text-[0.6875rem] uppercase tracking-[0.22em] transition-colors duration-[var(--dur-base)] hover:text-glow ${link.href === "/reserve" ? "border border-champagne/55 px-5 py-3 text-glow hover:bg-champagne/10" : "text-porcelain"}`}
               >
                 {link.label}
+                {link.href === "/reserve" && (
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="w-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                  >
+                    <path d="M2 14 14 2M3 2h11v11" />
+                  </svg>
+                )}
               </Link>
             </li>
           ))}

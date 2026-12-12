@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import {
   HandoffView,
+  handoffTargetName,
   hasPendingHandoff,
 } from "@/components/motion/CarHandoff";
 import { MaskText } from "@/components/motion/MaskText";
@@ -134,7 +135,7 @@ export function ModelHero({ model }: { model: CarModel }) {
                 {model.hero.alt}
               </p>
             ) : (
-              <HandoffView name={`car-${model.slug}`}>
+              <HandoffView name={handoffTargetName(model.slug)}>
                 <Image
                   data-handoff-target={model.slug}
                   data-handoff-image={model.hero.src}

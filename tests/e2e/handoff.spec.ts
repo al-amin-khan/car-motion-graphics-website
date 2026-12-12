@@ -26,81 +26,95 @@ async function openLineup(page: Page) {
 }
 
 test.describe("car handoff", () => {
-  test("lineup panel navigates to the model hero via View Transitions", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      // Record the view-transition-name React applies to the car on each side
-      // of the morph. The names only exist during the transition, so the
-      // probe wraps startViewTransition: source names are live when the
-      // browser is called (it is about to snapshot the old page), target
-      // names once the update callback has committed the new page.
-      const record = { calls: 0, sourceName: "", targetName: "" };
-      (window as unknown as { __vt: typeof record }).__vt = record;
+  for (const [sourceId, name] of [
+    ["aeon", AEON.name],
+    ["studio-aeon", "Explore Aeon"],
+  ]) {
+    test(`${sourceId} navigates to the model hero via View Transitions`, async ({
+      page,
+    }) => {
+      await page.addInitScript((id) => {
+        // Record the view-transition-name React applies to the car on each side
+        // of the morph. The names only exist during the transition, so the
+        // probe wraps startViewTransition: source names are live when the
+        // browser is called (it is about to snapshot the old page), target
+        // names once the update callback has committed the new page.
+        const record = { calls: 0, sourceName: "", targetName: "" };
+        (window as unknown as { __vt: typeof record }).__vt = record;
 
-      const original = document.startViewTransition?.bind(document);
-      if (!original) return;
+        const original = document.startViewTransition?.bind(document);
+        if (!original) return;
 
-      Object.defineProperty(document, "startViewTransition", {
-        configurable: true,
-        value: (
-          options?: Parameters<Document["startViewTransition"]>[0],
-        ) => {
-          record.calls += 1;
+        Object.defineProperty(document, "startViewTransition", {
+          configurable: true,
+          value: (options?: Parameters<Document["startViewTransition"]>[0]) => {
+            record.calls += 1;
 
-          const source = document.querySelector(
-            '[data-handoff-source="aeon"]',
-          );
-          if (source) {
-            record.sourceName = getComputedStyle(source).viewTransitionName;
-          }
+            const source = document.querySelector(
+              `[data-handoff-source="${id}"]`,
+            );
+            if (source) {
+              record.sourceName = getComputedStyle(source).viewTransitionName;
+            }
 
-          if (!options) return original();
-          if (typeof options === "function") return original(options);
+            if (!options) return original();
+            if (typeof options === "function") return original(options);
 
-          const update = options.update;
-          if (!update) return original(options);
+            const update = options.update;
+            if (!update) return original(options);
 
-          return original({
-            ...options,
-            update: async () => {
-              const result = update();
-              await result;
-              const target = document.querySelector(
-                '[data-handoff-target="aeon"]',
-              );
-              if (target) {
-                record.targetName = getComputedStyle(target).viewTransitionName;
+            return original({
+              ...options,
+              update: async () => {
+                const result = update();
+                await result;
+                const target = document.querySelector(
+                  '[data-handoff-target="aeon"]',
+                );
+                if (target) {
+                  record.targetName =
+                    getComputedStyle(target).viewTransitionName;
+                }
+              },
+            });
+          },
+        });
+      }, sourceId);
+
+      await openLineup(page);
+      await page.getByRole("link", { name, exact: true }).click();
+
+      await expect(page).toHaveURL(new RegExp(`${AEON.path}$`));
+      await expect(page.locator("[data-handoff-target]")).toBeVisible();
+
+      // The View Transitions path owns the morph; the overlay never renders.
+      await expect(page.locator("[data-handoff-overlay]")).toHaveCount(0);
+
+      // ... and the morph is real: the same name on the source plate and the
+      // destination hero is what pairs them. Invoking the API alone would pass
+      // even if <ViewTransition> were misconfigured.
+      const read = () =>
+        page.evaluate(
+          () =>
+            (
+              window as unknown as {
+                __vt?: {
+                  calls: number;
+                  sourceName: string;
+                  targetName: string;
+                };
               }
-            },
-          });
-        },
-      });
+            ).__vt ?? { calls: 0, sourceName: "", targetName: "" },
+        );
+      await expect.poll(async () => (await read()).calls).toBeGreaterThan(0);
+      await expect
+        .poll(async () => (await read()).sourceName)
+        .toBe(`car-${sourceId}`);
+      await expect
+        .poll(async () => (await read()).targetName)
+        .toBe(`car-${sourceId}`);
     });
-
-    await openLineup(page);
-    await page.getByRole("link", { name: AEON.name, exact: true }).click();
-
-    await expect(page).toHaveURL(new RegExp(`${AEON.path}$`));
-    await expect(page.locator("[data-handoff-target]")).toBeVisible();
-
-    // The View Transitions path owns the morph; the overlay never renders.
-    await expect(page.locator("[data-handoff-overlay]")).toHaveCount(0);
-
-    // ... and the morph is real: the same name on the source plate and the
-    // destination hero is what pairs them. Invoking the API alone would pass
-    // even if <ViewTransition> were misconfigured.
-    const read = () =>
-      page.evaluate(
-        () =>
-          (window as unknown as {
-            __vt?: { calls: number; sourceName: string; targetName: string };
-          }).__vt ?? { calls: 0, sourceName: "", targetName: "" },
-      );
-    await expect.poll(async () => (await read()).calls).toBeGreaterThan(0);
-    await expect.poll(async () => (await read()).sourceName).toBe("car-aeon");
-    await expect.poll(async () => (await read()).targetName).toBe("car-aeon");
-  });
+  }
 
   test("falls back to the overlay when View Transitions are unavailable", async ({
     page,
@@ -191,18 +205,20 @@ test.describe("car handoff", () => {
 
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/models\/meridian$/);
+    // The previous overlay can still say "done" before the next frame.
+    // Wait for a new node before asserting its landing state.
+    await expect
+      .poll(() =>
+        overlay.evaluate(
+          (element) =>
+            element ===
+            (window as unknown as { __firstOverlay?: Element }).__firstOverlay,
+        ),
+      )
+      .toBe(false);
     await expect(overlay).toHaveAttribute("data-handoff-phase", "done", {
       timeout: 10_000,
     });
-
-    // A fresh element: Framer Motion's `initial` only applies at mount, so a
-    // reused node would fly on from the previous landing rect instead.
-    const reused = await overlay.evaluate(
-      (element) =>
-        element ===
-        (window as unknown as { __firstOverlay?: Element }).__firstOverlay,
-    );
-    expect(reused).toBe(false);
 
     // ... and it was initialized from the plate that was clicked. The stored
     // rect is rounded to integers and focus may nudge the page a subpixel, so
@@ -255,9 +271,8 @@ test.describe("car handoff", () => {
 
     // The lineup is cyclic: the last model points back at the first.
     await page.goto("/models/vesper");
-    await expect(page.locator("[data-next-model] a[data-handoff]")).toHaveAttribute(
-      "href",
-      "/models/aeon",
-    );
+    await expect(
+      page.locator("[data-next-model] a[data-handoff]"),
+    ).toHaveAttribute("href", "/models/aeon");
   });
 });

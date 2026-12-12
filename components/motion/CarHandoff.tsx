@@ -60,6 +60,13 @@ export function hasPendingHandoff(): boolean {
   );
 }
 
+/** The studio and the lineup can show the same model on the same page.
+ * Pair the destination with the specific photograph that was clicked. */
+export function handoffTargetName(slug: string): string {
+  const studio = `studio-${slug}`;
+  return `car-${pendingHandoff?.slug === studio && hasPendingHandoff() ? studio : slug}`;
+}
+
 function takePendingHandoff(): HandoffSource | null {
   const source = hasPendingHandoff() ? pendingHandoff : null;
   pendingHandoff = null;

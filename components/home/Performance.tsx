@@ -140,12 +140,11 @@ export function Performance({ model }: { model: CarModel }) {
           <div>
             <SectionLabel index="06">Performance</SectionLabel>
             <h2 className="mt-6 max-w-3xl text-[clamp(2.5rem,6vw,5.5rem)] font-light leading-[0.95] tracking-[-0.03em] text-porcelain">
-              Measured, not claimed.
+              From rest to sixty.
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-mist">
-            Every figure is stated once, in tabular type. Nothing here needs an
-            adjective.
+            {model.name} / {model.tagline}
           </p>
         </header>
 

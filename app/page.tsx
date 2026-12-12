@@ -37,8 +37,8 @@ export default async function Home() {
     <>
       <JsonLd data={organizationJsonLd()} />
       <Boot />
-      <Arrival model={heroModel} />
-      <Manifesto />
+      <Arrival models={models} />
+      <Manifesto detail={heroModel.gallery[1]} />
       <Lineup models={models} />
       <Aerodynamics model={heroModel} />
       <Cabin model={heroModel} />

@@ -21,7 +21,7 @@ const SEGMENT_LABEL: Record<CarModel["segment"], string> = {
 /** Shared panel height in motion mode: tall enough to feel cinematic, short
  * enough that the header, track and progress rule share one viewport (the
  * minimum stays under a short laptop viewport). */
-const PANEL_HEIGHT = "h-[62svh] max-h-[680px] min-h-[360px]";
+const PANEL_HEIGHT = "h-[min(68svh,680px,110vw)] min-h-[320px]";
 
 function Arrow() {
   return (
@@ -41,15 +41,17 @@ function Arrow() {
 }
 
 /**
- * The panel image. Car imagery is still blocked (ADR 0006), so the panel is
- * designed around atmosphere, the index and the alt copy: a declared image
- * that fails to load keeps the panel - and the alt text - intact.
+ * Keep the whole car on tall displays. Extend the backdrop above and
+ * below the portrait instead of cropping the nose or tail.
  */
 function PanelMedia({ image, slug }: { image: ImageRef; slug: string }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div
+      data-lineup-media=""
+      className="absolute inset-0 overflow-hidden bg-[#0b0b0d]"
+    >
       <div aria-hidden="true" className="absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_55%_at_50%_85%,rgba(200,180,140,0.16),transparent_70%)]" />
         <div className="absolute inset-x-[14%] bottom-[34%] h-px bg-gradient-to-r from-transparent via-champagne/40 to-transparent" />
@@ -60,23 +62,25 @@ function PanelMedia({ image, slug }: { image: ImageRef; slug: string }) {
           {image.alt}
         </p>
       ) : (
-        <HandoffView name={`car-${slug}`}>
-          <Image
-            data-handoff-source={slug}
-            src={image.src}
-            alt={image.alt}
-            fill
-            sizes="(max-width: 768px) 78vw, 460px"
-            className="object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            onError={() => setFailed(true)}
-          />
-        </HandoffView>
+        <div className="absolute left-0 top-1/2 aspect-[4/5] w-full -translate-y-1/2 [mask-image:linear-gradient(transparent,black_16%,black_80%,transparent)]">
+          <HandoffView name={`car-${slug}`}>
+            <Image
+              data-handoff-source={slug}
+              src={image.src}
+              alt={image.alt}
+              fill
+              sizes="(max-width: 768px) 84vw, 540px"
+              className="object-cover transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              onError={() => setFailed(true)}
+            />
+          </HandoffView>
+        </div>
       )}
 
       {/* Legibility scrim, then the hover light sweep. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/25 to-transparent"
+        className="absolute inset-0 bg-linear-to-t from-obsidian via-transparent via-45% to-transparent"
       />
       <span
         aria-hidden="true"
@@ -145,6 +149,25 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
       pin.current = timeline.scrollTrigger ?? null;
 
       timeline.to(trackEl, { x: () => -distance(), ease: "none" }, 0);
+      if (!lite) {
+        // Open in reading order while the stage is still entering vertically.
+        // The pinned horizontal motion then has the entire frame to itself.
+        gsap.fromTo(
+          "[data-lineup-media]",
+          { clipPath: "inset(0 0 100% 0)" },
+          {
+            clipPath: "inset(0 0 0% 0)",
+            stagger: 0.08,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: section.current,
+              start: "top 82%",
+              end: "top 8%",
+              scrub: 0.45,
+            },
+          },
+        );
+      }
       if (progress.current) {
         timeline.fromTo(
           progress.current,
@@ -246,7 +269,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                     "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champagne",
                     reducedMotion
                       ? "w-full max-w-xl"
-                      : `${PANEL_HEIGHT} w-[min(78vw,460px)] shrink-0`,
+                      : `${PANEL_HEIGHT} w-[min(84vw,60svh,540px)] min-w-[260px] shrink-0`,
                   ].join(" ")}
                 >
                   <div
@@ -262,6 +285,12 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                       className="absolute left-5 top-5 z-10 text-[0.6875rem] uppercase tracking-[0.3em] tabular-nums text-champagne md:left-6 md:top-6"
                     >
                       {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-6 top-5 z-10 -rotate-45 text-glow"
+                    >
+                      <Arrow />
                     </span>
 
                     <div className="z-10 p-5 md:p-6">
@@ -310,9 +339,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                 </Link>
               </li>
             ) : (
-              <li
-                className={`${PANEL_HEIGHT} w-[min(60vw,280px)] shrink-0`}
-              >
+              <li className={`${PANEL_HEIGHT} w-[min(60vw,280px)] shrink-0`}>
                 <Link
                   href="/models"
                   className="group flex h-full w-full flex-col items-start justify-between border border-graphite/60 bg-obsidian p-5 transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/40 md:p-6"

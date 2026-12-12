@@ -42,24 +42,31 @@ const VERTEX_SHADER = /* glsl */ `
   uniform float uVelocity;
   uniform float uTime;
   uniform float uPixelRatio;
+  uniform float uAspect;
 
   attribute vec4 aSeed;
 
   varying float vEnergy;
   varying float vSeed;
+  varying float vAngle;
 
   void main() {
     // Deeper particles run faster: parallax without a z buffer.
     float laneSpeed = mix(0.6, 1.4, aSeed.z);
     float x = fract(aSeed.x + uTravel * laneSpeed);
 
-    // A slow vertical breath keeps the field alive when the page is still.
-    float y = aSeed.y + sin(uTime * 0.15 + aSeed.x * 6.2831) * 0.008;
-
-    // The lane spans wider than the clip volume, so the wrap is never seen.
-    gl_Position = vec4(mix(-1.3, 1.3, x), mix(-1.06, 1.06, y), 0.0, 1.0);
-
-    float size = mix(11.0, 24.0, aSeed.w) * mix(1.0, 1.55, uVelocity);
+    // The two quadratic arcs match the SVG below. Orient each streak
+    // along the local tangent, accounting for the viewport's aspect.
+    float screenX = mix(-0.12, 1.12, x);
+    float lane = aSeed.y - 0.5 + sin(uTime * 0.32 + aSeed.z * 6.2831) * 0.025;
+    float span = screenX < 0.36 ? -0.36 : 0.64;
+    float t = (screenX - 0.36) / span;
+    float rise = screenX < 0.36 ? 0.1 + lane * 0.26 : -0.1 + lane * 0.85;
+    float origin = 0.03 * lane;
+    float y = 0.42 + origin * (1.0 - t) * (1.0 - t) + rise * t * t;
+    vAngle = atan(2.0 * (rise * t - origin * (1.0 - t)) / (span * uAspect));
+    gl_Position = vec4(screenX * 2.0 - 1.0, 1.0 - 2.0 * y, 0.0, 1.0);
+    float size = mix(7.0, 32.0, aSeed.w) * mix(1.0, 2.4, uVelocity) * (0.45 + t);
     gl_PointSize = size * uPixelRatio;
 
     vEnergy = uVelocity;
@@ -77,17 +84,20 @@ const FRAGMENT_SHADER = /* glsl */ `
 
   varying float vEnergy;
   varying float vSeed;
+  varying float vAngle;
 
   void main() {
-    vec2 p = gl_PointCoord * 2.0 - 1.0;
+    float s = sin(vAngle);
+    float c = cos(vAngle);
+    vec2 p = mat2(c, -s, s, c) * (gl_PointCoord * 2.0 - 1.0);
 
     float along = clamp((p.x + 1.0) * 0.5, 0.0, 1.0);
-    float tail = exp((along - 1.0) * mix(6.5, 2.6, vEnergy));
-    float head = smoothstep(0.35, 0.9, along);
-    float across = exp(-p.y * p.y * 22.0);
+    float tail = exp((along - 1.0) * mix(4.5, 2.6, vEnergy));
+    float head = 1.0 - smoothstep(0.91, 1.0, along);
+    float across = exp(-p.y * p.y * 310.0);
 
     float alpha =
-      tail * (0.3 + 0.7 * head) * across * mix(0.25, 0.8, vSeed);
+      tail * head * across * mix(0.25, 0.9, vSeed);
 
     vec3 champagne = vec3(0.784, 0.706, 0.549);
     vec3 glow = vec3(0.910, 0.863, 0.761);
@@ -172,6 +182,7 @@ function ParticleField({
       uVelocity: { value: 0 },
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
+      uAspect: { value: 1 },
     }),
     [],
   );
@@ -197,6 +208,7 @@ function ParticleField({
     shader.uniforms.uVelocity.value = smoothed.current;
     shader.uniforms.uTime.value = state.clock.elapsedTime;
     shader.uniforms.uPixelRatio.value = state.gl.getPixelRatio();
+    shader.uniforms.uAspect.value = state.size.width / Math.max(state.size.height, 1);
   });
 
   return (

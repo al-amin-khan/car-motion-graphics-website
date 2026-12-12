@@ -1,8 +1,9 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import { useRef } from "react";
-import type { Spec } from "@/content/models/types";
+import Image from "next/image";
+import { useRef, useState } from "react";
+import type { ImageRef, Spec } from "@/content/models/types";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
@@ -36,23 +37,23 @@ function buildCallouts(drag?: Spec): Callout[] {
       index: "A",
       label: "Silhouette",
       fact: "One line, nose to tail, interrupted only by the wheels.",
-      place: "md:left-[2%] md:top-[1%]",
+      place: "md:left-[3%] md:bottom-full",
       appear: 0.34,
     },
     {
       index: "B",
       label: "Drag coefficient",
       fact: drag
-        ? `${drag.value} ${drag.unit ?? "Cd"} - the shape of letting air pass.`
+        ? `${drag.value} ${drag.unit ?? "Cd"}`
         : "The shape of letting air pass.",
-      place: "md:right-[1%] md:top-[4%] md:text-right",
+      place: "md:right-[3%] md:bottom-full md:text-right",
       appear: 0.6,
     },
     {
       index: "C",
       label: "Underbody",
       fact: "A sealed floor, so the air leaves without a sound.",
-      place: "md:left-[38%] md:bottom-[1%]",
+      place: "md:left-[38%] md:top-full",
       appear: 0.86,
     },
   ];
@@ -70,9 +71,11 @@ function buildCallouts(drag?: Spec): Callout[] {
  */
 export function AerodynamicsStage({
   profile,
+  photograph,
   drag,
 }: {
   profile: string;
+  photograph: ImageRef;
   drag?: Spec;
 }) {
   registerGsap();
@@ -83,6 +86,7 @@ export function AerodynamicsStage({
   const calloutEls = useRef<Array<HTMLDivElement | null>>([]);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
+  const [failed, setFailed] = useState(false);
   /** No pin, no scrub: the drawing is simply complete. */
   const staticMode = reducedMotion || lite;
   const annotations = buildCallouts(drag);
@@ -103,9 +107,9 @@ export function AerodynamicsStage({
         scrollTrigger: {
           trigger: sectionEl,
           start: "top top",
-          end: "+=120%",
+          end: "+=155%",
           pin: true,
-          scrub: 1,
+          scrub: 0.55,
           anticipatePin: 1,
         },
       });
@@ -136,6 +140,14 @@ export function AerodynamicsStage({
         );
       });
 
+      const develop = timeline.duration();
+      timeline.fromTo(
+        "[data-finish]",
+        { clipPath: "inset(0 100% 0 0)" },
+        { clipPath: "inset(0 0% 0 0)", ease: "power2.inOut", duration: 0.9 },
+        develop,
+      );
+
       if (progress.current) {
         timeline.to(
           progress.current,
@@ -163,7 +175,7 @@ export function AerodynamicsStage({
           : "relative flex h-svh flex-col justify-center overflow-hidden"
       }
     >
-      <figure className="relative mx-auto w-full max-w-[min(1400px,170vh)] px-6 md:px-12">
+      <figure className="relative mx-auto w-full max-w-[min(1400px,145vh)] px-6 md:my-20 md:px-12">
         <div className="relative aspect-[1200/420] w-full">
           <div
             ref={profileEl}
@@ -173,6 +185,30 @@ export function AerodynamicsStage({
             // its paths; no user input ever reaches this string.
             dangerouslySetInnerHTML={{ __html: profile }}
           />
+          {/* Match the SVG's translate(53 -98) scale(.68) inside 1200 × 420.
+              The drawing remains underneath even if the photograph fails. */}
+          {!staticMode && (
+            <div
+              data-finish=""
+              className="absolute inset-0 overflow-hidden"
+              style={{ clipPath: "inset(0 100% 0 0)" }}
+            >
+              {!failed && (
+                <Image
+                  {...photograph}
+                  alt={photograph.alt}
+                  sizes="(max-width: 1400px) 91vw, 1240px"
+                  className="absolute left-[4.4167%] top-[-23.3333%] w-[90.6667%] max-w-none"
+                  style={{
+                    maskImage:
+                      "linear-gradient(transparent 16%, black 28%, black 75%, transparent 84%), linear-gradient(90deg, transparent, black 5%, black 95%, transparent)",
+                    maskComposite: "intersect",
+                  }}
+                  onError={() => setFailed(true)}
+                />
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-8 flex flex-col gap-6 sm:grid sm:grid-cols-3 md:absolute md:inset-0 md:mt-0 md:block">
@@ -204,7 +240,7 @@ export function AerodynamicsStage({
       </figure>
 
       {staticMode ? null : (
-        <div className="mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-6 px-6 md:px-12">
+        <div className="mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-6 px-6 md:mt-3 md:px-12">
           <div className="relative h-px flex-1 overflow-hidden bg-graphite">
             <div
               ref={progress}

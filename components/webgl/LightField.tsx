@@ -22,11 +22,11 @@ const LightFieldCanvas = dynamic(
 
 /**
  * The static composition under the canvas - and the whole field under reduced
- * motion or on lite devices: a warm floor glow, one soft diagonal band and a
- * scatter of frozen light streaks. Deterministic, so SSR and the client agree.
+ * motion or on lite devices. The two fans of light meet at the same
+ * vanishing point as the moving particles in LightFieldCanvas.
  */
 const STATIC_FIELD =
-  "radial-gradient(ellipse 65% 55% at 50% 60%, rgba(200,180,140,0.12), transparent 72%), linear-gradient(115deg, transparent 35%, rgba(232,220,194,0.05) 50%, transparent 65%)";
+  "radial-gradient(ellipse 55% 22% at 36% 42%, rgba(200,180,140,0.22), transparent 72%)";
 
 /** A tiny deterministic LCG: stable across server render, client and HMR. */
 function seededRandom(seed: number) {
@@ -39,16 +39,17 @@ function seededRandom(seed: number) {
 
 function seededStreaks(count: number) {
   const random = seededRandom(13);
-
-  return Array.from({ length: count }, () => ({
-    x: random() * 88,
-    y: 4 + random() * 92,
-    length: 3 + random() * 16,
-    opacity: 0.12 + random() * 0.4,
-  }));
+  return Array.from({ length: count }, () => {
+    const lane = random() - 0.5;
+    const offset = lane * 3;
+    return {
+      path: `M0 ${52 + lane * 26} Q18 42 36 ${42 + offset} Q68 42 100 ${32 + lane * 85}`,
+      opacity: 0.06 + random() * 0.32,
+    };
+  });
 }
 
-const STREAKS = seededStreaks(20);
+const STREAKS = seededStreaks(48);
 
 function StaticField() {
   return (
@@ -64,12 +65,10 @@ function StaticField() {
         className="h-full w-full"
       >
         {STREAKS.map((streak, index) => (
-          <line
+          <path
             key={index}
-            x1={streak.x}
-            y1={streak.y}
-            x2={streak.x + streak.length}
-            y2={streak.y}
+            d={streak.path}
+            fill="none"
             stroke="#e8dcc2"
             strokeOpacity={streak.opacity}
             strokeWidth="1"
@@ -146,9 +145,6 @@ export function LightField() {
             lines={["Speed,", "without mass."]}
             className="text-[clamp(2.75rem,min(8vw,12svh),8.5rem)] font-light leading-[0.92] tracking-[-0.03em] text-porcelain"
           />
-          <p className="mt-6 font-serif text-xl italic leading-snug text-mist md:text-2xl">
-            The field keeps pace.
-          </p>
         </div>
       </div>
     </section>

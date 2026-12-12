@@ -2,95 +2,220 @@
 
 import { useGSAP } from "@gsap/react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
-import { MaskText } from "@/components/motion/MaskText";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import { HandoffView } from "@/components/motion/CarHandoff";
 import { LightSweep } from "@/components/webgl/LightSweep";
 import type { CarModel } from "@/content/models";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
-import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
+import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+import styles from "./Arrival.module.css";
 
-const SEGMENT_LABEL: Record<CarModel["segment"], string> = {
+const SEGMENT_LABEL = {
   hypercar: "Hypercar",
   sedan: "Sedan",
   suv: "SUV",
   gt: "Grand Tourer",
 };
 
-/**
- * The Arrival - beat 2 of the home choreography. The first car arrives in
- * darkness: a light sweep (WebGL), then the media plate wipes in, the headline
- * unmasks line by line. Pinned for one extra viewport: the plate settles lower,
- * the headline parallaxes out, the floor light intensifies.
- *
- * With no generated imagery yet (ADR 0006) the plate is designed around the
- * atmosphere, the serif model ghost and the alt text: a declared image that
- * fails to load leaves the composition - and the alt copy - intact.
- *
- * Reduced motion: no pin, no scroll timeline, no entrance - every line is in
- * its final, readable state and the section flows naturally.
- */
-export function Arrival({ model }: { model: CarModel }) {
-  registerGsap();
+// The upper contour of each 1600 × 900 master, from left to right. Only
+// the lettering is clipped. The photograph itself stays on a single plane.
+const SKY: Record<string, string> = {
+  aeon: "M0 0H1600V450L1495 391Q1390 350 1280 345C1080 262 944 245 770 263Q604 278 433 385L300 380L0 450Z",
+  lucent: "M0 0H1600V430L1400 376Q1200 228 862 254Q676 254 510 379L0 425Z",
+  meridian:
+    "M0 0H1600V400L1410 337L1350 254Q1200 205 986 193L920 201Q693 194 617 251L472 342L0 365Z",
+  vesper: "M0 0H1600V420L1320 342Q1114 224 825 260Q647 266 537 365L0 407Z",
+};
 
+function Arrow({ reverse = false }: { reverse?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="22"
+      fill="none"
+      stroke="currentColor"
+      className={reverse ? "rotate-180" : ""}
+    >
+      <path d="M2 12h19m-7-7 7 7-7 7" />
+    </svg>
+  );
+}
+
+function StudioView({
+  model,
+  active,
+  initial,
+  onReady,
+}: {
+  model: CarModel;
+  active: boolean;
+  initial: boolean;
+  onReady: () => void;
+}) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div
+      aria-hidden={!active}
+      className={styles.view}
+      data-active={active}
+      data-initial={initial}
+    >
+      {failed ? (
+        <p className="absolute inset-x-[12%] top-1/2 -translate-y-1/2 text-center text-sm text-mist">
+          {model.hero.alt}
+        </p>
+      ) : (
+        <HandoffView name={`car-studio-${model.slug}`}>
+          <Image
+            data-handoff-source={`studio-${model.slug}`}
+            src={model.hero.src}
+            alt={model.hero.alt}
+            fill
+            preload={initial}
+            fetchPriority="high"
+            sizes="(max-aspect-ratio: 1/1) 110vw, 100vw"
+            onLoad={onReady}
+            onError={() => {
+              setFailed(true);
+              onReady();
+            }}
+          />
+        </HandoffView>
+      )}
+    </div>
+  );
+}
+
+export function Arrival({ models }: { models: readonly CarModel[] }) {
+  registerGsap();
   const section = useRef<HTMLElement>(null);
-  const meta = useRef<HTMLDivElement>(null);
-  const plate = useRef<HTMLDivElement>(null);
-  const headline = useRef<HTMLDivElement>(null);
-  const floorLight = useRef<HTMLDivElement>(null);
-  const cue = useRef<HTMLParagraphElement>(null);
+  const intro = useRef<gsap.core.Timeline | null>(null);
   const sweepProgress = useRef(0);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
-  const [heroFailed, setHeroFailed] = useState(false);
+  const [requested, setRequested] = useState(0);
+  const [current, setCurrent] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const model = models[current];
+
+  // Keep the last photograph painted until the requested image has decoded.
+  // A second click can supersede a pending request without flashing black.
+  function show(index: number) {
+    setPrevious(current);
+    setCurrent(index);
+  }
+
+  function advance(step: number) {
+    const index = (requested + step + models.length) % models.length;
+    setRequested(index);
+    if (index === previous) show(index);
+  }
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (reducedMotion || !document.querySelector("[data-boot]")) return;
 
-      // Entrance, timed to the boot curtain: the plate wipes out of darkness.
-      const entrance = gsap.timeline({ delay: 0.85 });
+      const entrance = gsap.timeline({ delay: 0.95 });
+      intro.current = entrance;
       entrance
         .fromTo(
-          plate.current,
-          { clipPath: "inset(0 100% 0 0)" },
-          { clipPath: "inset(0 0% 0 0)", duration: 1.4, ease: "expo.out" },
+          "[data-ignition]",
+          { opacity: 0 },
+          { opacity: 1, duration: 0.3 },
+        )
+        .fromTo(
+          "[data-blade]",
+          { strokeDashoffset: 1 },
+          {
+            strokeDashoffset: 0,
+            duration: 0.58,
+            ease: "power2.inOut",
+          },
+          0,
+        )
+        .fromTo(
+          "[data-darkness]",
+          { opacity: 1 },
+          { opacity: 0, duration: 1.15, ease: "power4.out" },
+          0.32,
+        )
+        .to("[data-ignition]", { opacity: 0, duration: 0.72 }, 0.66)
+        .from(
+          "[data-title-line]",
+          { yPercent: 115, stagger: 0.09, duration: 1.05 },
+          0.42,
         )
         .from(
-          meta.current,
-          { autoAlpha: 0, y: 14, duration: 0.9, ease: "expo.out" },
-          0.2,
-        )
-        .from(cue.current, { autoAlpha: 0, duration: 0.8, ease: "power2.out" }, 0.9);
+          "[data-caption]",
+          { y: 12, opacity: 0, stagger: 0.08, duration: 0.8 },
+          0.65,
+        );
 
-      // Lite devices keep the entrance but skip the pinned scrub: the pin is
-      // the most expensive scroll work on the page and the hero still reads
-      // as designed without it (the same trade reduced motion makes).
-      if (lite || deviceLite()) return;
+      const skip = () => {
+        entrance.progress(1);
+      };
+      const escape = (event: KeyboardEvent) => {
+        if (event.key === "Escape") skip();
+      };
+      const button = document.querySelector("[data-boot] button");
+      button?.addEventListener("click", skip);
+      window.addEventListener("keydown", escape);
+      return () => {
+        button?.removeEventListener("click", skip);
+        window.removeEventListener("keydown", escape);
+        intro.current = null;
+      };
+    },
+    { scope: section, dependencies: [reducedMotion], revertOnUpdate: true },
+  );
 
-      // The pinned two-viewport arrival. Only children of the pinned section
-      // are animated - never the pinned element itself.
-      const pin = gsap.timeline({
-        scrollTrigger: {
-          trigger: section.current,
-          start: "top top",
-          end: "+=100%",
-          pin: true,
-          scrub: true,
-          onUpdate: (self) => {
-            sweepProgress.current = self.progress;
+  useGSAP(
+    () => {
+      if (reducedMotion || lite || deviceLite()) return;
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: section.current,
+            start: "top top",
+            end: "+=100%",
+            pin: true,
+            scrub: true,
+            onUpdate: (self) => {
+              sweepProgress.current = self.progress;
+              if (self.progress > 0.03 && intro.current?.progress() !== 1)
+                intro.current?.progress(1);
+            },
           },
-        },
-      });
-
-      pin
-        .to(plate.current, { scale: 1.06, yPercent: 5, duration: 1, ease: "none" }, 0)
-        .to(headline.current, { yPercent: -30, autoAlpha: 0, duration: 1, ease: "none" }, 0)
-        .to(floorLight.current, { scaleY: 1.15, opacity: 1, duration: 1, ease: "none" }, 0);
-
-      // Pin measurements made before the webfonts settle are wrong by a line.
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
+        })
+        .to(
+          "[data-headline]",
+          { yPercent: -55, opacity: 0, duration: 0.32, ease: "none" },
+          0,
+        )
+        .to(
+          "[data-camera]",
+          { scale: 1.12, yPercent: 3, duration: 1, ease: "none" },
+          0,
+        )
+        .fromTo(
+          "[data-marque]",
+          { y: 280, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.68,
+            ease: "power2.out",
+          },
+          0.24,
+        )
+        .to(
+          "[data-floor-light]",
+          { opacity: 1, scaleX: 1.3, duration: 0.65, ease: "none" },
+          0.35,
+        );
     },
     {
       scope: section,
@@ -103,101 +228,156 @@ export function Arrival({ model }: { model: CarModel }) {
     <section
       ref={section}
       data-arrival=""
-      className="relative overflow-hidden bg-obsidian"
+      className={styles.arrival}
+      aria-label="Featured models"
     >
-      <LightSweep progressRef={sweepProgress} className="absolute inset-0" />
-
       <div
-        ref={floorLight}
-        aria-hidden="true"
-        data-floor-light=""
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[70vh] origin-bottom bg-[radial-gradient(ellipse_60%_70%_at_50%_100%,rgba(200,180,140,0.22),rgba(200,180,140,0.06)_45%,transparent_70%)] opacity-60"
-      />
-
-      <div
-        className={[
-          "relative z-10 mx-auto flex w-full max-w-[1600px] flex-col px-6 md:px-12",
-          reducedMotion
-            ? "gap-8 py-10"
-            : "h-svh justify-between pb-[clamp(1rem,4svh,3.5rem)] pt-[clamp(4rem,14svh,6rem)]",
-        ].join(" ")}
+        data-hero-media=""
+        data-segment={model.segment}
+        className={styles.stage}
       >
-        <div
-          ref={meta}
-          className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3"
+        <div data-camera="" className="absolute inset-0">
+          {models.map((car, index) =>
+            [current, previous, requested].includes(index) ? (
+              <StudioView
+                key={car.slug}
+                model={car}
+                initial={index === 0 && previous === null}
+                active={current === index}
+                onReady={() => {
+                  if (requested !== index || current === index) return;
+                  show(index);
+                }}
+              />
+            ) : null,
+          )}
+          <svg
+            viewBox="0 0 1600 900"
+            aria-hidden="true"
+            className="absolute inset-0 z-10 h-full w-full"
+          >
+            <defs>
+              <clipPath id="studio-sky">
+                <path d={SKY[model.slug] ?? "M0 0H1600V200H0Z"} />
+              </clipPath>
+              <linearGradient id="studio-type" x2="0" y2="1">
+                <stop stopColor="#f4f1ea" stopOpacity=".88" />
+                <stop offset="1" stopColor="#c8b48c" stopOpacity=".15" />
+              </linearGradient>
+            </defs>
+            <g clipPath="url(#studio-sky)">
+              <g data-marque="" opacity="0">
+                <text
+                  x="800"
+                  y={model.segment === "suv" ? 250 : 334}
+                  textAnchor="middle"
+                  textLength="1310"
+                  lengthAdjust="spacingAndGlyphs"
+                  fontSize={model.name.length > 6 ? 270 : 305}
+                  fontWeight="300"
+                  fill="url(#studio-type)"
+                >
+                  {model.name.toUpperCase()}
+                </text>
+              </g>
+            </g>
+          </svg>
+          <div data-darkness="" className={styles.darkness} />
+          <svg
+            data-ignition=""
+            aria-hidden="true"
+            viewBox="0 0 1600 900"
+            className={styles.ignition}
+          >
+            <path
+              data-blade=""
+              pathLength="1"
+              strokeDasharray="1"
+              strokeWidth="7"
+              d="M132 499C125 531 458 537 752 497"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <LightSweep
+        progressRef={sweepProgress}
+        className="absolute inset-0 opacity-35"
+      />
+      <div data-floor-light="" className={styles.floor} />
+      <div data-headline="" className={styles.heading}>
+        <p
+          data-caption=""
+          className={styles.segment}
+          aria-live="polite"
+          aria-atomic="true"
         >
-          <SectionLabel index="01">The Arrival</SectionLabel>
-          <p className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist">
-            {model.name} / {SEGMENT_LABEL[model.segment]}
+          {model.name} / {SEGMENT_LABEL[model.segment]}
+        </p>
+        <h1>
+          <span>
+            <span data-title-line="">Silence,</span>
+          </span>{" "}
+          <span>
+            <em data-title-line="">in motion.</em>
+          </span>
+        </h1>
+      </div>
+
+      <div data-caption="" className={styles.controls}>
+        <div>
+          <Link
+            href={`/models/${model.slug}`}
+            data-handoff={`studio-${model.slug}`}
+            prefetch={false}
+            className={styles.discover}
+          >
+            Explore {model.name} <Arrow />
+          </Link>
+          <p key={model.slug} className={styles.tagline}>
+            {model.tagline}
           </p>
         </div>
-
-        <div
-          className={[
-            "flex flex-1 items-center justify-center",
-            reducedMotion ? "py-2" : "py-[clamp(0.5rem,3svh,2rem)]",
-          ].join(" ")}
+        <a
+          href="#manifesto"
+          className={styles.cue}
+          onClick={(event) => {
+            if (reducedMotion) return;
+            event.preventDefault();
+            document
+              .getElementById("manifesto")
+              ?.scrollIntoView({ behavior: "smooth" });
+          }}
         >
-          <div
-            ref={plate}
-            data-hero-media=""
-            className={[
-              "relative aspect-[16/9] overflow-hidden border border-graphite/60 bg-ink/40",
-              reducedMotion
-                ? "w-[min(92vw,880px,44svh)]"
-                : "w-[min(92vw,880px,48svh)]",
-            ].join(" ")}
-          >
-            {/* The atmosphere the car would sit in: always present, so a
-                missing image can never collapse the plate. */}
-            <div aria-hidden="true" className="absolute inset-0">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_50%_78%,rgba(200,180,140,0.18),transparent_65%)]" />
-              <div className="absolute inset-x-[12%] bottom-[22%] h-px bg-gradient-to-r from-transparent via-champagne/50 to-transparent" />
-              <p className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-serif text-[clamp(3rem,9vw,8rem)] italic leading-none text-champagne/[0.07]">
-                {model.name}
-              </p>
-            </div>
-
-            {heroFailed ? (
-              // The declared image is missing: the alt copy stays readable in
-              // the plate instead of vanishing with a broken <img>.
-              <p className="absolute inset-x-6 bottom-4 text-[0.625rem] leading-relaxed tracking-[0.08em] text-mist/80">
-                {model.hero.alt}
-              </p>
-            ) : (
-              <Image
-                src={model.hero.src}
-                alt={model.hero.alt}
-                fill
-                preload
-                fetchPriority="high"
-                sizes="(max-width: 768px) 92vw, 880px"
-                className="object-cover"
-                onError={() => setHeroFailed(true)}
+          Scroll
+          <span aria-hidden="true" />
+        </a>
+        <div className={styles.switcher} aria-busy={current !== requested}>
+          <div className={styles.count} aria-hidden="true">
+            {String(current + 1).padStart(2, "0")}
+            <span>
+              <i
+                style={{
+                  transform: `scaleX(${(current + 1) / models.length})`,
+                }}
               />
-            )}
+            </span>
+            {String(models.length).padStart(2, "0")}
           </div>
-        </div>
-
-        <div ref={headline} className="max-w-5xl">
-          <MaskText
-            as="h1"
-            lines={["Silence,", "in motion."]}
-            delay={0.95}
-            className="text-[clamp(2.75rem,min(8vw,12svh),9rem)] font-light leading-[0.92] tracking-[-0.03em] text-porcelain"
-          />
-          <div className="mt-[clamp(0.75rem,2svh,1.5rem)] flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-            <p className="font-serif text-xl italic leading-snug text-mist md:text-2xl">
-              {model.tagline}
-            </p>
-            <p
-              ref={cue}
-              className="flex items-center gap-3 text-[0.625rem] uppercase tracking-[0.35em] text-mist"
-            >
-              <span aria-hidden="true" className="h-px w-10 bg-champagne/50" />
-              Scroll
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={() => advance(-1)}
+            aria-label="Previous model"
+          >
+            <Arrow reverse />
+          </button>
+          <button
+            type="button"
+            onClick={() => advance(1)}
+            aria-label="Next model"
+          >
+            <Arrow />
+          </button>
         </div>
       </div>
     </section>

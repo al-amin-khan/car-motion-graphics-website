@@ -10,10 +10,66 @@ import { expect, test } from "@playwright/test";
  *    pin spacer (no dead scroll space) and no boot curtain.
  */
 
-const HERO_COPY = ["Aeon / Hypercar", "Speed, held in reserve.", "Scroll"] as const;
+const HERO_COPY = [
+  "Aeon / Hypercar",
+  "Speed, held in reserve.",
+  "Scroll",
+] as const;
 
 test.describe("arrival hero", () => {
-  test("renders the headline and the supporting hero copy", async ({ page }) => {
+  test("the studio reveals the model behind the roof and reverses on scroll", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-boot]")).toHaveCount(0);
+    const name = page.locator("[data-marque]");
+    await expect(name).toHaveCSS("opacity", "0");
+    await page.evaluate(() => window.scrollTo(0, innerHeight));
+    await expect(name).toHaveCSS("opacity", "1");
+    await expect(
+      page.getByRole("link", { name: "Explore Aeon" }),
+    ).toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(name).toHaveCSS("opacity", "0");
+    await expect(page.locator("[data-headline]")).toHaveCSS("opacity", "1");
+  });
+
+  test("the mobile studio switches photographs and model links together", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const hero = page.locator("[data-arrival]");
+    const next = hero.getByRole("button", { name: "Next model" });
+    const previous = hero.getByRole("button", { name: "Previous model" });
+    const checkView = async (name: string) => {
+      const photo = hero.getByRole("img", { name: new RegExp(name) });
+      await expect(photo).toBeInViewport();
+      await expect
+        .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+      const link = hero.getByRole("link", { name: `Explore ${name}` });
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await expect(link).toHaveAttribute(
+        "href",
+        `/models/${name.toLowerCase()}`,
+      );
+    };
+    await checkView("Aeon");
+    await previous.press("Enter");
+    await checkView("Vesper");
+    for (const name of ["Aeon", "Lucent", "Meridian"]) {
+      await next.press("Enter");
+      await checkView(name);
+    }
+    await hero.getByRole("link", { name: "Explore Meridian" }).click();
+    await expect(page).toHaveURL(/\/models\/meridian$/);
+  });
+
+  test("renders the headline and the supporting hero copy", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const hero = page.locator("[data-arrival]");
@@ -37,7 +93,9 @@ test.describe("arrival hero", () => {
     // ScrollTrigger wraps the pinned section in a spacer of its own height.
     // (Other sections pin too, so scope the assertion to the Arrival.)
     await expect(
-      page.locator(".pin-spacer").filter({ has: page.locator("[data-arrival]") }),
+      page
+        .locator(".pin-spacer")
+        .filter({ has: page.locator("[data-arrival]") }),
     ).toHaveCount(1);
   });
 
@@ -59,7 +117,9 @@ test.describe("arrival hero", () => {
     ).toBeVisible();
     // No pin spacer: the scrub timeline collapses on a lite device.
     await expect(
-      page.locator(".pin-spacer").filter({ has: page.locator("[data-arrival]") }),
+      page
+        .locator(".pin-spacer")
+        .filter({ has: page.locator("[data-arrival]") }),
     ).toHaveCount(0);
   });
 
