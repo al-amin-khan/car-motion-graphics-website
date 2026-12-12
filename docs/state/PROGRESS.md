@@ -13,7 +13,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   imagery blocked - ADR 0006) and the WebGL foundation (Task 9: lazy
   `CanvasHost`, `GrainField`, device tiers - ADR 0007) is in place. M2 opened
   with the home showpiece's first two beats: the boot sequence and the Arrival
-  hero (Task 10); the Manifesto and the Lineup followed (Task 11).
+  hero (Task 10); the Manifesto and the Lineup followed (Task 11), and the
+  technical beats - Aerodynamics, the Cabin and Performance - followed
+  (Task 12).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -85,6 +87,21 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       instead of duplicating the mask logic. The pin distance is the track's
       measured overflow, never a hardcoded number; reduced motion stacks the
       panels with no pin. Test-first in `tests/e2e/lineup.spec.ts`.
+- [x] Task 12: home showpiece beats 5-7 - `Aerodynamics` (a hand-authored
+      technical profile `public/media/technical/aeon-profile.svg`, inlined at
+      render so ScrollTrigger can scrub its stroke-dashoffset draw-on in group
+      order - body, glass, wheels, details - with annotation callouts fading in
+      on the pin), `Cabin` (a clip-path reveal over real depth layers: the
+      interior image slot over a cabin line study as mid, a warm gradient and
+      moving light shaft, a blurred wordmark ghost and vignette as foreground)
+      and `Performance` (tabular figures scrubbed up through the
+      `formatCounter`/`parseSpecNumber` helper - fixed decimal width, grouped
+      thousands, power-out easing, never spinning). Imagery is still blocked
+      (ADR 0006), so the Cabin's media slot shows the declared alt copy over
+      the study. Test-first in `tests/unit/performance-counter.test.ts`, with
+      `tests/e2e/technical.spec.ts` covering the pin/draw, the clip-path
+      opening, the counter targets, the reduced-motion final states and a
+      320px overflow check.
 
 ## In flight
 
@@ -98,8 +115,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 1. Generate the car imagery when an image model is available (prompt bible and
    inventory are ready; see `docs/CONTENT.md` and ADR 0006).
-2. M2: the remaining home-showpiece beats (aerodynamics, cabin, performance,
-   light field, invitation).
+2. M2: the remaining home-showpiece beats (light field, invitation).
 
 ## How to verify current state
 

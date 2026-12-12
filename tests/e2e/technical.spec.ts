@@ -1,0 +1,143 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * The technical, interior and numeric beats: Aerodynamics (5), the Cabin (6),
+ * Performance (7).
+ *
+ * The guarantees:
+ * 1. Aerodynamics pins and strokes the technical profile on scroll; its
+ *    callouts are present.
+ * 2. The Cabin plate opens its clip-path as it enters.
+ * 3. Performance counts its figures up to the content values - never past them.
+ * 4. Under reduced motion every beat is in its final state: no pin, no clip,
+ *    final numbers, all annotations visible.
+ * 5. The whole home page fits a 320px viewport without horizontal overflow.
+ */
+
+/** The counter's expected final text, formatted like the component's helper. */
+async function expectedCounters(page: Page) {
+  return page.locator("[data-counter]").evaluateAll((elements) =>
+    elements.map((element) => {
+      const target = Number((element as HTMLElement).dataset.target);
+      const decimals = Number((element as HTMLElement).dataset.decimals ?? 0);
+      return target.toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }),
+  );
+}
+
+test.describe("technical beats", () => {
+  test("aerodynamics pins and draws the profile on scroll", async ({ page }) => {
+    await page.goto("/");
+
+    const pin = page
+      .locator(".pin-spacer")
+      .filter({ has: page.locator("[data-aerodynamics-stage]") });
+    await expect(pin).toHaveCount(1);
+
+    // The callouts exist, one per annotation.
+    await expect(page.locator("[data-callout]")).toHaveCount(3);
+
+    const readDashoffset = () =>
+      page
+        .locator("[data-profile] path[data-draw='body']")
+        .evaluate((element) => parseFloat(getComputedStyle(element).strokeDashoffset));
+
+    // Before the pin the stroke is fully dashed off.
+    const initial = await readDashoffset();
+    expect(initial).toBeGreaterThan(100);
+
+    const spacer = await pin.boundingBox();
+    if (!spacer) throw new Error("aerodynamics pin spacer has no bounding box");
+    await page.evaluate((top) => window.scrollTo(0, top), spacer.y + spacer.height / 2);
+
+    // Halfway through the pin the stroke has drawn (scrub lags, so poll).
+    await expect
+      .poll(readDashoffset, { timeout: 10_000 })
+      .toBeLessThan(initial / 2);
+  });
+
+  test("the cabin plate opens its clip-path as it enters", async ({ page }) => {
+    await page.goto("/");
+
+    const plate = page.locator("[data-cabin-plate]");
+    await expect(plate).toBeVisible();
+
+    const readClip = () => plate.evaluate((element) => element.style.clipPath);
+    const closed = await readClip();
+    expect(closed).toContain("inset(");
+
+    // Scroll so the plate's centre passes the timeline's end (45% viewport).
+    await plate.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const center = rect.top + window.scrollY + rect.height / 2;
+      window.scrollTo(0, center - window.innerHeight * 0.4);
+    });
+
+    await expect.poll(readClip, { timeout: 10_000 }).toMatch(/inset\(0/);
+  });
+
+  test("performance counts up to the content figures", async ({ page }) => {
+    await page.goto("/");
+
+    const counters = page.locator("[data-counter]");
+    await expect(counters).toHaveCount(4);
+
+    const expected = await expectedCounters(page);
+    await page.locator("[data-performance] dl").first().evaluate((element) => {
+      // Past the timeline's end (the figures' bottom at 60% viewport).
+      const rect = element.getBoundingClientRect();
+      window.scrollTo(0, rect.bottom + window.scrollY - window.innerHeight * 0.5);
+    });
+
+    // Each counter settles exactly on its formatted content value.
+    for (let index = 0; index < expected.length; index++) {
+      await expect
+        .poll(() => counters.nth(index).textContent(), { timeout: 10_000 })
+        .toBe(expected[index]);
+    }
+  });
+
+  test("reduced motion shows every beat in its final state", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+
+    // Aerodynamics: no pin, drawing complete, every callout visible.
+    await expect(
+      page.locator(".pin-spacer").filter({ has: page.locator("[data-aerodynamics-stage]") }),
+    ).toHaveCount(0);
+    await expect(page.locator("[data-profile] path[data-draw='body']")).not.toHaveAttribute(
+      "style",
+      /stroke-dash/,
+    );
+    const callouts = page.locator("[data-callout]");
+    await expect(callouts).toHaveCount(3);
+    for (let index = 0; index < 3; index++) {
+      await expect(callouts.nth(index)).toBeVisible();
+    }
+
+    // Cabin: the plate is fully open, no clip applied by motion.
+    await expect(page.locator("[data-cabin-plate]")).toHaveJSProperty("style.clipPath", "");
+
+    // Performance: the final figures are the server-rendered text.
+    const expected = await expectedCounters(page);
+    const counters = page.locator("[data-counter]");
+    for (let index = 0; index < expected.length; index++) {
+      await expect(counters.nth(index)).toHaveText(expected[index]);
+    }
+  });
+
+  test("the home page fits a 320px viewport without horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/");
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});

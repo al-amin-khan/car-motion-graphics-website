@@ -1,0 +1,134 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1200 420"
+  fill="none"
+  role="img"
+  aria-labelledby="aeon-profile-title aeon-profile-desc"
+  color="#f4f1ea"
+>
+  <title id="aeon-profile-title">Aeon, side profile</title>
+  <desc id="aeon-profile-desc">
+    Technical line drawing of the VEYRA Aeon hypercar in side profile: a low
+    nose, a cab-forward glass canopy, a long rear deck with an active wing, and
+    two turbine wheels, over a dashed ground line.
+  </desc>
+
+  <!--
+    VEYRA technical line art. Porcelain #f4f1ea and champagne #c8b48c are the
+    design tokens (--color-porcelain / --color-champagne); the file is also
+    served standalone, so the values are literal here.
+    `data-draw` groups are the draw-on order: body -> glass -> wheels -> details.
+  -->
+
+  <g id="aeon-ground" stroke="currentColor" stroke-opacity="0.22" stroke-width="1">
+    <path d="M 60 356 H 1140" stroke-dasharray="10 14" />
+  </g>
+
+  <g
+    id="aeon-body"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <!-- One closed silhouette: nose, hood, canopy, tail, floor, wheel arches. -->
+    <path
+      data-draw="body"
+      d="M 124 262
+         C 136 240 172 220 214 208
+         C 252 197 286 185 318 183
+         C 356 180 394 190 430 196
+         C 458 200 480 202 498 204
+         C 532 174 568 140 624 124
+         C 664 114 704 114 740 120
+         C 786 130 824 146 856 160
+         C 902 174 948 180 992 178
+         C 1028 176 1050 168 1062 160
+         C 1082 166 1094 178 1100 198
+         C 1106 218 1106 242 1100 262
+         C 1096 280 1088 294 1074 304
+         L 958 304
+         A 91 91 0 0 0 786 304
+         L 386 304
+         A 91 91 0 0 0 214 304
+         C 172 304 134 300 112 290
+         L 124 262
+         Z"
+    />
+  </g>
+
+  <g
+    id="aeon-glass"
+    stroke="#c8b48c"
+    stroke-opacity="0.72"
+    stroke-width="1.1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <!-- The side window: A-pillar, roof, C-pillar, beltline. -->
+    <path
+      data-draw="glass"
+      d="M 514 208
+         C 548 180 582 150 634 136
+         C 676 127 714 128 746 136
+         C 780 146 810 158 832 170
+         C 800 178 764 184 720 186
+         C 656 188 592 194 514 208
+         Z"
+    />
+  </g>
+
+  <g
+    id="aeon-wheels"
+    stroke="currentColor"
+    stroke-width="1.4"
+    stroke-linecap="round"
+  >
+    <circle data-draw="wheels" cx="300" cy="274" r="82" />
+    <circle data-draw="wheels" cx="300" cy="274" r="52" stroke-opacity="0.7" />
+    <circle data-draw="wheels" cx="300" cy="274" r="8" />
+    <path
+      data-draw="wheels"
+      stroke-opacity="0.7"
+      d="M 300 274 L 352 274 M 300 274 L 316 323 M 300 274 L 258 305 M 300 274 L 258 243 M 300 274 L 316 225"
+    />
+
+    <circle data-draw="wheels" cx="872" cy="274" r="82" />
+    <circle data-draw="wheels" cx="872" cy="274" r="52" stroke-opacity="0.7" />
+    <circle data-draw="wheels" cx="872" cy="274" r="8" />
+    <path
+      data-draw="wheels"
+      stroke-opacity="0.7"
+      d="M 872 274 L 924 274 M 872 274 L 888 323 M 872 274 L 830 305 M 872 274 L 830 243 M 872 274 L 888 225"
+    />
+  </g>
+
+  <g
+    id="aeon-details"
+    stroke="#c8b48c"
+    stroke-opacity="0.55"
+    stroke-width="1"
+    stroke-linecap="round"
+  >
+    <!-- Door cut. -->
+    <path data-draw="details" d="M 704 188 C 698 228 692 266 684 300" />
+    <!-- Side intake ahead of the rear arch. -->
+    <path data-draw="details" d="M 744 214 C 766 220 782 230 792 244" />
+    <path data-draw="details" d="M 738 230 C 758 234 774 244 782 256" />
+    <!-- Light blade front, vent under it. -->
+    <path data-draw="details" d="M 140 252 C 168 246 192 242 212 240" />
+    <path data-draw="details" d="M 134 272 C 158 266 180 262 200 258" />
+    <!-- Light blade rear. -->
+    <path data-draw="details" d="M 1058 176 C 1076 184 1088 196 1094 212" />
+    <!-- Mirror. -->
+    <path
+      data-draw="details"
+      d="M 508 192 C 502 184 492 182 486 186 C 482 190 486 196 494 196 Z"
+    />
+    <!-- Rear diffuser fins. -->
+    <path
+      data-draw="details"
+      d="M 1004 306 L 1010 330 M 1028 306 L 1034 332 M 1052 306 L 1058 334 M 1076 306 L 1082 332"
+    />
+  </g>
+</svg>
