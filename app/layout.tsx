@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
+import { ReducedMotionProvider } from "@/components/motion/ReducedMotionProvider";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,7 +37,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${instrumentSerif.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <ReducedMotionProvider>
+          <SmoothScroll />
+          {children}
+        </ReducedMotionProvider>
+      </body>
     </html>
   );
 }

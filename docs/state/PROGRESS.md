@@ -4,9 +4,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
-- Phase: M0 foundation in progress - Next.js scaffold (Task 1) and design tokens,
-  fonts, global styles + unit-test runner (Task 2) landed. Next: motion runtime,
-  content model, UI primitives, chrome, QA pipeline.
+- Phase: M0 foundation in progress - Next.js scaffold (Task 1), design tokens,
+  fonts, global styles + unit-test runner (Task 2) and the motion runtime
+  (Task 3) landed. Next: content model, UI primitives, chrome, QA pipeline.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -29,11 +29,15 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - [x] M0 Task 2: design tokens in `app/globals.css` (Tailwind v4 `@theme`) mirrored in
       `lib/motion/tokens.ts`; Geist + Instrument Serif via `next/font`; global styles;
       Vitest unit-test runner (`pnpm test`) with the first token test.
+- [x] M0 Task 3: motion runtime - GSAP (`registerGsap()`: ScrollTrigger once, expo.out
+      defaults), Lenis smooth scroll driven by the GSAP ticker, and
+      `ReducedMotionProvider` + `useReducedMotion()` (Lenis disabled entirely under
+      reduced motion). Wired in `app/layout.tsx`.
 
 ## In flight
 
-- [ ] M0 continues: motion runtime (Task 3), content model (Task 4), UI primitives
-      (Task 5), chrome (Task 6), QA pipeline (Task 7).
+- [ ] M0 continues: content model (Task 4), UI primitives (Task 5), chrome
+      (Task 6), QA pipeline (Task 7).
 
 ## Next
 
@@ -51,4 +55,6 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 See the design document sections 7 and 21, and `docs/decisions/` for ADRs:
 `0001-stack-versions.md` records the resolved Next.js/React/Tailwind versions,
-`0002-unit-test-tooling.md` records the Vitest/Testing Library versions.
+`0002-unit-test-tooling.md` records the Vitest/Testing Library versions,
+`0003-motion-runtime.md` records the GSAP/Lenis/Motion/Three.js versions and the
+single-RAF-loop wiring.
