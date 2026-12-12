@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="t d">
+  <title id="t">VEYRA MERIDIAN — HIGHLAND — DUSK PASS</title>
+  <desc id="d">A hand-drawn vector study of the VEYRA MERIDIAN in a highland — dusk pass setting.</desc>
+  <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#080a10"/>
+    <stop offset=".62" stop-color="#10131a"/>
+    <stop offset="1" stop-color="#1c1a17"/>
+  </linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#171715"/>
+    <stop offset="1" stop-color="#050506"/>
+  </linearGradient>
+  <radialGradient id="horizon" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#c9ac7d" stop-opacity=".38"/>
+    <stop offset="1" stop-color="#c9ac7d" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#000" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="sheenFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c9ac7d" stop-opacity=".5"/>
+    <stop offset=".45" stop-color="#c9ac7d" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#c9ac7d" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".45" stop-color="#fff" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c9b08a"/>
+    <stop offset=".18" stop-color="#7a684e"/>
+    <stop offset=".46" stop-color="#443a2d"/>
+    <stop offset=".78" stop-color="#7a684e"/>
+    <stop offset="1" stop-color="#14100c"/>
+  </linearGradient>
+  <linearGradient id="lower" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".72"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2a3038"/>
+    <stop offset=".42" stop-color="#101215"/>
+    <stop offset="1" stop-color="#050608"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c9ac7d" stop-opacity="0"/>
+    <stop offset=".28" stop-color="#c9ac7d" stop-opacity=".85"/>
+    <stop offset=".62" stop-color="#fff5e1" stop-opacity=".5"/>
+    <stop offset="1" stop-color="#c9ac7d" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+    <stop offset=".38" stop-color="#fff" stop-opacity=".02"/>
+    <stop offset="1" stop-color="#c9ac7d" stop-opacity=".1"/>
+  </linearGradient>
+  <radialGradient id="tire" cx="38%" cy="30%" r="72%">
+    <stop offset="0" stop-color="#2b2b2c"/>
+    <stop offset=".55" stop-color="#101011"/>
+    <stop offset="1" stop-color="#040405"/>
+  </radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#cbb690"/>
+    <stop offset=".5" stop-color="#5f5647"/>
+    <stop offset="1" stop-color="#0c0b0a"/>
+  </linearGradient>
+  <radialGradient id="hub" cx="40%" cy="35%" r="60%">
+    <stop offset="0" stop-color="#cbb690"/>
+    <stop offset="1" stop-color="#080807"/>
+  </radialGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0d0c0b" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0d0c0b" stop-opacity="1"/>
+  </linearGradient>
+  <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".55"/>
+    <stop offset=".35" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".78" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+  </linearGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="7" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="farBlur" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="11"/>
+  </filter>
+  <filter id="wide" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16"/>
+  </filter>
+  <filter id="reflBlur" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer>
+  </filter>
+  <mask id="arches" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+    <rect width="1600" height="900" fill="#fff"/>
+    <circle cx="552" cy="612" r="152" fill="#000"/>
+    <circle cx="1260" cy="606" r="142" fill="#000"/>
+  </mask>
+  <g id="wheel">
+    <circle r="100" fill="url(#tire)"/>
+    <circle r="100" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="4"/>
+    <circle r="97" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="7"/>
+    <circle r="86" fill="url(#rim)"/>
+    <circle r="86" fill="none" stroke="#c9ac7d" stroke-opacity=".35" stroke-width="1.6"/>
+    <g fill="url(#rim)" stroke="#080808" stroke-width=".8">
+      <path id="blade" d="M9 0 C33 -4 60 -3 82 4 A86 86 0 0 1 76 29 C59 9 34 2 9 0 Z"/>
+      <use href="#blade" transform="rotate(36)"/>
+<use href="#blade" transform="rotate(72)"/>
+<use href="#blade" transform="rotate(108)"/>
+<use href="#blade" transform="rotate(144)"/>
+<use href="#blade" transform="rotate(180)"/>
+<use href="#blade" transform="rotate(216)"/>
+<use href="#blade" transform="rotate(252)"/>
+<use href="#blade" transform="rotate(288)"/>
+<use href="#blade" transform="rotate(324)"/>
+    </g>
+    <circle r="19" fill="url(#hub)"/>
+    <circle r="9" fill="#080808"/>
+    <circle r="84" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="3"/>
+  </g>
+  <g id="car">
+    <ellipse cx="820" cy="714" rx="660" ry="32" fill="url(#shadow)"/>
+    <use href="#wheel" transform="translate(552 612) scale(1.22)"/>
+    <use href="#wheel" transform="translate(1260 606) scale(1.14)"/>
+    <g mask="url(#arches)">
+      <path d="M176 490 C180 466 212 450 270 440 C382 418 500 396 620 384 C690 378 730 372 772 366 C850 280 920 216 994 208 C1100 204 1210 240 1320 296 C1390 332 1432 362 1450 390 L1452 480 C1448 526 1422 556 1380 570 L1320 578 C1230 586 1080 594 900 600 C720 606 610 610 540 618 L420 626 C330 630 244 620 196 600 L176 566 Z" fill="url(#body)"/>
+      <path d="M176 490 C180 466 212 450 270 440 C382 418 500 396 620 384 C690 378 730 372 772 366 C700 396 620 424 540 458 C420 500 300 522 176 542 Z" fill="url(#sheenFill)" opacity=".8" filter="url(#soft)"/>
+      <path d="M220 452 C360 420 500 400 620 390 C690 384 730 378 772 374 C690 394 600 420 500 444 C400 468 300 480 220 478 Z" fill="url(#hood)" opacity=".7" filter="url(#soft)"/>
+      <path d="M208 560 C420 598 760 626 1080 616 C1260 610 1380 590 1452 562 L1452 618 C1240 652 620 660 208 616 Z" fill="url(#lower)" opacity=".9"/>
+      <g fill="#fff" opacity=".055" filter="url(#wide)">
+        <path d="M844 382 L884 606 L904 606 L864 382 Z"/>
+        <path d="M1116 370 L1156 596 L1172 596 L1132 370 Z"/>
+      </g>
+      <path d="M772 380 C850 290 920 224 994 216 C1100 212 1210 248 1320 302 C1380 334 1420 360 1444 388 C1290 372 1150 372 1010 378 C890 384 812 384 772 380 Z" fill="url(#glass)"/>
+      <path d="M784 374 C860 290 930 226 992 220 C928 244 856 288 802 372 Z" fill="url(#glassSheen)" opacity=".8"/>
+      <g fill="#cbb089" opacity=".5">
+        <path d="M840 378 C846 342 872 330 898 336 L920 380 Z"/>
+        <path d="M930 374 C936 340 962 330 986 336 L1006 372 Z"/>
+      </g>
+      <g fill="none" stroke="#c9ac7d" stroke-opacity=".26" stroke-width="1.6">
+        <path d="M786 386 C870 380 950 376 1020 380"/>
+        <path d="M852 382 A32 32 0 0 1 916 382"/>
+      </g>
+      <path d="M184 488 C380 442 560 406 740 392 C1020 378 1280 390 1442 414" fill="none" stroke="url(#sheen)" stroke-width="5" opacity=".72" filter="url(#soft)"/>
+      <path d="M772 368 C850 280 920 216 994 208 C1100 204 1210 240 1320 296 C1390 332 1430 362 1450 388" fill="none" stroke="#c9ac7d" stroke-width="2" opacity=".5"/>
+      <path d="M186 494 C270 490 350 486 430 484" fill="none" stroke="#fff2d4" stroke-width="4.5" filter="url(#glow)"/>
+      <path d="M1400 406 L1450 400" fill="none" stroke="#e07b6c" stroke-width="4" filter="url(#glow)"/>
+      <g fill="none" stroke="#000" stroke-opacity=".48" stroke-width="2">
+        <path d="M774 384 C790 460 800 540 794 614 M1010 378 C1022 452 1022 544 1014 604 M1224 330 C1234 406 1234 510 1228 596"/>
+      </g>
+      <g fill="none" stroke="#c9ac7d" stroke-opacity=".6" stroke-width="2.4">
+        <path d="M900 470 L940 468 M1090 466 L1130 464"/>
+      </g>
+      <path d="M756 376 L796 368 L804 384 L768 394 Z" fill="#443a2d" stroke="#c9ac7d" stroke-opacity=".35" stroke-width="1.4"/>
+      <path d="M552 618 C740 604 1080 598 1280 598" fill="none" stroke="#c9ac7d" stroke-opacity=".45" stroke-width="2"/>
+    </g>
+    <path d="M428 610 A152 152 0 0 1 676 610" fill="none" stroke="#c9ac7d" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M1140 606 A142 142 0 0 1 1374 606" fill="none" stroke="#c9ac7d" stroke-opacity=".22" stroke-width="2"/>
+  </g></defs>
+  
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g fill="#e8dfc8" opacity=".5">
+    <circle cx="180" cy="120" r="1.4"/><circle cx="340" cy="80" r="1"/>
+    <circle cx="520" cy="150" r="1.2"/><circle cx="760" cy="96" r="1"/>
+    <circle cx="980" cy="130" r="1.4"/><circle cx="1180" cy="88" r="1"/>
+    <circle cx="1380" cy="140" r="1.2"/><circle cx="1490" cy="70" r="1"/>
+  </g>
+  <ellipse cx="820" cy="440" rx="780" ry="200" fill="url(#horizon)"/>
+  <path d="M0 430 L180 320 L320 396 L470 286 L640 400 L780 330 L940 410 L1100 300 L1280 392 L1440 306 L1600 398 L1600 520 L0 520 Z" fill="#0d1015" opacity=".75"/>
+  <path d="M0 478 L160 408 L330 462 L500 386 L660 466 L820 420 L1000 470 L1170 398 L1340 468 L1500 410 L1600 452 L1600 560 L0 560 Z" fill="#0a0c10" opacity=".9"/>
+  <g filter="url(#farBlur)" opacity=".24">
+    <ellipse cx="760" cy="500" rx="640" ry="60" fill="#9a8768"/>
+  </g>
+  <rect y="540" width="1600" height="360" fill="url(#floor)"/>
+  <path d="M0 900 C260 760 520 690 800 670 C1080 690 1340 760 1600 900 Z" fill="#131311" opacity=".72"/>
+  <path d="M0 900 C260 760 520 690 800 670 C1080 690 1340 760 1600 900" fill="none" stroke="#c9ac7d" stroke-opacity=".12" stroke-width="2"/>
+  <g transform="translate(0 1424) scale(1 -1)" opacity=".28" filter="url(#reflBlur)"><use href="#car"/></g>
+  <rect x="0" y="712" width="1600" height="188" fill="url(#fade)"/>
+  <use href="#car"/>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+  <rect width="1600" height="900" filter="url(#grain)" opacity=".7"/>
+  
+  <g font-family="Arial, Helvetica, sans-serif" fill="#e9e3d7">
+    <text x="70" y="78" font-size="18" letter-spacing="9" opacity=".78">VEYRA</text>
+    <text x="1530" y="78" font-size="13" letter-spacing="4" text-anchor="end" opacity=".42">MODEL STUDIES / 03</text>
+    <path d="M70 742 H312" stroke="#c8b48c" stroke-opacity=".55" stroke-width="1"/>
+    <text x="70" y="812" font-size="58" font-weight="300" letter-spacing="12">MERIDIAN</text>
+    <text x="70" y="846" font-size="13" letter-spacing="5" opacity=".55">HIGHLAND — DUSK PASS</text>
+    <text x="1530" y="846" font-size="12" letter-spacing="4" text-anchor="end" opacity=".38">03 / 04</text>
+  </g>
+</svg>
