@@ -4,6 +4,7 @@ import { Footer } from "@/components/chrome/Footer";
 import { Nav } from "@/components/chrome/Nav";
 import { ReducedMotionProvider } from "@/components/motion/ReducedMotionProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { GrainField } from "@/components/webgl/GrainField";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
+          <GrainField />
         </ReducedMotionProvider>
       </body>
     </html>

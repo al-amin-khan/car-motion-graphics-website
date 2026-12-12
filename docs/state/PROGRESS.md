@@ -9,7 +9,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   the content model + car repository (Task 4), the shared UI primitives
   (Task 5), the site chrome (Task 6: nav, footer, 404) and the QA pipeline
   (Task 7: typecheck, Playwright e2e, Lefthook gates, CI workflow, Lighthouse
-  budgets) landed. M0 is complete; next: M1 brand system.
+  budgets) landed. M0 is complete. In M1: the SVG wordmark landed (Task 8,
+  imagery blocked - ADR 0006) and the WebGL foundation (Task 9: lazy
+  `CanvasHost`, `GrainField`, device tiers - ADR 0007) is in place.
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -55,6 +57,14 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       `.github/workflows/ci.yml` (PRs to develop/main: install, lint, typecheck,
       test, build, e2e, axe and Lighthouse as soft gates), Lighthouse budgets in
       `lighthouserc.json`. ADR 0005.
+- [x] Task 9: WebGL foundation - `CanvasHost` (IntersectionObserver lazy mount,
+      DPR clamped to 2, shared GL options, no canvas under reduced motion /
+      `deviceLite()`), `GrainField` (full-screen grain shader at ~0.06 opacity,
+      12 fps, pointer-events-none; static SVG grain under reduced motion),
+      `deviceLite()` in `lib/motion/device.ts` (tunable in Task 20) and
+      `lib/webgl/renderer.ts` (shared renderer config + shaders). Wired in
+      `app/layout.tsx`. `@types/three` added. Test-first in
+      `tests/unit/canvas-host.test.tsx`. ADR 0007.
 
 ## In flight
 
@@ -89,4 +99,6 @@ single-RAF-loop wiring, `0004-content-model-and-repository.md` records the conte
 schema and repository semantics, `0005-qa-pipeline.md` records the QA tooling
 versions, the typecheck/typegen decision and the soft-gate policy,
 `0006-media-assets.md` records the imagery pipeline, the lineup slot, the
-two-variant cap and the documented generation fallback.
+two-variant cap and the documented generation fallback,
+`0007-webgl-foundation.md` records the lazy canvas host, R3F-owned disposal,
+the reduced-motion static grain and the device tiers (`deviceLite`).
