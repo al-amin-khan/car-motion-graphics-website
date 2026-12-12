@@ -1,0 +1,6 @@
+# <type>(<scope>): <subject>
+#
+# Types: feat fix perf refactor docs style test build ci chore
+# Scopes: home models model marque reserve motion webgl content docs repo
+#
+# Example: feat(home): add pinned lineup horizontal scroll

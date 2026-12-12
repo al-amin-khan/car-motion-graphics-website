@@ -25,6 +25,16 @@ Read it first, then follow the read order below before touching code.
 - Each commit that changes direction also updates `docs/state/PROGRESS.md` and, if needed, an ADR.
 - The repo must always be resumable from `main` alone.
 
+## Git tooling
+
+- **Lefthook** (`lefthook.yml`) runs the hooks; `lefthook install` activates them in a clone.
+- **Cocogitto** (`cog.toml`) enforces conventional commits (`cog verify`), and owns
+  versioning (`cog bump`) and the changelog (`cog changelog`).
+- Commit messages follow `type(scope): subject`, see `.gitmessage`
+  (`git config commit.template .gitmessage`).
+- Install (Windows): `scoop install lefthook cocogitto`. Other platforms: see each tool's docs.
+- Line endings are LF everywhere via `.gitattributes`; formatting via `.editorconfig`.
+
 ## Commands
 
 (Filled in as the build lands - see `docs/state/PROGRESS.md` for current status.)

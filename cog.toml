@@ -1,0 +1,21 @@
+# Cocogitto - conventional commits, versioning and changelog
+from_latest_tag = true
+ignore_merge_commits = true
+branch_whitelist = ["main"]
+tag_prefix = "v"
+
+[commit_types]
+feat = { changelog_title = "Features" }
+fix = { changelog_title = "Bug Fixes" }
+perf = { changelog_title = "Performance" }
+refactor = { changelog_title = "Refactoring" }
+docs = { changelog_title = "Documentation" }
+style = { changelog_title = "Styling" }
+test = { changelog_title = "Testing" }
+build = { changelog_title = "Build" }
+ci = { changelog_title = "CI" }
+chore = { changelog_title = "Miscellaneous" }
+
+[changelog]
+path = "CHANGELOG.md"
+template = "default"

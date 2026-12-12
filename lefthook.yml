@@ -1,0 +1,11 @@
+# Lefthook - git hooks for VEYRA
+# Install: lefthook install   (after `scoop install lefthook cocogitto` on Windows)
+min_version: 2.3.0
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: cog verify --file {1}
+
+# pre-commit: extended in M0 with lint, typecheck and format checks
+# pre-push:   extended in M0 with the test suite

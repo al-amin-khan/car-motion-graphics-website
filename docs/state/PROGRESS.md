@@ -15,6 +15,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 - [x] Intent document written and committed.
 - [x] AGENTS.md seeded (read order, quality bar, commit discipline).
 - [x] Git repository initialized; docs committed.
+- [x] Professional git tooling: Lefthook hooks + Cocogitto conventional commits,
+      `.gitattributes` (LF), `.editorconfig`, commit template.
 
 ## In flight
 
