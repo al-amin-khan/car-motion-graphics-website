@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import Link from "next/link";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ColorOption, Spec } from "@/content/models/types";
 import { Button } from "@/components/ui/Button";
@@ -50,7 +51,7 @@ describe("Button", () => {
   it("renders its child element when asChild is set", () => {
     render(
       <Button asChild>
-        <a href="/models">All models</a>
+        <Link href="/models">All models</Link>
       </Button>,
     );
 

@@ -16,7 +16,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   hero (Task 10); the Manifesto and the Lineup followed (Task 11), the
   technical beats - Aerodynamics, the Cabin and Performance - followed
   (Task 12), and the Light Field and the Invitation closed M2 (Task 13). The
-  home page is complete. M3 opened with the Models index (Task 14).
+  home page is complete. M3 opened with the Models index (Task 14) and the
+  model detail pages followed (Task 15).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -139,6 +140,20 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       keyboard order, reduced-motion hover, 320px) plus a pointer-events unit
       assertion in `tests/unit/canvas-host.test.tsx`; `/models` joined the axe
       scan.
+- [x] Task 15: the model detail pages - `app/models/[slug]/page.tsx` (one
+      static route per model from `generateStaticParams`, `notFound()` for
+      unknown slugs, per-model metadata with the hero as OG image),
+      `components/model/ModelHero.tsx` (the plate with the name set huge,
+      segment, price-from, thesis and the four-value key spec strip; plate
+      wipe-in and a gentle scroll parallax) and `components/model/Gallery.tsx`
+      (three editorial plates with parallax and captions). Every plate reserves
+      its declared aspect ratio and keeps its alt copy when an image fails
+      (ADR 0006); reduced motion keeps every state final. The models-index
+      navigation test now asserts the real detail page, and `/models/aeon`
+      joined the axe scan. Test-first in `tests/e2e/model-page.spec.ts`.
+      Note: under Cache Components an unknown slug is a soft 404 (the 404 UI
+      plus a noindex tag on a streamed 200), as Next documents; a hard 404
+      would need a Proxy-level slug check.
 
 ## In flight
 
@@ -147,8 +162,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M3 continues: the model detail pages (Task 15), then the car handoff
-   transitions and the configuration preview.
+1. M3 continues: the car handoff transitions (Task 17) and the configuration
+   preview (Task 16).
 
 ## How to verify current state
 

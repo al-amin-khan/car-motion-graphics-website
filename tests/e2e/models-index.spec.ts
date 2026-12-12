@@ -6,9 +6,8 @@ import { expect, test } from "@playwright/test";
  * The guarantees:
  * 1. /models renders one card per model, in lineup order, each an accessible
  *    link to its detail route.
- * 2. Every link navigates to its slug URL. The detail page arrives in Task 15,
- *    so the click currently lands on the 404 - the URL is the contract here;
- *    Task 15 tightens this to real page content.
+ * 2. Every link navigates to its slug URL and the detail page renders the
+ *    model's own hero heading.
  * 3. Keyboard Tab reaches every card link in DOM order.
  * 4. Under reduced motion the card media keeps its static scale on hover.
  * 5. The page fits a 320px viewport without horizontal overflow.
@@ -57,9 +56,14 @@ test.describe("models index", () => {
         element.scrollIntoView({ block: "center" }),
       );
       await link.click();
-      // The detail page is Task 15: the click lands on the 404 for now, but
-      // the URL must already be the model's route.
       await expect(page).toHaveURL(new RegExp(`${model.href}$`));
+      // ... and the destination is the model's real detail page, not the 404.
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: new RegExp(`^${model.name}$`, "i"),
+        }),
+      ).toBeVisible();
     }
   });
 
