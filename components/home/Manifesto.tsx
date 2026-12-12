@@ -8,25 +8,27 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { ImageRef } from "@/content/models";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
+import { useNearViewport } from "@/lib/motion/useNearViewport";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
 export function Manifesto({ detail }: { detail: ImageRef }) {
   registerGsap();
   const section = useRef<HTMLElement>(null);
   const lite = useDeviceLite();
+  const near = useNearViewport(section);
   const reduced = useReducedMotion();
   const [failed, setFailed] = useState(false);
 
   useGSAP(
     () => {
-      if (reduced || lite || deviceLite()) return;
+      if (!near || reduced || lite || deviceLite()) return;
       gsap
         .timeline({
           scrollTrigger: {
             trigger: section.current,
             start: "top bottom",
             end: "bottom top",
-            scrub: 0.6,
+            scrub: 0.2,
           },
         })
         .fromTo(
@@ -47,7 +49,7 @@ export function Manifesto({ detail }: { detail: ImageRef }) {
           0.72,
         );
     },
-    { scope: section, dependencies: [reduced, lite], revertOnUpdate: true },
+    { scope: section, dependencies: [near, reduced, lite], revertOnUpdate: true },
   );
 
   return (

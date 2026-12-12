@@ -141,7 +141,7 @@ describe("CanvasHost", () => {
     expect(canvasMock).toHaveBeenCalledTimes(1);
   });
 
-  it("stops observing once the host has been seen", () => {
+  it("preloads once and suspends offscreen rendering without losing the canvas", () => {
     installMatchMedia(false);
     renderWithMotion(
       <CanvasHost>
@@ -152,6 +152,11 @@ describe("CanvasHost", () => {
     triggerIntersection();
 
     expect(observers[0].disconnected).toBe(true);
+    expect(canvasMock.mock.lastCall?.[0].frameloop).toBe("always");
+    triggerIntersection(false);
+    expect(canvasMock.mock.lastCall?.[0].frameloop).toBe("demand");
+    triggerIntersection();
+    expect(canvasMock.mock.lastCall?.[0].frameloop).toBe("always");
   });
 
   it("renders no canvas when the user prefers reduced motion", () => {

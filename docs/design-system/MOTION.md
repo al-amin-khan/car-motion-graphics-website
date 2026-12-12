@@ -8,8 +8,8 @@ The timings themselves live in `TOKENS.md` (and in `lib/motion/tokens.ts`).
 
 1. **Weight.** Things decelerate like mass: long ease-outs, no bounce, no
    elastic, no snap-back. A transition ends by coming to rest.
-2. **Inertia.** Scroll is smoothed (Lenis) and scrubbed animation follows it
-   with a slight lag. Nothing is welded to the scrollbar.
+2. **Inertia.** Smooth the wheel input once. The pinned image, drawing and
+   controls follow the resulting scroll position directly.
 3. **Restraint.** At most two focal motions at once; everything else holds.
    One movement reads as intention, five read as noise.
 4. **Choreography.** Sequences stagger in reading order (60-90ms between
@@ -25,20 +25,23 @@ The timings themselves live in `TOKENS.md` (and in `lib/motion/tokens.ts`).
 - `registerGsap()` sets the defaults once: `expo.out`, 1s. Individual tweens
   shorten for small UI moves, never lengthen past the cinematic token without
   a reason (the boot, the handoff).
-- Scrubbed timelines use `scrub: 1` - one second of catch-up is the mass -
-  unless the animation is synced to a pinned section, where the pin already
-  owns the geometry.
+- Home pins use `scrub: true`. Home reveals in ordinary flow can ease for
+  200 ms. Use the progress curve inside the shot to suggest acceleration.
+  Seeking with a range input cancels wheel inertia immediately (ADR 0011).
 
 ## Property discipline
 
-- Animate **transform, opacity and clip-path** only; `filter` in bounded
-  doses. Never width, height, top, left, margin or any layout property.
+- Prefer **transform, opacity and clip-path**. The technical drawing also
+  uses SVG stroke offsets for the outline and one shared set of streamlines.
+  Never animate width, height, top, left, margin or any layout property.
 - Mask reveals move `yPercent`, parallax moves `y`, the grain moves
   `translate3d`, the cabin opens with `clip-path`, the page reveal is opacity.
+  The grain fades out over 90 ms during scroll and returns over 320 ms at rest.
 - WebGL canvases are decoration: `CanvasHost` mounts them lazily (one
   viewport of preload), clamps DPR to 2, hides them from assistive technology
   and lets R3F dispose the context on unmount. `LightSweep` arms on scroll
-  intent, `LightField` on approach - Three.js never loads on first paint.
+  intent, `LightField` on approach. Continuous rendering pauses outside the
+  viewport. Three.js never loads on first paint.
 
 ## Reduced motion
 
@@ -69,8 +72,7 @@ On a lite device:
 - scrubbed timelines collapse to their final states (Arrival, Aerodynamics,
   Cabin, Performance, Invitation, scroll-triggered mask reveals, model
   hero/gallery parallax);
-- the Lineup keeps its one pin - horizontal browsing is the mechanic - with
-  `scrub: true` instead of the 1s smoothing;
+- the Lineup keeps its one pin and its native range control for browsing;
 - one-shot entrance animations still run; they are not per-frame work.
 
 ## Choreography notes
@@ -82,11 +84,14 @@ On a lite device:
   camera moves closer as the name rises behind the roof. The previous and
   next controls change models on request, with an immediate cut for reduced
   motion. The model page receives the selected car from that stage.
-- The wheel crop opens vertically and the lineup plates follow in order.
-  The Aeon drawing resolves into the matching photograph from nose to tail.
+- The departing camera pushes toward the wheel. The wheel crop opens vertically
+  and the lineup plates follow in order. The Aeon profile draws on approach,
+  accelerates through the flow study, then resolves into its photograph from
+  nose to tail. The three buttons seek to 24%, 54% and 100% of the pin.
   On lite devices and under reduced motion the complete drawing stays in view.
   The cabin opens first along the dashboard and then into the full interior.
   The closing particle paths follow the same curves as the static light field.
+  The entire field opens from a narrow band and folds away on exit.
 - Hover motion is composite-only and small: image scale `1.02`, arrow
   `translate-x-1`, colour fades at `--dur-base`; under reduced motion the
   hover transforms are removed, the colour change stays.

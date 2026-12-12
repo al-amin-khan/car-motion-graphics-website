@@ -3,10 +3,23 @@
 import gsap from "gsap";
 import Lenis from "lenis";
 import { useEffect } from "react";
+import { ScrollTrigger } from "@/lib/motion/gsap";
 import {
   REDUCED_MOTION_QUERY,
   useReducedMotion,
 } from "@/lib/motion/useReducedMotion";
+
+let scroller: Lenis | null = null;
+
+/** A drag or keyboard seek takes over from any unfinished wheel movement. */
+export function seekScroll(top: number, mode: "direct" | "glide" = "direct") {
+  if (scroller)
+    scroller.scrollTo(
+      top,
+      mode === "direct" ? { immediate: true } : { lerp: 0.13 },
+    );
+  else window.scrollTo({ top, behavior: "instant" });
+}
 
 /**
  * Smooth scroll (Lenis) driven by the GSAP ticker, so the whole site runs
@@ -29,7 +42,9 @@ export function SmoothScroll() {
       return;
     }
 
-    const lenis = new Lenis({ autoRaf: false });
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.21 });
+    scroller = lenis;
+    lenis.on("scroll", ScrollTrigger.update);
 
     function update(time: number) {
       // GSAP ticks in seconds; Lenis wants milliseconds.
@@ -41,6 +56,7 @@ export function SmoothScroll() {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      scroller = null;
       gsap.ticker.remove(update);
       gsap.ticker.lagSmoothing(500, 33); // restore GSAP's defaults
       lenis.destroy();

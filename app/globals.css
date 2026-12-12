@@ -127,12 +127,28 @@
 /* The studio extends behind the navigation on the home page. */
 body:has([data-arrival]) .site-header {
   margin-bottom: calc(-1 * clamp(64px, 9svh, 84px) - 1px);
-  background: linear-gradient(var(--color-obsidian), rgb(10 11 13 / 65%));
+  background: linear-gradient(var(--color-obsidian), rgb(10 11 13 / 84%));
+  backdrop-filter: none;
 }
 
 .grain-layer {
+  opacity: 0.06;
   animation: grain-shift 1s steps(12, end) infinite;
   will-change: transform;
+}
+
+/* Let the moving scene use the full frame budget. Bring the texture back
+   gradually after Lenis settles, including after native touch scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+  .grain-layer {
+    transition: opacity 320ms ease-out;
+  }
+
+  .lenis-scrolling .grain-layer {
+    opacity: 0;
+    transition-duration: 90ms;
+    animation-play-state: paused;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

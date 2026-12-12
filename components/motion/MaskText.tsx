@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import { Fragment, useRef, type ElementType } from "react";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
+import { useNearViewport } from "@/lib/motion/useNearViewport";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
 export interface MaskTextProps {
@@ -54,10 +55,12 @@ export function MaskText({
   const root = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
+  const near = useNearViewport(root);
+  const ready = trigger === "mount" || near;
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (!ready || reducedMotion) return;
 
       const masked = root.current?.querySelectorAll("[data-mask-inner]");
       if (!masked?.length) return;
@@ -79,8 +82,7 @@ export function MaskText({
               trigger: root.current,
               start: "top 85%",
               end: "bottom 45%",
-              // Slight lag behind the scroll: the mass of the type.
-              scrub: 1,
+              scrub: 0.2,
             },
           },
         );
@@ -97,7 +99,7 @@ export function MaskText({
     },
     {
       scope: root,
-      dependencies: [reducedMotion, delay, stagger, split, trigger, lite],
+      dependencies: [ready, reducedMotion, delay, stagger, split, trigger, lite],
       revertOnUpdate: true,
     },
   );

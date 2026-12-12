@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type FocusEvent } from "react";
 import { HandoffView } from "@/components/motion/CarHandoff";
+import { ScrollRail } from "@/components/motion/ScrollRail";
+import { seekScroll } from "@/components/motion/SmoothScroll";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel, ImageRef } from "@/content/models";
 import { useDeviceLite } from "@/lib/motion/device";
@@ -21,7 +23,7 @@ const SEGMENT_LABEL: Record<CarModel["segment"], string> = {
 /** Shared panel height in motion mode: tall enough to feel cinematic, short
  * enough that the header, track and progress rule share one viewport (the
  * minimum stays under a short laptop viewport). */
-const PANEL_HEIGHT = "h-[min(68svh,680px,110vw)] min-h-[320px]";
+const PANEL_HEIGHT = "h-[min(68svh,680px,110vw,calc(100svh_-_150px))]";
 
 function Arrow() {
   return (
@@ -98,8 +100,7 @@ function PanelMedia({ image, slug }: { image: ImageRef; slug: string }) {
  * track's translateX come from the measured panel widths, never a hardcoded
  * number, so the section stays correct at any viewport.
  *
- * Motion discipline: only `x` (transform) and the progress rule's scaleX
- * animate; hover is a bounded image scale plus a light sweep.
+ * Horizontal travel and the range input use the same pin distance.
  *
  * Reduced motion: no pin, no track translation - the panels stack vertically,
  * all visible, and the section flows like ordinary content.
@@ -110,7 +111,6 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
   const section = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
-  const progress = useRef<HTMLDivElement>(null);
   const pin = useRef<ScrollTrigger | null>(null);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
@@ -139,9 +139,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
           start: "top top",
           end: () => `+=${distance()}`,
           pin: true,
-          // Lite devices drop the one-second scrub smoothing: the track
-          // follows the finger directly instead of easing behind it.
-          scrub: lite ? true : 1,
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -163,22 +161,24 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
               trigger: section.current,
               start: "top 82%",
               end: "top 8%",
-              scrub: 0.45,
+              scrub: 0.2,
             },
           },
         );
       }
-      if (progress.current) {
-        timeline.fromTo(
-          progress.current,
-          { scaleX: 0 },
-          { scaleX: 1, ease: "none" },
-          0,
-        );
-      }
+      timeline.fromTo(
+        "[data-scroll-rail]",
+        { value: 0 },
+        { value: 100, ease: "none" },
+        0,
+      );
 
       // Panel widths depend on the webfonts: remeasure once they settle.
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
+      if (document.fonts.status === "loading") {
+        document.fonts.ready.then(() => {
+          if (trackEl.isConnected) ScrollTrigger.refresh();
+        });
+      }
 
       return () => {
         pin.current = null;
@@ -209,9 +209,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
       card.offsetLeft - (viewportEl.clientWidth - card.offsetWidth) / 2;
     const ratio = Math.min(1, Math.max(0, centered / maxX));
 
-    window.scrollTo({
-      top: trigger.start + ratio * (trigger.end - trigger.start),
-    });
+    seekScroll(trigger.start + ratio * (trigger.end - trigger.start));
   }
 
   return (
@@ -226,7 +224,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
         className={
           reducedMotion
             ? "py-20 md:py-28"
-            : "flex h-svh flex-col justify-between pb-6 pt-24"
+              : "flex h-svh flex-col justify-between pb-6 pt-24 [@media(max-height:560px)]:pb-0 [@media(max-height:560px)]:pt-21"
         }
       >
         <header className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-8 px-6 md:px-12">
@@ -244,7 +242,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
               : // `clip`, not `hidden`: a hidden overflow box is still
                 // programmatically scrollable, and the browser's native focus
                 // scrolling would shift the track out from under the pin math.
-                "overflow-clip"
+                "mx-auto w-[min(100%,228svh,1920px)] overflow-clip"
           }
         >
           <ul
@@ -293,7 +291,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                       <Arrow />
                     </span>
 
-                    <div className="z-10 p-5 md:p-6">
+                    <div className="z-10 p-5 md:p-6 [@media(max-height:480px)]:py-2">
                       <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
                         {SEGMENT_LABEL[model.segment]}
                       </p>
@@ -314,7 +312,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                         </Link>
                       </h3>
                       {stat ? (
-                        <p className="mt-3 flex items-baseline gap-2 text-sm text-mist">
+                        <p className="mt-3 flex items-baseline gap-2 text-sm text-mist [@media(max-height:480px)]:sr-only">
                           <span className="tabular-nums text-champagne">
                             {stat.value}
                             {stat.unit ? ` ${stat.unit}` : ""}
@@ -362,16 +360,8 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
         </div>
 
         {reducedMotion ? null : (
-          <div className="mx-auto flex w-full max-w-[1600px] items-center gap-6 px-6 md:px-12">
-            <div className="relative h-px flex-1 overflow-hidden bg-graphite">
-              <div
-                ref={progress}
-                className="absolute inset-0 origin-left scale-x-0 bg-champagne"
-              />
-            </div>
-            <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
-              Scroll
-            </p>
+          <div className="mx-auto w-full max-w-[1600px] px-6 md:px-12">
+            <ScrollRail pin={pin} label="Browse the model lineup" />
           </div>
         )}
       </div>

@@ -1,0 +1,55 @@
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--color-mist);
+}
+
+.rail svg {
+  color: var(--color-champagne);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin-right: 0.5rem;
+  appearance: none;
+  background: linear-gradient(rgb(200 180 140 / 36%) 0 0) center / 100% 1px
+    no-repeat;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.input::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 15px;
+  background:
+    linear-gradient(var(--color-glow) 0 0) center / 100% 3px no-repeat,
+    linear-gradient(var(--color-champagne) 0 0) center / 1px 100% no-repeat;
+}
+
+.input::-moz-range-thumb {
+  border: 0;
+  border-radius: 0;
+  width: 26px;
+  height: 15px;
+  background:
+    linear-gradient(var(--color-glow) 0 0) center / 100% 3px no-repeat,
+    linear-gradient(var(--color-champagne) 0 0) center / 1px 100% no-repeat;
+}
+
+.input:hover,
+.input:focus-visible {
+  background-image: linear-gradient(var(--color-champagne) 0 0);
+}
+
+@media (forced-colors: active) {
+  .input {
+    appearance: auto;
+  }
+}

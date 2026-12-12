@@ -24,7 +24,7 @@ export interface CanvasHostProps {
  * The single WebGL entry point: a lazy, disposable <Canvas> host.
  *
  * - Mounts only after the host intersects (one viewport of preload), then
- *   stops observing - a canvas never pops in and out on scroll.
+ *   keeps the context but pauses continuous rendering outside the viewport.
  * - DPR is clamped to {@link DPR_RANGE}, the context options are shared.
  * - Renders no canvas at all under reduced motion or on lite devices
  *   (`deviceLite()`); the consumer supplies any non-WebGL fallback.
@@ -42,6 +42,7 @@ export function CanvasHost({
 }: CanvasHostProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
+  const [visible, setVisible] = useState(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -65,7 +66,16 @@ export function CanvasHost({
     );
 
     observer.observe(host);
-    return () => observer.disconnect();
+    // Preload and playback are separate. Once mounted, keep the GPU resources
+    // warm without spending frames on a scene behind another section.
+    const playback = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting);
+    });
+    playback.observe(host);
+    return () => {
+      observer.disconnect();
+      playback.disconnect();
+    };
   }, [reducedMotion, rootMargin]);
 
   const active = inView && !reducedMotion;
@@ -83,7 +93,7 @@ export function CanvasHost({
         // from swallowing clicks meant for the page beneath it.
         <Canvas
           dpr={DPR_RANGE}
-          frameloop={frameloop}
+          frameloop={!visible && frameloop === "always" ? "demand" : frameloop}
           gl={CANVAS_GL_OPTIONS}
           fallback={null}
           style={{ pointerEvents: "none" }}

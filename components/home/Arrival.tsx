@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { HandoffView } from "@/components/motion/CarHandoff";
+import { seekScroll } from "@/components/motion/SmoothScroll";
 import { LightSweep } from "@/components/webgl/LightSweep";
 import type { CarModel } from "@/content/models";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
@@ -216,6 +217,22 @@ export function Arrival({ models }: { models: readonly CarModel[] }) {
           { opacity: 1, scaleX: 1.3, duration: 0.65, ease: "none" },
           0.35,
         );
+
+      // Follow the front axle as the pin releases. A separate lens keeps
+      // the entrance, model selector and pinned framing reversible.
+      gsap.to("[data-exit-lens]", {
+        transformOrigin: "54% 62%",
+        scale: 1.36,
+        yPercent: 15,
+        opacity: 0.32,
+        ease: "none",
+        scrollTrigger: {
+          trigger: document.getElementById("manifesto"),
+          start: "top bottom",
+          end: "top 22%",
+          scrub: true,
+        },
+      });
     },
     {
       scope: section,
@@ -236,67 +253,69 @@ export function Arrival({ models }: { models: readonly CarModel[] }) {
         data-segment={model.segment}
         className={styles.stage}
       >
-        <div data-camera="" className="absolute inset-0">
-          {models.map((car, index) =>
-            [current, previous, requested].includes(index) ? (
-              <StudioView
-                key={car.slug}
-                model={car}
-                initial={index === 0 && previous === null}
-                active={current === index}
-                onReady={() => {
-                  if (requested !== index || current === index) return;
-                  show(index);
-                }}
-              />
-            ) : null,
-          )}
-          <svg
-            viewBox="0 0 1600 900"
-            aria-hidden="true"
-            className="absolute inset-0 z-10 h-full w-full"
-          >
-            <defs>
-              <clipPath id="studio-sky">
-                <path d={SKY[model.slug] ?? "M0 0H1600V200H0Z"} />
-              </clipPath>
-              <linearGradient id="studio-type" x2="0" y2="1">
-                <stop stopColor="#f4f1ea" stopOpacity=".88" />
-                <stop offset="1" stopColor="#c8b48c" stopOpacity=".15" />
-              </linearGradient>
-            </defs>
-            <g clipPath="url(#studio-sky)">
-              <g data-marque="" opacity="0">
-                <text
-                  x="800"
-                  y={model.segment === "suv" ? 250 : 334}
-                  textAnchor="middle"
-                  textLength="1310"
-                  lengthAdjust="spacingAndGlyphs"
-                  fontSize={model.name.length > 6 ? 270 : 305}
-                  fontWeight="300"
-                  fill="url(#studio-type)"
-                >
-                  {model.name.toUpperCase()}
-                </text>
+        <div data-exit-lens="" className="absolute inset-0">
+          <div data-camera="" className="absolute inset-0">
+            {models.map((car, index) =>
+              [current, previous, requested].includes(index) ? (
+                <StudioView
+                  key={car.slug}
+                  model={car}
+                  initial={index === 0 && previous === null}
+                  active={current === index}
+                  onReady={() => {
+                    if (requested !== index || current === index) return;
+                    show(index);
+                  }}
+                />
+              ) : null,
+            )}
+            <svg
+              viewBox="0 0 1600 900"
+              aria-hidden="true"
+              className="absolute inset-0 z-10 h-full w-full"
+            >
+              <defs>
+                <clipPath id="studio-sky">
+                  <path d={SKY[model.slug] ?? "M0 0H1600V200H0Z"} />
+                </clipPath>
+                <linearGradient id="studio-type" x2="0" y2="1">
+                  <stop stopColor="#f4f1ea" stopOpacity=".88" />
+                  <stop offset="1" stopColor="#c8b48c" stopOpacity=".15" />
+                </linearGradient>
+              </defs>
+              <g clipPath="url(#studio-sky)">
+                <g data-marque="" opacity="0">
+                  <text
+                    x="800"
+                    y={model.segment === "suv" ? 250 : 334}
+                    textAnchor="middle"
+                    textLength="1310"
+                    lengthAdjust="spacingAndGlyphs"
+                    fontSize={model.name.length > 6 ? 270 : 305}
+                    fontWeight="300"
+                    fill="url(#studio-type)"
+                  >
+                    {model.name.toUpperCase()}
+                  </text>
+                </g>
               </g>
-            </g>
-          </svg>
-          <div data-darkness="" className={styles.darkness} />
-          <svg
-            data-ignition=""
-            aria-hidden="true"
-            viewBox="0 0 1600 900"
-            className={styles.ignition}
-          >
-            <path
-              data-blade=""
-              pathLength="1"
-              strokeDasharray="1"
-              strokeWidth="7"
-              d="M132 499C125 531 458 537 752 497"
-            />
-          </svg>
+            </svg>
+            <div data-darkness="" className={styles.darkness} />
+            <svg
+              data-ignition=""
+              aria-hidden="true"
+              viewBox="0 0 1600 900"
+              className={styles.ignition}
+            >
+              <path
+                data-blade=""
+                pathLength="1"
+                strokeDasharray="1"
+                strokeWidth="7"
+                d="M132 499C125 531 458 537 752 497"
+              />
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -344,9 +363,12 @@ export function Arrival({ models }: { models: readonly CarModel[] }) {
           onClick={(event) => {
             if (reducedMotion) return;
             event.preventDefault();
-            document
-              .getElementById("manifesto")
-              ?.scrollIntoView({ behavior: "smooth" });
+            const target = document.getElementById("manifesto");
+            if (target)
+              seekScroll(
+                target.getBoundingClientRect().top + window.scrollY,
+                "glide",
+              );
           }}
         >
           Scroll

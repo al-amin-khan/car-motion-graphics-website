@@ -15,9 +15,6 @@ import { useReducedMotion } from "@/lib/motion/useReducedMotion";
  * The overlay never captures pointer events. Mounted once in the root layout.
  */
 
-/** Peak opacity of the grain overlay - barely-there film grain. */
-const GRAIN_OPACITY = 0.06;
-
 /**
  * The turbulence tile: fractal noise, desaturated, stitched so it repeats
  * seamlessly. A data URI so it costs no request.
@@ -44,7 +41,7 @@ export function GrainField({ className }: { className?: string }) {
         data-static-grain={reducedMotion ? "" : undefined}
         aria-hidden="true"
         className="grain-layer absolute -inset-8"
-        style={{ backgroundImage: GRAIN_TILE, opacity: GRAIN_OPACITY }}
+        style={{ backgroundImage: GRAIN_TILE }}
       />
     </div>
   );

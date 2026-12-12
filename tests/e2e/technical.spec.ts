@@ -60,7 +60,7 @@ test.describe("technical beats", () => {
       spacer.y + spacer.height / 2,
     );
 
-    // Halfway through the pin the stroke has drawn (scrub lags, so poll).
+    // The body is complete by the time the car starts moving.
     await expect
       .poll(readDashoffset, { timeout: 10_000 })
       .toBeLessThan(initial / 2);
@@ -75,6 +75,85 @@ test.describe("technical beats", () => {
     );
   });
 
+  test("the flow study returns to the same frame when scrubbed backwards", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const stage = page.locator("[data-aerodynamics-stage]");
+    const rail = stage.getByRole("slider");
+    await expect(page.locator("[data-boot]")).toHaveCount(0);
+    await stage.getByRole("button", { name: "Airflow" }).click();
+    await expect(rail).toHaveValue("54");
+    await expect(stage.locator("[data-airflow]")).toHaveCSS("opacity", "1");
+
+    const frame = () =>
+      stage.evaluate((el) => ({
+        wheel: el.querySelector("[data-rotor]")?.getAttribute("transform"),
+        stream: getComputedStyle(el.querySelector("[data-stream]")!)
+          .strokeDashoffset,
+        scroll: window.scrollY,
+      }));
+    const before = await frame();
+    await rail.press("ArrowRight");
+    await expect.poll(async () => (await frame()).wheel).not.toBe(before.wheel);
+    expect((await frame()).stream).not.toBe(before.stream);
+    await rail.press("ArrowLeft");
+    await expect.poll(frame).toEqual(before);
+
+    await rail.press("End");
+    await expect(rail).toHaveValue("100");
+    await expect(stage.getByRole("button", { name: "Finish" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await rail.press("Home");
+    await expect(rail).toHaveValue("0");
+    await expect(
+      stage.getByRole("button", { name: "Outline" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("dragging the lineup moves the panels by the page scroll distance", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-boot]")).toHaveCount(0);
+    const rail = page.getByRole("slider", { name: "Browse the model lineup" });
+    await rail.press("Home");
+    await rail.click();
+    const box = await rail.boundingBox();
+    if (!box) throw new Error("lineup rail has no bounding box");
+    const position = () =>
+      page.locator("[data-lineup-track]").evaluate((el) => ({
+        x: el.getBoundingClientRect().left,
+        y: window.scrollY,
+      }));
+    const start = await position();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2, {
+      steps: 8,
+    });
+    await page.mouse.up();
+    const end = await position();
+    expect(end.y - start.y).toBeGreaterThan(100);
+    expect(Math.abs(start.x - end.x - (end.y - start.y))).toBeLessThan(2);
+  });
+
+  // Enter the preload margin while the element is still below the viewport.
+  async function approach(page: Page, selector: string) {
+    await expect(page.locator("[data-boot]")).toHaveCount(0);
+    await expect(
+      page.locator(".pin-spacer [data-aerodynamics-stage]"),
+    ).toHaveCount(1);
+    await page.locator(selector).evaluate((el) => {
+      window.scrollTo(
+        0,
+        el.getBoundingClientRect().top + scrollY - 1.3 * innerHeight,
+      );
+    });
+  }
+
   test("the cabin plate opens its clip-path as it enters", async ({ page }) => {
     await page.goto("/");
 
@@ -82,8 +161,8 @@ test.describe("technical beats", () => {
     await expect(plate).toBeVisible();
 
     const readClip = () => plate.evaluate((element) => element.style.clipPath);
-    const closed = await readClip();
-    expect(closed).toContain("inset(");
+    await approach(page, "[data-cabin-plate]");
+    await expect.poll(readClip).toBe("inset(44% 28% 53%)");
 
     // Scroll so the plate's centre passes the timeline's end (45% viewport).
     await plate.evaluate((element) => {
@@ -102,6 +181,8 @@ test.describe("technical beats", () => {
     await expect(counters).toHaveCount(4);
 
     const expected = await expectedCounters(page);
+    await approach(page, "[data-performance]");
+    await expect(counters.first()).toHaveText("0.0");
     await page
       .locator("[data-performance] dl")
       .first()
@@ -129,6 +210,9 @@ test.describe("technical beats", () => {
     await page.goto("/");
 
     // Aerodynamics: no pin, drawing complete, every callout visible.
+    await expect(
+      page.locator("[data-scroll-rail], [data-airflow]"),
+    ).toHaveCount(0);
     await expect(
       page
         .locator(".pin-spacer")

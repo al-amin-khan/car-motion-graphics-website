@@ -8,6 +8,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel } from "@/content/models";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
+import { useNearViewport } from "@/lib/motion/useNearViewport";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
 /**
@@ -88,12 +89,13 @@ export function Cabin({ model }: { model: CarModel }) {
   const caption = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
+  const near = useNearViewport(plate);
   const [imageFailed, setImageFailed] = useState(false);
   const interior = interiorOf(model);
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (!near || reducedMotion) return;
       // Lite devices skip the scrubbed layer parallax: the plate is open and
       // every layer is in its final state - the same composition reduced
       // motion gets, without the continuous clip/scale/translate work.
@@ -105,7 +107,7 @@ export function Cabin({ model }: { model: CarModel }) {
           trigger: plate.current,
           start: "top 85%",
           end: "center 45%",
-          scrub: 1,
+          scrub: 0.2,
         },
       });
 
@@ -150,7 +152,7 @@ export function Cabin({ model }: { model: CarModel }) {
           0.6,
         );
     },
-    { scope: plate, dependencies: [reducedMotion, lite], revertOnUpdate: true },
+    { scope: plate, dependencies: [near, reducedMotion, lite], revertOnUpdate: true },
   );
 
   return (

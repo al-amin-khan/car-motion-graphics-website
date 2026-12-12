@@ -5,8 +5,8 @@ import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { MaskText } from "@/components/motion/MaskText";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { useDeviceLite } from "@/lib/motion/device";
-import { ScrollTrigger, registerGsap } from "@/lib/motion/gsap";
+import { deviceLite, useDeviceLite } from "@/lib/motion/device";
+import { gsap, registerGsap } from "@/lib/motion/gsap";
 import { useNearViewport } from "@/lib/motion/useNearViewport";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
@@ -102,21 +102,40 @@ export function LightField() {
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (!near || reducedMotion || lite || deviceLite()) return;
 
       // Only the section's passage through the viewport drives the field.
       // getVelocity() is px/s; the particles read it through the ref and
       // integrate it themselves, so no React state is touched per frame.
-      ScrollTrigger.create({
-        trigger: section.current,
-        start: "top bottom",
-        end: "bottom top",
-        onUpdate: (self) => {
-          velocity.current = self.getVelocity();
-        },
-      });
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: section.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+            onUpdate: (self) => {
+              velocity.current = self.getVelocity();
+            },
+          },
+        })
+        .fromTo(
+          "[data-light-ribbon]",
+          { scaleY: 0.09 },
+          { scaleY: 1, duration: 0.46, ease: "power2.inOut" },
+          0,
+        )
+        .to(
+          "[data-light-ribbon]",
+          { scaleY: 0.14, opacity: 0, duration: 0.44, ease: "power2.inOut" },
+          0.56,
+        );
     },
-    { scope: section, dependencies: [reducedMotion], revertOnUpdate: true },
+    {
+      scope: section,
+      dependencies: [near, reducedMotion, lite],
+      revertOnUpdate: true,
+    },
   );
 
   return (
@@ -127,7 +146,8 @@ export function LightField() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        data-light-ribbon=""
+        className="pointer-events-none absolute inset-0 origin-[36%_42%] overflow-hidden"
       >
         <StaticField />
         {near && !reducedMotion && !lite ? (

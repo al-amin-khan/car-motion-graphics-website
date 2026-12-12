@@ -6,7 +6,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 - 2026-12-13 · Homepage revision on `feature/home-cinematography` from
   `develop`. The Aeon opens at studio scale and the four models can be
-  explored directly from the first screen. See ADR 0010 and the verification
+  explored directly from the first screen. The lineup and Aeon flow study
+  have precision scroll controls. See ADRs 0010 and 0011 and the verification
   entry below. No changes to the release branch or deployment.
 
 - Phase: M0 foundation - Next.js scaffold (Task 1), design tokens,
@@ -329,6 +330,35 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       scored 99 on all three runs with median 0.66 s LCP, 0.000006 CLS
       and 231,115 bytes of scripts.
 
+- [x] 2026-12-13 · Precision scroll and Aeon flow study (ADR 0011).
+      The pinned lineup and technical drawing follow the same scroll position
+      as their range inputs. Drag either rail or focus it and press the arrow
+      keys for one CSS pixel at a time. The flow study also offers Outline,
+      Airflow and Finish. Reduced motion keeps the drawing and annotations
+      without a pin. The studio exit and light field now follow scroll too.
+      Lint, typecheck, production build, 94 unit tests and 87 Chromium
+      tests passed (two workers, no retries). Browser checks include
+      reversing the moving wheels and streams, dragging the lineup and
+      the axe scan. Verified touch dragging in a 390 × 844 emulated viewport
+      and checked control positions down to 568 × 320 landscape.
+      Compared production builds against 71cb5db in local headless Chromium
+      at 1440 × 900, after warming up lazy scenes. Four alternating ±300 px
+      wheel inputs settled within 2 px of the target in a median 416 ms
+      (previously 1,129 ms). The track and document reached the target in
+      the same frame on all four runs. With rAF driving scroll from start to
+      end over 3.3 s per pin, the average frame rates were 59.7 fps in the
+      flow study and 59.8 fps in the lineup (previously 46.5 and 35.1).
+      These are local measurements, sensitive to hardware and machine load.
+      Lighthouse medians from three local production runs passed all enforced
+      budgets. Desktop scored 99 (0.66 s LCP, 0.000006 CLS, 233,033 script
+      bytes). Mobile scored 85 (2.61 s LCP, 0.000018 CLS, 219,707 script
+      bytes), matching the previous score and below the soft goal of 90.
+      An intermediate build scored 75 on mobile. The final build batches
+      SVG geometry reads and sets up secondary reveals as they approach.
+      One earlier three-worker run reported the required-email message
+      instead of the malformed-email message on Reserve. The full two-worker
+      run passed without retries. No reservation form code changed.
+
 ## In flight
 
 - [ ] User review of the [model contact sheet](../media-review/contact-sheet.jpg)
@@ -369,3 +399,5 @@ surface's absolute-URL and JSON-LD-serialization decisions,
 scene modules and the CSS grain (superseding parts of 0007).
 `0010-home-studio.md` covers the image-led home sequence, roof masks
 and the distinct studio and lineup sources for model transitions.
+`0011-precision-scroll.md` covers direct pin scrubbing, the SVG flow study
+and the rendering budget during scroll.

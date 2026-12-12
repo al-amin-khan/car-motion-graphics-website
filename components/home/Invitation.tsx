@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
+import { useNearViewport } from "@/lib/motion/useNearViewport";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
 /**
@@ -27,10 +28,11 @@ export function Invitation() {
   const rule = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
+  const near = useNearViewport(section);
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (!near || reducedMotion) return;
       // Lite devices keep the final state - rule drawn, CTA in place - with
       // no scrubbed writes per frame.
       if (lite || deviceLite()) return;
@@ -40,7 +42,7 @@ export function Invitation() {
           trigger: cta.current,
           start: "top 92%",
           end: "top 55%",
-          scrub: 1,
+          scrub: 0.2,
         },
       });
 
@@ -52,7 +54,7 @@ export function Invitation() {
           0.1,
         );
     },
-    { scope: section, dependencies: [reducedMotion, lite], revertOnUpdate: true },
+    { scope: section, dependencies: [near, reducedMotion, lite], revertOnUpdate: true },
   );
 
   return (

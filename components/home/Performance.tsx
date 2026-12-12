@@ -8,6 +8,7 @@ import type { CarModel, Spec } from "@/content/models";
 import { formatCounter, parseSpecNumber } from "@/lib/motion/counter";
 import { deviceLite, useDeviceLite } from "@/lib/motion/device";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
+import { useNearViewport } from "@/lib/motion/useNearViewport";
 import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
 /**
@@ -54,6 +55,7 @@ export function Performance({ model }: { model: CarModel }) {
   const figures = useRef<HTMLDListElement>(null);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
+  const near = useNearViewport(section);
 
   const metrics: Metric[] = COUNTERS.flatMap(({ label, decimals }) => {
     const spec = findSpec(model, label);
@@ -70,7 +72,7 @@ export function Performance({ model }: { model: CarModel }) {
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (!near || reducedMotion) return;
       // Lite devices keep the server-rendered final figures: no per-frame
       // counter writes during the scroll.
       if (lite || deviceLite()) return;
@@ -90,7 +92,7 @@ export function Performance({ model }: { model: CarModel }) {
           trigger: figures.current,
           start: "top 85%",
           end: "bottom 60%",
-          scrub: 1,
+          scrub: 0.2,
         },
       });
 
@@ -108,7 +110,8 @@ export function Performance({ model }: { model: CarModel }) {
             ease: "power2.out",
             duration: 1,
             onUpdate: () => {
-              el.textContent = formatCounter(state.value, decimals);
+              const next = formatCounter(state.value, decimals);
+              if (el.textContent !== next) el.textContent = next;
             },
           },
           index * 0.12,
@@ -126,7 +129,7 @@ export function Performance({ model }: { model: CarModel }) {
         });
       };
     },
-    { scope: section, dependencies: [reducedMotion, lite], revertOnUpdate: true },
+    { scope: section, dependencies: [near, reducedMotion, lite], revertOnUpdate: true },
   );
 
   return (
