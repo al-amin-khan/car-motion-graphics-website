@@ -16,7 +16,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   hero (Task 10); the Manifesto and the Lineup followed (Task 11), the
   technical beats - Aerodynamics, the Cabin and Performance - followed
   (Task 12), and the Light Field and the Invitation closed M2 (Task 13). The
-  home page is complete.
+  home page is complete. M3 opened with the Models index (Task 14).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -126,6 +126,19 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       composition where the canvas cannot run (reduced motion, lite devices):
       a deterministic SVG streak field. Test-first in
       `tests/e2e/light-field.spec.ts`.
+- [x] Task 14: M3 opened with the Models index - `app/models/page.tsx` (a
+      server component: typographic header, count, and the editorial
+      12-column grid with an asymmetric rhythm) and
+      `components/model/ModelCard.tsx` (the client island: `next/image` hero
+      from the declared `ImageRef` with the alt-caption fallback, composite-only
+      hover - image scale 1.02, arrow translate - and reduced-motion parity).
+      Fixed `CanvasHost` on the way: R3F's wrapper div hard-codes inline
+      `pointer-events: auto`, so the fixed grain canvas was swallowing every
+      click on the site; the host now overrides it to `none`. Test-first in
+      `tests/e2e/models-index.spec.ts` (cards and hrefs, slug navigation,
+      keyboard order, reduced-motion hover, 320px) plus a pointer-events unit
+      assertion in `tests/unit/canvas-host.test.tsx`; `/models` joined the axe
+      scan.
 
 ## In flight
 
@@ -134,8 +147,8 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M3: the Models index page (Task 14), then the model detail pages, the car
-   handoff transitions and the configuration preview.
+1. M3 continues: the model detail pages (Task 15), then the car handoff
+   transitions and the configuration preview.
 
 ## How to verify current state
 
