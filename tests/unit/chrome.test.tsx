@@ -46,15 +46,16 @@ describe("Nav", () => {
 
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(menu).not.toBeNull();
-    expect(menu).toHaveAttribute("hidden");
+    // Closed on mobile; the `md:flex` utility still shows it on desktop.
+    expect(menu).toHaveClass("hidden");
 
     fireEvent.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
-    expect(menu).not.toHaveAttribute("hidden");
+    expect(menu).not.toHaveClass("hidden");
 
     fireEvent.click(button);
     expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(menu).toHaveAttribute("hidden");
+    expect(menu).toHaveClass("hidden");
   });
 });
 

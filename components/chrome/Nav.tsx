@@ -52,11 +52,13 @@ export function Nav() {
 
         <ul
           id={MENU_ID}
-          hidden={!open}
           className={[
             "w-full flex-col gap-4 border-t border-graphite/40 pt-4",
-            "md:flex md:w-auto md:flex-row md:items-center md:gap-10 md:border-0 md:pt-0",
-            open ? "flex" : "",
+            "md:w-auto md:flex-row md:items-center md:gap-10 md:border-0 md:pt-0",
+            // Class-based hiding, not the `hidden` attribute: Tailwind v4
+            // preflight forces `[hidden] { display: none !important }`, which
+            // would also hide the links at desktop widths.
+            open ? "flex" : "hidden md:flex",
           ].join(" ")}
         >
           {PRIMARY_LINKS.map((link) => (
