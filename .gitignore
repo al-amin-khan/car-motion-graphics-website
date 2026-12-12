@@ -16,8 +16,10 @@ playwright-report/
 test-results/
 .lighthouseci/
 
-# Env
-.env*.local
+# Env - every local env file, but the example stays tracked
+.env
+.env.*
+!.env.example
 
 # OS
 .DS_Store
