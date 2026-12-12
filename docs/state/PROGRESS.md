@@ -18,8 +18,9 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
   (Task 12), and the Light Field and the Invitation closed M2 (Task 13). The
   home page is complete. M3 opened with the Models index (Task 14), the
   model detail pages followed (Task 15), the spec grid + configuration
-  preview landed on them (Task 16), and the car handoff page transitions
-  closed the M3 motion story (Task 17).
+  preview landed on them (Task 16), the car handoff page transitions
+  closed the M3 motion story (Task 17), and the Marque and Reserve pages
+  opened M4's secondary pages (Task 18).
 - Intent: CONFIRMED and locked (`docs/intent/2026-12-12-veyra-brand-site.md`).
 - Design: APPROVED (`docs/superpowers/specs/2026-12-12-veyra-brand-site-design.md`).
 - Branching: `main` = deployment only (locally guarded), `develop` = integration.
@@ -194,6 +195,21 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       API plus the overlay's landing rect for the fallback; reduced motion and
       the cyclic next-model link) and `tests/unit/geometry.test.ts`.
 
+- [x] Task 18: M4's secondary pages - `app/marque/page.tsx` (the brand story
+      and the three design principles as long-form editorial copy: a server
+      component whose only client islands are `MaskText` line reveals, with
+      serif italic pull quotes, generous space and one accent) and
+      `app/reserve/page.tsx` (a server component reading `localCars.list()`
+      and handing the model options to
+      `components/reserve/ReserveForm.tsx`, the client island: name, email,
+      model select and message with the browser's native constraint
+      validation enhanced with brand messages, `aria-invalid`, errors linked
+      by `aria-describedby`, a focused error summary whose links focus each
+      offending field, and a static confirmation state after a valid submit -
+      no backend, `submitReservation` is the documented seam) plus the
+      concierge contact details. Test-first in `tests/e2e/reserve.spec.ts`;
+      `/marque` and `/reserve` joined the axe scan.
+
 ## In flight
 
 - [ ] User review of the [model contact sheet](../media-review/contact-sheet.jpg)
@@ -201,8 +217,7 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Next
 
-1. M3 continues: the Marque and Reserve pages (Task 18), the SEO surface
-   (Task 19), and the performance, accessibility and release passes
+1. M4 continues: the SEO surface (Task 19), then the M5 quality pass
    (Tasks 20-22).
 
 ## How to verify current state

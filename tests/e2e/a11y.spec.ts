@@ -9,6 +9,8 @@ for (const path of [
   "/",
   "/models",
   "/models/aeon",
+  "/marque",
+  "/reserve",
   "/this-route-does-not-exist",
 ]) {
   test(`@a11y ${path} has no detectable WCAG A/AA violations`, async ({
