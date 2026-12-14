@@ -4,6 +4,17 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
+- 2026-12-14 · Review fixes on `feature/luxury-svg-scenes` from `develop`.
+      CI now enforces the axe scan and all Lighthouse category budgets. The
+      reserve form is managed by React Hook Form in a two-column,
+      progress-cued layout; whitespace-only names are rejected. The site URL
+      is validated as a bare origin, the home page guards an empty lineup,
+      reduced motion no longer flashes the boot curtain or the pinned lineup,
+      and the car handoff no longer stacks a page reveal or stretches the
+      fallback image. Full gate green: lint, typecheck, 97 unit tests,
+      91 Playwright tests and production build. Pushed as six commits; PR #3
+      (the four vector scene plates) still awaits review.
+
 - 2026-12-13 · Release. The model contact sheet was reviewed and approved:
       28 plates across four models, with consistent silhouette, roofline,
       wheelbase, stance, glasshouse and wheel design between each pair of
