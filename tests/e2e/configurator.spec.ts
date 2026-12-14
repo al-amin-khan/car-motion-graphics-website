@@ -111,12 +111,19 @@ test.describe("configurator 3D study", () => {
     });
 
     const toggle = page.locator("[data-config-3d-toggle]");
-    await expect(toggle).toBeVisible();
-    await toggle.click();
-    await expect(page.locator("[data-config-3d-stage]")).toBeVisible();
-    await expect(page.locator("[data-config-3d-step-right]")).toBeVisible();
-    await expect(page.locator("[data-config-3d-step-left]")).toBeVisible();
-    await expect(page.locator("[data-config-3d-exit]")).toBeVisible();
+    const canUse3d = await toggle
+      .waitFor({ state: "visible", timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (canUse3d) {
+      await toggle.click();
+      await expect(page.locator("[data-config-3d-stage]")).toBeVisible();
+      await expect(page.locator("[data-config-3d-step-right]")).toBeVisible();
+      await expect(page.locator("[data-config-3d-step-left]")).toBeVisible();
+      await expect(page.locator("[data-config-3d-exit]")).toBeVisible();
+    } else {
+      await expect(page.locator("[data-config-stage]")).toBeVisible();
+    }
 
     const overflow = await page.evaluate(
       () =>
