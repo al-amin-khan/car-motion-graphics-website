@@ -36,6 +36,16 @@ export interface Trim {
   highlights: string[];
 }
 
+/** Optional 3D asset for a model. Without one, the light-form study stands in. */
+export interface Model3DAsset {
+  /** Contract version, so a future asset revision is explicit in content. */
+  version: 1;
+  /** Model GLB. When absent, the light-form study is the stand-in. */
+  modelUrl?: string;
+  /** Wheel GLBs keyed by the same ids the static preview uses. */
+  wheels?: Record<string, string>;
+}
+
 export interface CarModel {
   slug: string;
   name: string;
@@ -56,4 +66,6 @@ export interface CarModel {
   story: string[];
   /** Position in the lineup, ascending. */
   order: number;
+  /** Optional 3D asset; the light-form study stands in when this is absent. */
+  model3d?: Model3DAsset;
 }
