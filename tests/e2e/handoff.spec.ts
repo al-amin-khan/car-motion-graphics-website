@@ -116,6 +116,24 @@ test.describe("car handoff", () => {
     });
   }
 
+  test("a handoff after a plain navigation does not also play the page reveal", async ({
+    page,
+  }) => {
+    await openLineup(page);
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link", { name: "Models", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/models$/);
+    await expect(page.locator(".page-reveal")).toBeVisible();
+
+    const card = page.getByRole("link", { name: AEON.name, exact: true });
+    await card.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await card.click();
+    await expect(page).toHaveURL(/\/models\/aeon$/);
+    await expect(page.locator(".page-reveal")).toHaveCount(0);
+  });
+
   test("falls back to the overlay when View Transitions are unavailable", async ({
     page,
   }) => {

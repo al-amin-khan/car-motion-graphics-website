@@ -42,15 +42,17 @@ export function PageTransition({ children }: { children: ReactNode }) {
           ? event.target.closest<HTMLAnchorElement>("a[href]")
           : null;
       const href = link?.getAttribute("href");
+      if (!link || !href?.startsWith("/")) return;
+
       // Handoff links morph the car across the route change - the reveal
-      // would double up with that transition, so they are left to CarHandoff.
-      if (
-        link &&
-        href?.startsWith("/") &&
-        !link.hasAttribute("data-handoff")
-      ) {
-        setNavFrom(pathname);
+      // would double up with that transition. Clear any pathname left by an
+      // earlier plain link, otherwise it would still be stale on arrival.
+      if (link.hasAttribute("data-handoff")) {
+        setNavFrom(null);
+        return;
       }
+
+      setNavFrom(pathname);
     }
 
     document.addEventListener("click", onClick, true);
