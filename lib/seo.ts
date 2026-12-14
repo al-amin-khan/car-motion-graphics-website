@@ -23,6 +23,14 @@ function resolveSiteUrl(): string {
   // `new URL` throws on a malformed value: fail at build, not with broken
   // canonical URLs in production.
   const url = new URL(raw && raw.length > 0 ? raw : FALLBACK_SITE_URL);
+  // absoluteUrl() joins site-relative paths onto the origin root. A path,
+  // query or fragment here would be silently dropped from canonicals, OG
+  // images and the sitemap while Organization.url kept it - fail instead.
+  if (url.pathname !== "/" || url.search || url.hash) {
+    throw new Error(
+      "NEXT_PUBLIC_SITE_URL must be a bare origin (scheme + host), with no path, query or fragment",
+    );
+  }
   // Normalized without a trailing slash so route paths join predictably.
   return url.toString().replace(/\/$/, "");
 }
