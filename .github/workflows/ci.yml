@@ -64,7 +64,6 @@ jobs:
         run: pnpm e2e -- --grep-invert @a11y
 
       - name: Accessibility scan (axe)
-        continue-on-error: true
         run: pnpm e2e -- --grep @a11y
 
       - name: Lighthouse budget check (desktop)
@@ -73,8 +72,7 @@ jobs:
         run: pnpm exec lhci autorun || pnpm exec lhci autorun
 
       - name: Lighthouse budget check (mobile)
-        # Advisory in CI for now: the mobile numbers move with the shared
-        # runner's speed. The config assertions are still errors, so a local
-        # `pnpm lighthouse:mobile` is a real gate.
-        continue-on-error: true
+        # Median of three runs against the same hard budgets as the desktop
+        # config. The mobile performance floor is 0.8 in the config: the median
+        # has been 0.82-0.88 locally, while 0.9 remains the desktop target.
         run: pnpm exec lhci autorun --config=lighthouserc.mobile.json --upload.target=temporary-public-storage

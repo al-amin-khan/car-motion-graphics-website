@@ -33,10 +33,15 @@ export function HandoffOverlay({
   /** Called when the flight finishes, so the parent can settle the phase. */
   onLanded: () => void;
 }) {
-  const scaleX =
-    overlay.from.width > 0 ? overlay.to.width / overlay.from.width : 1;
-  const scaleY =
-    overlay.from.height > 0 ? overlay.to.height / overlay.from.height : 1;
+  // Size the flying box to the destination aspect from the start. One uniform
+  // scale then lands it exactly on the hero without stretching the portrait
+  // lineup plate into the landscape hero's different aspect ratio.
+  const targetAspect =
+    overlay.to.height > 0 ? overlay.to.width / overlay.to.height : 1;
+  const boxWidth = overlay.from.width;
+  const boxHeight = boxWidth / targetAspect;
+  const scale = boxWidth > 0 ? overlay.to.width / boxWidth : 1;
+  const startY = overlay.from.y + (overlay.from.height - boxHeight) / 2;
 
   return (
     <motion.div
@@ -52,12 +57,12 @@ export function HandoffOverlay({
       aria-hidden="true"
       className="pointer-events-none fixed left-0 top-0 z-[60] overflow-hidden"
       style={{
-        width: overlay.from.width,
-        height: overlay.from.height,
+        width: boxWidth,
+        height: boxHeight,
         transformOrigin: "top left",
       }}
-      initial={{ x: overlay.from.x, y: overlay.from.y, scaleX: 1, scaleY: 1 }}
-      animate={{ x: overlay.to.x, y: overlay.to.y, scaleX, scaleY }}
+      initial={{ x: overlay.from.x, y: startY, scale: 1 }}
+      animate={{ x: overlay.to.x, y: overlay.to.y, scale }}
       transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
       onAnimationComplete={onLanded}
     >

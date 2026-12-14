@@ -15,7 +15,7 @@ export function SpecGrid({ model }: { model: CarModel }) {
       <div className="mx-auto w-full max-w-[1600px] px-6 py-[clamp(4rem,12vh,8rem)] md:px-12">
         <header className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div>
-            <SectionLabel index="04">Performance</SectionLabel>
+            <SectionLabel index="05">Performance</SectionLabel>
             <h2 className="mt-6 text-[clamp(2.25rem,5vw,4.5rem)] font-light leading-[0.95] tracking-[-0.02em] text-porcelain">
               The measure of <em className="font-serif italic">composure.</em>
             </h2>

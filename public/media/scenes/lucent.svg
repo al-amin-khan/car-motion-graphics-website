@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="t d">
+  <title id="t">VEYRA LUCENT — SILVER COAST — FIRST LIGHT</title>
+  <desc id="d">A hand-drawn vector study of the VEYRA LUCENT in a silver coast — first light setting.</desc>
+  <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#06090c"/>
+    <stop offset=".62" stop-color="#10151a"/>
+    <stop offset="1" stop-color="#1b1d1e"/>
+  </linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#15181a"/>
+    <stop offset="1" stop-color="#050506"/>
+  </linearGradient>
+  <radialGradient id="horizon" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#d8c9a8" stop-opacity=".38"/>
+    <stop offset="1" stop-color="#d8c9a8" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#000" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="sheenFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d8c9a8" stop-opacity=".5"/>
+    <stop offset=".45" stop-color="#d8c9a8" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#d8c9a8" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".45" stop-color="#fff" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d8d4cb"/>
+    <stop offset=".18" stop-color="#9c9a93"/>
+    <stop offset=".46" stop-color="#5d5b56"/>
+    <stop offset=".78" stop-color="#9c9a93"/>
+    <stop offset="1" stop-color="#1a1918"/>
+  </linearGradient>
+  <linearGradient id="lower" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".72"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2c343b"/>
+    <stop offset=".42" stop-color="#101215"/>
+    <stop offset="1" stop-color="#050608"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#d8c9a8" stop-opacity="0"/>
+    <stop offset=".28" stop-color="#d8c9a8" stop-opacity=".85"/>
+    <stop offset=".62" stop-color="#fff5e1" stop-opacity=".5"/>
+    <stop offset="1" stop-color="#d8c9a8" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+    <stop offset=".38" stop-color="#fff" stop-opacity=".02"/>
+    <stop offset="1" stop-color="#d8c9a8" stop-opacity=".1"/>
+  </linearGradient>
+  <radialGradient id="tire" cx="38%" cy="30%" r="72%">
+    <stop offset="0" stop-color="#2b2b2c"/>
+    <stop offset=".55" stop-color="#101011"/>
+    <stop offset="1" stop-color="#040405"/>
+  </radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#d9cbb0"/>
+    <stop offset=".5" stop-color="#6c665c"/>
+    <stop offset="1" stop-color="#0c0b0a"/>
+  </linearGradient>
+  <radialGradient id="hub" cx="40%" cy="35%" r="60%">
+    <stop offset="0" stop-color="#d9cbb0"/>
+    <stop offset="1" stop-color="#080807"/>
+  </radialGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0b0d0f" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0b0d0f" stop-opacity="1"/>
+  </linearGradient>
+  <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".55"/>
+    <stop offset=".35" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".78" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+  </linearGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="7" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="farBlur" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="11"/>
+  </filter>
+  <filter id="wide" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16"/>
+  </filter>
+  <filter id="reflBlur" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer>
+  </filter>
+  <mask id="arches" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+    <rect width="1600" height="900" fill="#fff"/>
+    <circle cx="542" cy="606" r="138" fill="#000"/>
+    <circle cx="1256" cy="602" r="130" fill="#000"/>
+  </mask>
+  <g id="wheel">
+    <circle r="100" fill="url(#tire)"/>
+    <circle r="100" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="4"/>
+    <circle r="97" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="7"/>
+    <circle r="86" fill="url(#rim)"/>
+    <circle r="86" fill="none" stroke="#d8c9a8" stroke-opacity=".35" stroke-width="1.6"/>
+    <g fill="url(#rim)" stroke="#080808" stroke-width=".8">
+      <path id="blade" d="M9 0 C33 -4 60 -3 82 4 A86 86 0 0 1 76 29 C59 9 34 2 9 0 Z"/>
+      <use href="#blade" transform="rotate(36)"/>
+<use href="#blade" transform="rotate(72)"/>
+<use href="#blade" transform="rotate(108)"/>
+<use href="#blade" transform="rotate(144)"/>
+<use href="#blade" transform="rotate(180)"/>
+<use href="#blade" transform="rotate(216)"/>
+<use href="#blade" transform="rotate(252)"/>
+<use href="#blade" transform="rotate(288)"/>
+<use href="#blade" transform="rotate(324)"/>
+    </g>
+    <circle r="19" fill="url(#hub)"/>
+    <circle r="9" fill="#080808"/>
+    <circle r="84" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="3"/>
+  </g>
+  <g id="car">
+    <ellipse cx="820" cy="714" rx="660" ry="32" fill="url(#shadow)"/>
+    <use href="#wheel" transform="translate(542 606) scale(1.14)"/>
+    <use href="#wheel" transform="translate(1256 602) scale(1.07)"/>
+    <g mask="url(#arches)">
+      <path d="M180 512 C184 488 214 472 270 460 C382 434 500 410 620 396 C700 388 744 382 792 378 C884 306 968 258 1030 252 C1104 248 1184 266 1260 296 C1330 324 1396 358 1442 392 L1448 480 C1446 530 1418 564 1376 580 L1320 588 C1230 596 1080 604 900 610 C720 616 610 618 540 626 L420 632 C330 636 244 628 196 608 L180 578 Z" fill="url(#body)"/>
+      <path d="M180 512 C184 488 214 472 270 460 C382 434 500 410 620 396 C700 388 744 382 792 378 C700 410 620 438 540 476 C420 526 300 548 180 568 Z" fill="url(#sheenFill)" opacity=".8" filter="url(#soft)"/>
+      <path d="M224 468 C360 436 500 414 620 402 C700 394 744 388 792 384 C700 404 600 432 500 458 C400 482 300 494 224 492 Z" fill="url(#hood)" opacity=".7" filter="url(#soft)"/>
+      <path d="M212 568 C420 606 760 632 1080 622 C1260 616 1380 596 1448 570 L1448 626 C1240 660 620 668 212 624 Z" fill="url(#lower)" opacity=".9"/>
+      <g fill="#fff" opacity=".055" filter="url(#wide)">
+        <path d="M852 392 L892 608 L912 608 L872 392 Z"/>
+        <path d="M1128 372 L1168 598 L1184 598 L1144 372 Z"/>
+      </g>
+      <path d="M792 396 C884 310 968 262 1030 256 C1104 252 1184 270 1260 300 C1320 326 1376 356 1410 386 C1280 372 1140 372 1010 380 C910 386 842 392 792 396 Z" fill="url(#glass)"/>
+      <path d="M802 390 C892 312 974 268 1028 264 C958 286 886 326 826 388 Z" fill="url(#glassSheen)" opacity=".8"/>
+      <g fill="#cfc3a6" opacity=".5">
+        <path d="M868 384 C874 350 898 338 922 344 L944 386 Z"/>
+        <path d="M954 380 C960 348 984 338 1006 344 L1026 378 Z"/>
+      </g>
+      <g fill="none" stroke="#d8c9a8" stroke-opacity=".26" stroke-width="1.6">
+        <path d="M800 394 C884 388 964 384 1034 388"/>
+        <path d="M868 390 A32 32 0 0 1 932 390"/>
+      </g>
+      <path d="M188 512 C380 462 580 426 790 412 C1020 400 1260 406 1420 432" fill="none" stroke="url(#sheen)" stroke-width="5" opacity=".72" filter="url(#soft)"/>
+      <path d="M792 380 C884 306 968 258 1030 252 C1104 248 1184 266 1260 296 C1330 324 1392 356 1420 386" fill="none" stroke="#d8c9a8" stroke-width="2" opacity=".5"/>
+      <path d="M188 514 C300 506 430 496 560 490" fill="none" stroke="#fff2d4" stroke-width="4.5" filter="url(#glow)"/>
+      <path d="M1390 420 L1442 414" fill="none" stroke="#e07b6c" stroke-width="4" filter="url(#glow)"/>
+      <g fill="none" stroke="#000" stroke-opacity=".48" stroke-width="2">
+        <path d="M794 398 C812 470 820 542 814 614 M1046 372 C1060 448 1060 540 1052 606 M1240 330 C1250 406 1250 510 1244 596"/>
+      </g>
+      <g fill="none" stroke="#d8c9a8" stroke-opacity=".6" stroke-width="2.4">
+        <path d="M900 470 L940 468 M1090 466 L1130 464"/>
+      </g>
+      <path d="M774 384 L814 376 L822 392 L786 402 Z" fill="#5d5b56" stroke="#d8c9a8" stroke-opacity=".35" stroke-width="1.4"/>
+      <path d="M552 626 C740 612 1080 606 1280 606" fill="none" stroke="#d8c9a8" stroke-opacity=".45" stroke-width="2"/>
+    </g>
+    <path d="M432 604 A138 138 0 0 1 652 604" fill="none" stroke="#d8c9a8" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M1146 602 A130 130 0 0 1 1372 602" fill="none" stroke="#d8c9a8" stroke-opacity=".22" stroke-width="2"/>
+  </g></defs>
+  
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1230" cy="168" r="54" fill="#e8e2d2" opacity=".12" filter="url(#glow)"/>
+  <circle cx="1230" cy="168" r="19" fill="#f2ecdd" opacity=".5" filter="url(#soft)"/>
+  <ellipse cx="900" cy="470" rx="900" ry="190" fill="url(#horizon)"/>
+  <path d="M0 470 C160 462 300 466 460 470 L460 560 L0 560 Z" fill="#0c0f11" opacity=".85"/>
+  <path d="M1420 470 C1500 462 1560 460 1600 458 L1600 562 L1420 562 Z" fill="#0b0e10" opacity=".8"/>
+  <rect y="470" width="1600" height="240" fill="url(#floor)" opacity=".85"/>
+  <g stroke="#d8c9a8" stroke-opacity=".09" stroke-width="2">
+    <path d="M300 510 H560 M360 532 H640 M700 518 H980 M980 542 H1240 M1120 512 H1390 M130 548 H380"/>
+  </g>
+  <g filter="url(#farBlur)" opacity=".3">
+    <ellipse cx="420" cy="448" rx="360" ry="44" fill="#aeb6ba"/>
+    <ellipse cx="1220" cy="462" rx="420" ry="38" fill="#9aa4aa"/>
+  </g>
+  <rect y="640" width="1600" height="260" fill="#0d0f10"/>
+  <path d="M0 700 H1600" stroke="#c8b48c" stroke-opacity=".07" stroke-width="2"/>
+  <g transform="translate(0 1424) scale(1 -1)" opacity=".28" filter="url(#reflBlur)"><use href="#car"/></g>
+  <rect x="0" y="712" width="1600" height="188" fill="url(#fade)"/>
+  <use href="#car"/>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+  <rect width="1600" height="900" filter="url(#grain)" opacity=".7"/>
+  
+  <g font-family="Arial, Helvetica, sans-serif" fill="#e9e3d7">
+    <text x="70" y="78" font-size="18" letter-spacing="9" opacity=".78">VEYRA</text>
+    <text x="1530" y="78" font-size="13" letter-spacing="4" text-anchor="end" opacity=".42">MODEL STUDIES / 02</text>
+    <path d="M70 742 H312" stroke="#c8b48c" stroke-opacity=".55" stroke-width="1"/>
+    <text x="70" y="812" font-size="58" font-weight="300" letter-spacing="12">LUCENT</text>
+    <text x="70" y="846" font-size="13" letter-spacing="5" opacity=".55">SILVER COAST — FIRST LIGHT</text>
+    <text x="1530" y="846" font-size="12" letter-spacing="4" text-anchor="end" opacity=".38">02 / 04</text>
+  </g>
+</svg>

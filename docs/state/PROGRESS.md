@@ -4,6 +4,26 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## Where we are
 
+- 2026-12-14 · Review fixes on `feature/luxury-svg-scenes` from `develop`.
+      CI now enforces the axe scan and all Lighthouse category budgets. The
+      reserve form is managed by React Hook Form in a two-column,
+      progress-cued layout; whitespace-only names are rejected. The site URL
+      is validated as a bare origin, the home page guards an empty lineup,
+      reduced motion no longer flashes the boot curtain or the pinned lineup,
+      and the car handoff no longer stacks a page reveal or stretches the
+      fallback image. Full gate green: lint, typecheck, 97 unit tests,
+      91 Playwright tests and production build. Pushed as six commits; PR #3
+      (the four vector scene plates) still awaits review.
+
+- 2026-12-13 · Release. The model contact sheet was reviewed and approved:
+      28 plates across four models, with consistent silhouette, roofline,
+      wheelbase, stance, glasshouse and wheel design between each pair of
+      paints, and legible three-row interiors. The release PR was merged on
+      the remote into `main` (merge commit `bf1b4ef`) after the Quality gates
+      check passed, and the annotated tag `v1.0.0` was pushed pointing at that
+      commit. A GitHub Release for `v1.0.0` was published from that tag.
+      No changes to the deployment branch were made locally.
+
 - 2026-12-13 · Homepage revision on `feature/home-cinematography` from
   `develop`. The Aeon opens at studio scale and the four models can be
   explored directly from the first screen. The lineup and Aeon flow study
@@ -330,6 +350,20 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       scored 99 on all three runs with median 0.66 s LCP, 0.000006 CLS
       and 231,115 bytes of scripts.
 
+- [x] 2026-12-14 · 3D configurator + real Aeon orbit/GLB (ADR 0013, `feature/gltf-configurator`).
+      The reserved `ConfiguratorMode = "gltf"` seam now mounts an opt-in 3D view
+      (R3F + Three.js) on every model page. Aeon ships a real conforming GLB
+      (`/media/models/aeon/aeon.glb`, `veyra_body`/`veyra_accent`/wheel anchors)
+      loaded via `GLTFLoader` with paint/trim/wheel material response; models
+      without a GLB keep the abstract light-form study. The photographic
+      crossfade remains the default/static truth; the 3D view loads only after an
+      explicit "View as 3D study" action. Reduced motion / lite devices / missing
+      WebGL keep the static plate or a deterministic SVG fallback; keyboard DOM
+      controls rotate/exit the study. Aeon also gained a hyperrealistic 360°
+      image orbit viewer (`components/model/OrbitViewer.tsx`, 8 turntable frames,
+      drag + buttons, data-driven via `model.orbit`). Verified by unit tests
+      (including `orbit-viewer.test.tsx`) and e2e (`configurator.spec.ts`,
+      `lite.spec.ts`); typecheck/lint/build passed.
 - [x] 2026-12-13 · Precision scroll and Aeon flow study (ADR 0011).
       The pinned lineup and technical drawing follow the same scroll position
       as their range inputs. Drag either rail or focus it and press the arrow
@@ -361,15 +395,18 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## In flight
 
-- [ ] User review of the [model contact sheet](../media-review/contact-sheet.jpg)
-      per design section 13.1.
+Nothing. The 3D configurator slice is implemented on
+`feature/gltf-configurator` (isolated worktree, branched from `develop`) and is
+ready for review/merge into `develop`.
 
 ## Next
 
-1. Final whole-branch review, then the release PR `develop` -> `main` (merge on
-   the remote, never locally) and the deploy from `main`.
-2. Tag `v1.0.0` on `main` after the release merge - pending, deliberately not
-   done in Task 22.
+1. Review `feature/gltf-configurator` and merge it into `develop` (PR),
+   then follow the normal release flow to `main`.
+2. When a real conforming VEYRA GLB exists, add a loader/decode slice on top
+   of the `Model3DAsset` contract (no component changes expected).
+3. Deploy from `main` once merged. Set `NEXT_PUBLIC_SITE_URL` to the
+   production origin in Vercel; the repo is not linked to a Vercel project yet.
 
 ## How to verify current state
 
@@ -403,3 +440,8 @@ and the distinct studio and lineup sources for model transitions.
 and the rendering budget during scroll.
 `0012-photo-reveal-and-cabin.md` covers the longer photographic reveal
 and the framing of the interior.
+`0013-gltf-configurator.md` covers the opt-in light-form 3D configurator,
+the no-fake-car rule, the `Model3DAsset` GLB naming contract, and why
+`GLTFLoader` is deferred until a real conforming asset exists.
+
+

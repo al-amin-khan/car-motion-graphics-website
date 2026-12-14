@@ -4,7 +4,10 @@ import { useGSAP } from "@gsap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { gsap, registerGsap } from "@/lib/motion/gsap";
-import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+import {
+  REDUCED_MOTION_QUERY,
+  useReducedMotion,
+} from "@/lib/motion/useReducedMotion";
 
 /**
  * The boot sequence, on the first paint of the home page: the wordmark draws
@@ -26,6 +29,14 @@ export function Boot() {
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const [done, setDone] = useState(false);
   const reducedMotion = useReducedMotion();
+  // The hook is false during SSR and hydration by design. Check the media
+  // query directly as well so the curtain is never painted for a visitor who
+  // asked for reduced motion - not even for one frame.
+  const staticReduced =
+    reducedMotion ||
+    (typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(REDUCED_MOTION_QUERY).matches);
 
   /** Jump the curtain to its end; the timeline's onComplete unmounts it. */
   const finish = useCallback(() => {
@@ -39,7 +50,7 @@ export function Boot() {
 
   useGSAP(
     () => {
-      if (reducedMotion) return;
+      if (staticReduced) return;
 
       const paths = mark.current?.querySelectorAll("path");
       paths?.forEach((path) => {
@@ -87,19 +98,19 @@ export function Boot() {
         timeline.current = null;
       };
     },
-    { dependencies: [reducedMotion], revertOnUpdate: true },
+    { dependencies: [staticReduced], revertOnUpdate: true },
   );
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (staticReduced) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") finish();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [reducedMotion, finish]);
+  }, [staticReduced, finish]);
 
-  if (reducedMotion || done) return null;
+  if (staticReduced || done) return null;
 
   return (
     <div

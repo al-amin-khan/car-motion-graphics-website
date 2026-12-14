@@ -109,5 +109,6 @@ test.describe("lite device", () => {
 
     await page.locator("[data-config-preview], [data-model-hero]").first().waitFor();
     await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator("[data-config-3d-toggle]")).toHaveCount(0);
   });
 });

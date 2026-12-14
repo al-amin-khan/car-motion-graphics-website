@@ -229,6 +229,22 @@ describe("CanvasHost", () => {
     expect(props.style).toEqual({ pointerEvents: "none" });
   });
 
+  it("allows pointer events when explicitly marked interactive", () => {
+    installMatchMedia(false);
+    renderWithMotion(
+      <CanvasHost interactive>
+        <div />
+      </CanvasHost>,
+    );
+
+    triggerIntersection();
+
+    // The opt-in lets the 3D configurator receive clicks while every other
+    // decorative canvas keeps the default `none` behavior above.
+    const props = canvasMock.mock.calls[0][0];
+    expect(props.style).toEqual({ pointerEvents: "auto" });
+  });
+
   it("disconnects the observer on unmount", () => {
     installMatchMedia(false);
     const { unmount } = renderWithMotion(
