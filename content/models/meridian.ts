@@ -40,6 +40,10 @@ export const meridian: CarModel = {
       height: 900,
     },
   ],
+  model3d: {
+    version: 1,
+    modelUrl: "/media/models/meridian/meridian.glb",
+  },
   keySpecs: [
     { label: "Range", value: "380", unit: "mi" },
     { label: "Peak power", value: "560", unit: "hp" },

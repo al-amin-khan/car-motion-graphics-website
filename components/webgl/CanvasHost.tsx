@@ -18,6 +18,11 @@ export interface CanvasHostProps {
   rootMargin?: string;
   /** R3F render mode: `always` for animated scenes, `demand` for still ones. */
   frameloop?: "always" | "demand" | "never";
+  /**
+   * Opt in to pointer events for canvases that need interaction (e.g. the 3D
+   * configurator). Defaults to `false` so decorative canvases stay click-through.
+   */
+  interactive?: boolean;
 }
 
 /**
@@ -39,6 +44,7 @@ export function CanvasHost({
   className,
   rootMargin = "100% 0px",
   frameloop = "always",
+  interactive = false,
 }: CanvasHostProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
@@ -90,13 +96,14 @@ export function CanvasHost({
       {active ? (
         // R3F's wrapper div hard-codes `pointer-events: auto` inline; since it
         // spreads `style` last, this override keeps every decorative canvas
-        // from swallowing clicks meant for the page beneath it.
+        // from swallowing clicks meant for the page beneath it. Only an
+        // explicit `interactive` opt-in restores pointer access.
         <Canvas
-          dpr={DPR_RANGE}
+          dpr={interactive ? [1, 1.5] : DPR_RANGE}
           frameloop={!visible && frameloop === "always" ? "demand" : frameloop}
-          gl={CANVAS_GL_OPTIONS}
+          gl={interactive ? { ...CANVAS_GL_OPTIONS, antialias: true } : CANVAS_GL_OPTIONS}
           fallback={null}
-          style={{ pointerEvents: "none" }}
+          style={{ pointerEvents: interactive ? "auto" : "none" }}
         >
           {children}
         </Canvas>

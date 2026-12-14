@@ -39,7 +39,7 @@ function Arrow() {
  * in that model's hero. A failed image keeps the plate, its atmosphere and the
  * alt copy (ADR 0006).
  */
-export function NextModel({ next }: { next: CarModel }) {
+export function NextModel({ next, index = "07" }: { next: CarModel; index?: string }) {
   const [failed, setFailed] = useState(false);
 
   return (
@@ -87,7 +87,7 @@ export function NextModel({ next }: { next: CarModel }) {
           </div>
 
           <div className="relative z-10 flex items-center justify-between gap-6">
-            <SectionLabel index="07">Next</SectionLabel>
+            <SectionLabel index={index}>Next</SectionLabel>
             <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
               {SEGMENT_LABEL[next.segment]}
             </p>

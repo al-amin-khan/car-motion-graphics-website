@@ -1,11 +1,12 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConfigPreview } from "@/components/model/ConfigPreview";
 import { SpecGrid } from "@/components/model/SpecGrid";
 import type { CarModel } from "@/content/models/types";
@@ -13,12 +14,38 @@ import type { CarModel } from "@/content/models/types";
 /**
  * The two halves of the model page's lower anatomy:
  * - SpecGrid: the performance figures as a semantic description list.
- * - ConfigPreview: the static configurator seam - paint crossfade, trim
- *   selector driving the price, wheel list, and the reserved "gltf" mode.
+ * - ConfigPreview: the configurator - paint crossfade, trim
+ *   selector driving the price, wheel list, and the default 3D mode.
  */
+
+vi.mock("@/lib/motion/useNearViewport", () => ({ useNearViewport: () => true }));
+
+vi.mock("@/components/model/Configurator3D", async () => {
+  const { forwardRef, useEffect, useImperativeHandle } = await import("react");
+  const Configurator3D = forwardRef(function MockConfigurator3D(
+    props: { onUnsupported?: () => void; onReady?: () => void },
+    ref: React.Ref<{ step: (direction: -1 | 1) => void }>,
+  ) {
+    const { onUnsupported, onReady } = props;
+    useImperativeHandle(ref, () => ({ step: () => {} }));
+    useEffect(() => {
+      let context: unknown = null;
+      try {
+        context = document.createElement("canvas").getContext("webgl2");
+      } catch {
+        context = null;
+      }
+      if (context === null) onUnsupported?.();
+      else onReady?.();
+    }, [onUnsupported, onReady]);
+    return null;
+  });
+  return { Configurator3D, ROTATION_STEP: 0.12, ROTATION_LIMIT: 0.7 };
+});
 
 const model: CarModel = {
   slug: "testa",
+  model3d: { version: 1, modelUrl: "/testa.glb" },
   name: "Testa",
   segment: "gt",
   tagline: "A test car.",
@@ -84,7 +111,59 @@ const model: CarModel = {
   order: 1,
 };
 
-afterEach(cleanup);
+/** Installs jsdom's missing matchMedia with a controllable result. */
+function installMatchMedia(initialMatches: boolean) {
+  let matches = initialMatches;
+  const listeners: Array<() => void> = [];
+
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      get matches() {
+        return matches;
+      },
+      media: query,
+      onchange: null,
+      addEventListener: (_type: string, listener: () => void) => {
+        listeners.push(listener);
+      },
+      removeEventListener: (_type: string, listener: () => void) => {
+        const index = listeners.indexOf(listener);
+        if (index >= 0) listeners.splice(index, 1);
+      },
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+
+  return {
+    setMatches(next: boolean) {
+      matches = next;
+      act(() => {
+        for (const listener of [...listeners]) listener();
+      });
+    },
+  };
+}
+
+beforeEach(() => {
+  // Default: motion allowed, capable device, WebGL available.
+  installMatchMedia(false);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    {} as RenderingContext,
+  );
+  Object.defineProperty(navigator, "hardwareConcurrency", {
+    configurable: true,
+    value: 8,
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("SpecGrid", () => {
   it("renders the performance specs as a semantic dl with tabular values", () => {
@@ -144,10 +223,43 @@ describe("ConfigPreview", () => {
     expect(container.querySelector("canvas")).toBeNull();
   });
 
-  it('renders no 3D canvas in the reserved "gltf" mode either', () => {
-    const { container } = render(<ConfigPreview model={model} mode="gltf" />);
+  it("opens 3D on approach without an activation button", async () => {
+    const { container } = render(<ConfigPreview model={model} />);
+    expect(container.querySelector("[data-config-3d-toggle]")).toBeNull();
+    expect(await screen.findByRole("button", { name: "Rotate right" })).toBeVisible();
+    expect(container.querySelector("[data-config-3d-stage]")).not.toBeNull();
+  });
 
-    expect(container.querySelector("canvas")).toBeNull();
+  it("keeps the photograph when an asset is absent", () => {
+    const { container } = render(<ConfigPreview model={{ ...model, model3d: undefined }} />);
+    expect(container.querySelector("[data-config-3d-stage]")).toBeNull();
+    expect(screen.getByAltText("The Testa in Obsidian Noir.")).toBeVisible();
+  });
+
+  it("keeps the selected photo and hides rotation on WebGL failure", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    render(<ConfigPreview model={model} />);
+    expect(await screen.findByText("3D unavailable")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Rotate left" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Champagne Mist" }));
+    expect(screen.getByRole("img", { name: "The Testa in Champagne Mist." })).toBeVisible();
+  });
+
+  it("renders no 3D scene when reduced motion is preferred or the device is lite", () => {
+    installMatchMedia(true);
+    const { container } = render(
+      <ConfigPreview model={model} mode="gltf" />,
+    );
+    expect(container.querySelector("[data-config-3d-stage]")).toBeNull();
+
+    cleanup();
+    installMatchMedia(false);
+    Object.defineProperty(navigator, "hardwareConcurrency", {
+      configurable: true,
+      value: 2,
+    });
+    const lite = render(<ConfigPreview model={model} mode="gltf" />);
+    expect(lite.container.querySelector("[data-config-3d-stage]")).toBeNull();
   });
 
   it("keeps the plate and its alt copy when a colour variant fails to load", () => {

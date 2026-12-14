@@ -107,7 +107,8 @@ test.describe("lite device", () => {
   test("a model page mounts no canvas either", async ({ page }) => {
     await page.goto("/models/aeon");
 
-    await page.locator("[data-config-preview], [data-model-hero]").first().waitFor();
+    await page.locator("[data-config-preview]").scrollIntoViewIfNeeded();
     await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator("[data-config-3d-stage]")).toHaveCount(0);
   });
 });

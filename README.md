@@ -18,6 +18,17 @@ Server components render the content; motion lives in client islands. Model data
 behind a typed `CarRepository` interface (`lib/cars.ts`), so a CMS adapter can replace
 the local content files without touching components.
 
+## 3D configurator
+
+Scroll to **Make it yours** on any model page. Each car loads its own GLB
+automatically as the section approaches. Drag horizontally or use the arrow
+controls to rotate the car. Paint, trim and wheel finishes change in place.
+All finishes use the Turbine geometry. Reduced motion, low-power devices and
+WebGL failures keep the selected paint photograph.
+
+See [the browser previews](docs/media-review/configurator.jpg) and
+[ADR 0014](docs/decisions/0014-default-3d.md) for the asset workflow.
+
 ## Requirements
 
 - Node.js >= 22

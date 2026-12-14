@@ -40,6 +40,10 @@ export const lucent: CarModel = {
       height: 900,
     },
   ],
+  model3d: {
+    version: 1,
+    modelUrl: "/media/models/lucent/lucent.glb",
+  },
   keySpecs: [
     { label: "Range", value: "440", unit: "mi" },
     { label: "Peak power", value: "620", unit: "hp" },

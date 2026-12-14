@@ -20,7 +20,7 @@ export function ReserveCTA({ model }: { model: CarModel }) {
       className="relative border-t border-graphite/40 bg-ink"
     >
       <div className="mx-auto w-full max-w-[1600px] px-6 py-[clamp(4rem,12vh,8rem)] md:px-12">
-        <SectionLabel index="06">Reserve</SectionLabel>
+        <SectionLabel index={model.orbit?.length ? "07" : "06"}>Reserve</SectionLabel>
 
         <div className="mt-10 flex flex-col gap-10 md:mt-14 md:flex-row md:items-end md:justify-between">
           <div>

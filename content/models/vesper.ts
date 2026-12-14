@@ -40,6 +40,10 @@ export const vesper: CarModel = {
       height: 900,
     },
   ],
+  model3d: {
+    version: 1,
+    modelUrl: "/media/models/vesper/vesper.glb",
+  },
   keySpecs: [
     { label: "Range", value: "350", unit: "mi" },
     { label: "Peak power", value: "780", unit: "hp" },

@@ -1,34 +1,43 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useRef, useState, Component, type ReactNode } from "react";
 import { ColorSwatch } from "@/components/ui/ColorSwatch";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel } from "@/content/models";
+import { useNearViewport } from "@/lib/motion/useNearViewport";
+import type { Configurator3DHandle } from "@/components/model/Configurator3D";
+import { WHEEL_OPTIONS, type WheelId } from "@/lib/configurator/wheels";
+import { useDeviceLite } from "@/lib/motion/device";
+import { useReducedMotion } from "@/lib/motion/useReducedMotion";
 
-/**
- * The configurator boundary (spec §17): "static" renders the composition
- * below; "gltf" is reserved for the future lazy 3D viewer. Both modes render
- * nothing 3D today - the GLTF asset and viewer do not exist yet.
- */
 export type ConfiguratorMode = "static" | "gltf";
 
-interface WheelOption {
-  id: string;
-  name: string;
-  detail: string;
+// Keep the photograph and the configuration form alive on chunk or renderer errors.
+class ViewerBoundary extends Component<{ children: ReactNode; onError: () => void }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
-/**
- * Wheel finishes are presentation-only in the static mode - the content model
- * has no wheel data yet, and the future GLTF configurator will own real wheel
- * geometry through the same boundary.
- */
-const WHEEL_OPTIONS: readonly WheelOption[] = [
-  { id: "turbine", name: "Turbine", detail: "21″ forged alloy" },
-  { id: "aero", name: "Aero", detail: "22″ aero disc" },
-  { id: "blade", name: "Blade", detail: "22″ ten-blade" },
-];
+const Configurator3D = dynamic(
+  () =>
+    import("@/components/model/Configurator3D").then(
+      (module) => module.Configurator3D,
+    ),
+  { ssr: false },
+);
 
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -41,24 +50,23 @@ export interface ConfigPreviewProps {
   mode?: ConfiguratorMode;
 }
 
-/**
- * The configuration preview - paint, trim, wheels - as UI only.
- *
- * Selecting a paint crossfades the stacked hero variants (opacity only, no
- * layout), the trim drives the displayed price (`priceFrom + priceDelta`,
- * formatted USD), and the wheel list is a selection without a 3D consequence.
- * A variant that fails to load keeps the plate's declared aspect ratio and
- * shows its alt copy instead (ADR 0006). Reduced motion removes the crossfade
- * transition; every state stays readable.
- */
 export function ConfigPreview({
   model,
-  mode = "static",
+  mode = "gltf",
 }: ConfigPreviewProps) {
   const [colorId, setColorId] = useState(model.colors[0].id);
   const [trimId, setTrimId] = useState(model.trims[0].id);
-  const [wheelId, setWheelId] = useState(WHEEL_OPTIONS[0].id);
+  const [wheelId, setWheelId] = useState<WheelId>(WHEEL_OPTIONS[0].id);
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  const stageRef = useRef<HTMLDivElement>(null);
+  const near = useNearViewport(stageRef);
+  const viewerRef = useRef<Configurator3DHandle>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const handleUnsupported = useCallback(() => setStatus("failed"), []);
+  const handleReady = useCallback(() => setStatus("ready"), []);
+
+  const reducedMotion = useReducedMotion();
+  const deviceLite = useDeviceLite();
 
   // Derived with a fallback, not reset in an effect: the route can switch
   // models without remounting this island, and a stale id must not blank it.
@@ -69,6 +77,13 @@ export function ConfigPreview({
   const wheel =
     WHEEL_OPTIONS.find((option) => option.id === wheelId) ?? WHEEL_OPTIONS[0];
   const price = model.priceFrom + trim.priceDelta;
+
+  const modelUrl = mode === "gltf" ? model.model3d?.modelUrl : undefined;
+  const active = !!modelUrl && near && !reducedMotion && !deviceLite && status !== "failed";
+  // A capability change unmounts the canvas. Keep its replacement behind the
+  // selected photograph until it has rendered its own first frame.
+  if (!active && status === "ready") setStatus("loading");
+  const ready = active && status === "ready";
 
   const markFailed = (src: string) =>
     setFailed((current) => new Set(current).add(src));
@@ -82,87 +97,132 @@ export function ConfigPreview({
       <div className="mx-auto w-full max-w-[1600px] px-6 py-[clamp(4rem,12vh,8rem)] md:px-12">
         <header className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div>
-            <SectionLabel index="05">Configure</SectionLabel>
+            <SectionLabel index={model.orbit?.length ? "06" : "05"}>Configure</SectionLabel>
             <h2 className="mt-6 text-[clamp(2.25rem,5vw,4.5rem)] font-light leading-[0.95] tracking-[-0.02em] text-porcelain">
               Make it <em className="font-serif italic">yours.</em>
             </h2>
           </div>
-          <p className="max-w-xs text-sm leading-relaxed text-mist md:pb-2">
-            Paint, trim, wheels - the car as you would order it, held still
-            until you choose.
+          <p className="text-sm leading-relaxed text-mist md:pb-2">
+            Choose your paint, trim and wheels.
           </p>
         </header>
 
-        <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-12 md:gap-10">
-          <figure className="md:col-span-6">
+        <div className="mt-8 grid min-w-0 grid-cols-1 gap-9 md:mt-12">
+          <figure className="min-w-0 self-start">
             <div
+              ref={stageRef}
               data-config-stage=""
-              className="relative overflow-hidden border border-graphite/60 bg-ink"
+              data-config-3d-stage={active ? "" : undefined}
+              className={`relative isolate overflow-hidden border border-graphite/60 bg-ink ${modelUrl ? "-mx-6 aspect-[3/2] sm:mx-0 sm:aspect-[9/5] lg:aspect-[21/10]" : "mx-auto max-w-2xl"}`}
               style={{
-                aspectRatio: `${color.heroVariant.width} / ${color.heroVariant.height}`,
+                aspectRatio: modelUrl ? undefined : `${color.heroVariant.width} / ${color.heroVariant.height}`,
               }}
             >
-              {/* The atmosphere behind the car: always present, so a missing
-                  variant can never collapse the plate. */}
-              <div aria-hidden="true" className="absolute inset-0">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_50%_78%,rgba(200,180,140,0.14),transparent_70%)]" />
-                <div className="absolute inset-x-[14%] bottom-[24%] h-px bg-gradient-to-r from-transparent via-champagne/40 to-transparent" />
+              <div aria-hidden={ready} className="absolute inset-0">
+                {/* One stacked layer per paint; selection only toggles opacity. */}
+                {model.colors.map((option) => {
+                  const selected = option.id === color.id;
+                  const src = option.heroVariant.src;
+
+                  return (
+                    <div
+                      key={option.id}
+                      data-config-variant={option.id}
+                      aria-hidden={selected ? undefined : true}
+                      className={[
+                        "absolute inset-0 transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] motion-reduce:transition-none",
+                        selected ? "opacity-100" : "opacity-0",
+                      ].join(" ")}
+                    >
+                      {failed.has(src) ? (
+                        // The declared variant is missing: the alt copy stays
+                        // readable inside the plate instead of a broken <img>.
+                        <p
+                          data-config-fallback=""
+                          className="absolute inset-x-6 bottom-6 max-w-md text-[0.625rem] leading-relaxed tracking-[0.08em] text-mist/80"
+                        >
+                          {option.heroVariant.alt}
+                        </p>
+                      ) : (
+                        <Image
+                          src={src}
+                          alt={option.heroVariant.alt}
+                          fill
+                          sizes="(max-width: 1600px) 100vw, 1504px"
+                          className="object-cover object-[50%_56%]"
+                          onError={() => markFailed(src)}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-
-              {/* One stacked layer per paint; selection only toggles opacity. */}
-              {model.colors.map((option) => {
-                const selected = option.id === color.id;
-                const src = option.heroVariant.src;
-
-                return (
-                  <div
-                    key={option.id}
-                    data-config-variant={option.id}
-                    aria-hidden={selected ? undefined : true}
-                    className={[
-                      "absolute inset-0 transition-opacity duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] motion-reduce:transition-none",
-                      selected ? "opacity-100" : "opacity-0",
-                    ].join(" ")}
+              {active && (
+                <div
+                  className={`absolute inset-0 bg-obsidian transition-opacity duration-[var(--dur-base)] ${ready ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                >
+                  <ViewerBoundary onError={handleUnsupported}>
+                    <Configurator3D
+                      ref={viewerRef}
+                      segment={model.segment}
+                      paintHex={color.hex}
+                      trimId={trim.id}
+                      baseTrimId={model.trims[0].id}
+                      wheelId={wheel.id}
+                      modelUrl={modelUrl}
+                      onUnsupported={handleUnsupported}
+                      onReady={handleReady}
+                    />
+                  </ViewerBoundary>
+                </div>
+              )}
+              {ready && (
+                <div
+                  role="group"
+                  aria-label={`Rotate ${model.name} in ${color.name}`}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                    event.preventDefault();
+                    viewerRef.current?.step(event.key === "ArrowLeft" ? -1 : 1);
+                  }}
+                  className="absolute inset-x-0 bottom-1 flex items-center justify-center gap-3 text-porcelain sm:bottom-4"
+                >
+                  <button
+                    type="button"
+                    aria-label="Rotate left"
+                    data-config-3d-step-left=""
+                    className="grid size-11 place-items-center transition-colors hover:text-champagne"
+                    onClick={() => viewerRef.current?.step(-1)}
                   >
-                    {failed.has(src) ? (
-                      // The declared variant is missing: the alt copy stays
-                      // readable inside the plate instead of a broken <img>.
-                      <p
-                        data-config-fallback=""
-                        className="absolute inset-x-6 bottom-6 max-w-md text-[0.625rem] leading-relaxed tracking-[0.08em] text-mist/80"
-                      >
-                        {option.heroVariant.alt}
-                      </p>
-                    ) : (
-                      <Image
-                        src={src}
-                        alt={option.heroVariant.alt}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover"
-                        onError={() => markFailed(src)}
-                      />
-                    )}
-                  </div>
-                );
-              })}
-
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent"
-              />
+                    <svg aria-hidden="true" width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor">
+                      <path d="M23 7H1m6-6L1 7l6 6" />
+                    </svg>
+                  </button>
+                  <span className="text-[0.625rem] uppercase tracking-[0.2em]">Drag to rotate</span>
+                  <button
+                    type="button"
+                    aria-label="Rotate right"
+                    data-config-3d-step-right=""
+                    className="grid size-11 place-items-center transition-colors hover:text-champagne"
+                    onClick={() => viewerRef.current?.step(1)}
+                  >
+                    <svg aria-hidden="true" width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor">
+                      <path d="M1 7h22m-6-6 6 6-6 6" />
+                    </svg>
+                  </button>
+                </div>
+              )}
             </div>
-
-            <figcaption className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-graphite/40 pt-4 text-[0.625rem] uppercase tracking-[0.3em] text-mist">
-              <span>
-                {model.name} / {color.name}
+            <figcaption className="mt-4 flex min-h-6 flex-wrap items-baseline justify-between gap-x-3 gap-y-2 text-[0.625rem] uppercase tracking-[0.2em] text-mist">
+              <span>{model.name} / {color.name}</span>
+              <span role="status" className="text-champagne">
+                {ready ? "360°" : active ? "Loading 3D…" : status === "failed" ? "3D unavailable" : wheel.name}
               </span>
-              <span className="tabular-nums text-champagne">{wheel.name}</span>
             </figcaption>
           </figure>
 
-          <div className="md:col-span-6 md:col-start-7">
-            <div data-config-control="paint">
+          <div className="grid min-w-0 grid-cols-1 gap-x-10 gap-y-9 lg:grid-cols-12">
+            <div data-config-control="paint" className="lg:col-span-2">
               <p className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist">
                 Paint
               </p>
@@ -182,12 +242,12 @@ export function ConfigPreview({
               </div>
             </div>
 
-            <fieldset className="mt-10 min-w-0 border-t border-graphite/40 pt-8">
+            <fieldset className="min-w-0 border-t border-graphite/40 pt-5 lg:col-span-5 lg:border-0">
               <legend className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist">
                 Trim
               </legend>
 
-              <div className="mt-4">
+              <div>
                 {model.trims.map((option) => {
                   const checked = option.id === trim.id;
 
@@ -228,10 +288,15 @@ export function ConfigPreview({
               </div>
             </fieldset>
 
-            <fieldset className="mt-10 min-w-0 border-t border-graphite/40 pt-8">
+            <fieldset className="min-w-0 border-t border-graphite/40 pt-5 lg:col-span-5 lg:border-0">
               <legend className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist">
                 Wheels
               </legend>
+              {modelUrl && (
+                <p className="text-xs text-mist">
+                  The 3D view shows each finish on the Turbine wheel.
+                </p>
+              )}
 
               <div className="mt-4 grid grid-cols-3 gap-3">
                 {WHEEL_OPTIONS.map((option) => {
@@ -241,7 +306,7 @@ export function ConfigPreview({
                     <label
                       key={option.id}
                       className={[
-                        "cursor-pointer border px-4 py-4 transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champagne",
+                        "min-w-0 cursor-pointer border px-2 py-4 xl:px-4 transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champagne",
                         checked
                           ? "border-champagne/60 bg-champagne/[0.04]"
                           : "border-graphite/60 hover:border-graphite",
@@ -274,7 +339,7 @@ export function ConfigPreview({
 
             <div
               data-config-summary=""
-              className="mt-10 flex flex-wrap items-end justify-between gap-4 border-t border-champagne/30 pt-6"
+              className="flex flex-wrap items-end justify-between gap-4 border-t border-champagne/30 pt-6 lg:col-span-12"
             >
               <p className="text-[0.625rem] uppercase tracking-[0.3em] text-mist">
                 As configured
