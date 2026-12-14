@@ -146,12 +146,12 @@ test.describe("configurator 3D study", () => {
     await tabUntil(page, "[data-config-3d-step-right]");
     if (hasViewer) {
       const before = await rotationOf(page);
-      await page.keyboard.press("Enter");
+      await page.keyboard.press("ArrowRight");
       await expect.poll(() => rotationOf(page)).toBeGreaterThan(before);
 
       await tabUntil(page, "[data-config-3d-step-left]");
       const afterRight = await rotationOf(page);
-      await page.keyboard.press("Enter");
+      await page.keyboard.press("ArrowLeft");
       await expect.poll(() => rotationOf(page)).toBeLessThan(afterRight);
     } else {
       await expect(page.locator("[data-config-3d-step-right]")).toBeFocused();
@@ -170,12 +170,9 @@ test.describe("configurator 3D study", () => {
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .include("[data-config-preview]")
-      // Step buttons ship aria-labels that don't contain their visible text
-      // (label-content-name-mismatch from Task 5); out of scope for Task 6.
-      .exclude("[data-config-3d-step-left]")
-      .exclude("[data-config-3d-step-right]")
       .analyze();
 
     expect(results.violations).toEqual([]);
   });
 });
+

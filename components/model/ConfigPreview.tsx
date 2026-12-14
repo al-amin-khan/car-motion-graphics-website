@@ -177,8 +177,13 @@ export function ConfigPreview({
                 <button
                   type="button"
                   data-config-3d-step-left=""
-                  aria-label="Rotate model left"
                   onClick={() => viewerRef.current?.step(-1)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowLeft") {
+                      event.preventDefault();
+                      viewerRef.current?.step(-1);
+                    }
+                  }}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center border border-graphite/60 px-4 text-[0.625rem] uppercase tracking-[0.2em] text-mist transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/50 hover:text-porcelain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50 focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
                 >
                   Rotate left
@@ -186,8 +191,13 @@ export function ConfigPreview({
                 <button
                   type="button"
                   data-config-3d-step-right=""
-                  aria-label="Rotate model right"
                   onClick={() => viewerRef.current?.step(1)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowRight") {
+                      event.preventDefault();
+                      viewerRef.current?.step(1);
+                    }
+                  }}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center border border-graphite/60 px-4 text-[0.625rem] uppercase tracking-[0.2em] text-mist transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/50 hover:text-porcelain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50 focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
                 >
                   Rotate right
@@ -409,3 +419,4 @@ export function ConfigPreview({
     </section>
   );
 }
+
