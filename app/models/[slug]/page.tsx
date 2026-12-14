@@ -110,7 +110,7 @@ export default async function ModelPage(props: ModelPageProps) {
 
       <SpecGrid model={model} />
 
-      <ConfigPreview model={model} mode="static" />
+      <ConfigPreview model={model} mode="gltf" />
 
       <ReserveCTA model={model} />
 
@@ -118,3 +118,4 @@ export default async function ModelPage(props: ModelPageProps) {
     </article>
   );
 }
+
