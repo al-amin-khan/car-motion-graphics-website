@@ -370,7 +370,14 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
 
 ## In flight
 
-Nothing. The contact sheet review is approved.
+- 2026-12-14 · `feature/gltf-configurator` (isolated worktree, branched from
+  `develop`). The approved design
+  (`docs/superpowers/specs/2026-12-14-gltf-configurator-design.md`) and plan
+  (`docs/superpowers/plans/2026-12-14-gltf-configurator.md`) are in place. The
+  slice adds an opt-in 3D light-form design study behind the reserved
+  `ConfiguratorMode = "gltf"` seam, with a data-only GLB contract, no fake
+  photoreal car and no `GLTFLoader` until a real asset exists. Work is
+  progressing task by task with subagent-driven development.
 
 ## Next
 
