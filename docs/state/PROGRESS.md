@@ -339,19 +339,20 @@ Living state of the VEYRA brand site. Update this file in every meaningful commi
       scored 99 on all three runs with median 0.66 s LCP, 0.000006 CLS
       and 231,115 bytes of scripts.
 
-- [x] 2026-12-14 · 3D configurator (ADR 0013, eature/gltf-configurator).
-      The reserved ConfiguratorMode = \"gltf\" seam now mounts an opt-in
-      champagne light-form design study (R3F + Three.js) on every model page.
-      The photographic crossfade remains the default/static truth; the 3D view
-      loads only after an explicit \"View as 3D study\" action. Paint hex, trim
-      accent and the three wheel line-forms have visible 3D consequences.
-      Reduced motion / lite devices / missing WebGL keep the static plate or a
-      deterministic SVG fallback; keyboard DOM controls rotate/exit the study.
-      A data-only Model3DAsset contract names the future GLB convention
-      (eyra_body, eyra_accent, eyra_wheel_fl/fr/rl/rr) — no
-      GLTFLoader/decode code ships until a real conforming asset exists.
-      Verified by new unit tests and 	ests/e2e/configurator.spec.ts plus the
-      lite a11y path; full gate and production build passed on this branch.
+- [x] 2026-12-14 · 3D configurator + real Aeon orbit/GLB (ADR 0013, `feature/gltf-configurator`).
+      The reserved `ConfiguratorMode = "gltf"` seam now mounts an opt-in 3D view
+      (R3F + Three.js) on every model page. Aeon ships a real conforming GLB
+      (`/media/models/aeon/aeon.glb`, `veyra_body`/`veyra_accent`/wheel anchors)
+      loaded via `GLTFLoader` with paint/trim/wheel material response; models
+      without a GLB keep the abstract light-form study. The photographic
+      crossfade remains the default/static truth; the 3D view loads only after an
+      explicit "View as 3D study" action. Reduced motion / lite devices / missing
+      WebGL keep the static plate or a deterministic SVG fallback; keyboard DOM
+      controls rotate/exit the study. Aeon also gained a hyperrealistic 360°
+      image orbit viewer (`components/model/OrbitViewer.tsx`, 8 turntable frames,
+      drag + buttons, data-driven via `model.orbit`). Verified by unit tests
+      (including `orbit-viewer.test.tsx`) and e2e (`configurator.spec.ts`,
+      `lite.spec.ts`); typecheck/lint/build passed.
 - [x] 2026-12-13 · Precision scroll and Aeon flow study (ADR 0011).
       The pinned lineup and technical drawing follow the same scroll position
       as their range inputs. Drag either rail or focus it and press the arrow
@@ -431,4 +432,5 @@ and the framing of the interior.
 `0013-gltf-configurator.md` covers the opt-in light-form 3D configurator,
 the no-fake-car rule, the `Model3DAsset` GLB naming contract, and why
 `GLTFLoader` is deferred until a real conforming asset exists.
+
 

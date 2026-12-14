@@ -4,6 +4,7 @@ import { ConfigPreview } from "@/components/model/ConfigPreview";
 import { Gallery } from "@/components/model/Gallery";
 import { ModelHero } from "@/components/model/ModelHero";
 import { NextModel } from "@/components/model/NextModel";
+import { OrbitViewer } from "@/components/model/OrbitViewer";
 import { ReserveCTA } from "@/components/model/ReserveCTA";
 import { SpecGrid } from "@/components/model/SpecGrid";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -107,6 +108,10 @@ export default async function ModelPage(props: ModelPageProps) {
       </section>
 
       <Gallery model={model} />
+
+      {model.orbit && model.orbit.length > 0 ? (
+        <OrbitViewer name={model.name} frames={model.orbit} />
+      ) : null}
 
       <SpecGrid model={model} />
 

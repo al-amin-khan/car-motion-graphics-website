@@ -58,6 +58,8 @@ export interface CarModel {
   /** 4:5 portrait crop used by the home lineup panels. */
   lineup: ImageRef;
   gallery: ImageRef[];
+  /** Ordered 360 turntable frames, when a real orbit set exists. */
+  orbit?: ImageRef[];
   keySpecs: Spec[];
   performanceSpecs: Spec[];
   colors: ColorOption[];

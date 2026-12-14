@@ -13,16 +13,21 @@ import {
   type RefObject,
 } from "react";
 import {
+  Box3,
   BufferGeometry,
   CatmullRomCurve3,
+  Color,
   Group,
   Line,
   LineBasicMaterial,
   LineLoop,
   LineSegments,
+  Mesh,
+  MeshStandardMaterial,
   TubeGeometry,
   Vector3,
 } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { CarSegment } from "@/content/models";
 import { CanvasHost } from "@/components/webgl/CanvasHost";
 import {
@@ -58,6 +63,8 @@ export interface Configurator3DProps {
   trimId: string;
   baseTrimId: string;
   wheelId: WheelId;
+  /** When present, the real GLB is loaded instead of the light-form study. */
+  modelUrl?: string;
   onUnsupported?: () => void;
 }
 
@@ -107,8 +114,7 @@ interface LightFormSceneProps {
 
 /**
  * The abstract study itself: one extruded spine, four wheel line-forms and two
- * secondary accents on an obsidian stage. No GLB, no photoreal claim, no HDRI
- * or post-processing - the same authored language as the technical drawings.
+ * secondary accents on an obsidian stage. No GLB, no photoreal claim.
  */
 function LightFormScene({
   segment,
@@ -132,7 +138,6 @@ function LightFormScene({
   const anchors = useMemo(() => wheelAnchors(segment), [segment]);
   const pattern = useMemo(() => wheelPattern(wheelId), [wheelId]);
 
-  /** Every wheel shares one rim and one spoke geometry; transforms differ. */
   const wheelLines = useMemo(() => {
     const rimRadius = wheelRadius * pattern.rim;
     const rimPoints: Vector3[] = [];
@@ -166,7 +171,6 @@ function LightFormScene({
     };
   }, [pattern, wheelRadius]);
 
-  /** A sill-height accent is always present; a selected trim adds one blade. */
   const accents = useMemo(() => {
     const spine = lightFormSpine(segment);
     return {
@@ -215,7 +219,6 @@ function LightFormScene({
   );
 
   useEffect(() => {
-    // R3F owns the meshes and materials; these raw geometries/lines are ours.
     return () => {
       ribbon.dispose();
       wheelLines.rim.dispose();
@@ -237,7 +240,6 @@ function LightFormScene({
     camera.updateProjectionMatrix();
   }, [camera]);
 
-  // Bounded follow: converges on the DOM-owned rotation without overshoot.
   useFrame((_, delta) => {
     const object = group.current;
     if (!object) return;
@@ -280,6 +282,192 @@ function LightFormScene({
   );
 }
 
+interface RealModelSceneProps {
+  modelUrl: string;
+  paintHex: string;
+  trimId: string;
+  baseTrimId: string;
+  wheelId: WheelId;
+  rotationRef: RefObject<number>;
+  onUnsupported?: () => void;
+}
+
+/**
+ * Real GLB viewer. Loads the model, applies paint/accent to named materials,
+ * and frames the camera. This is the "real 3D" path once an asset exists.
+ */
+function RealModelScene({
+  modelUrl,
+  paintHex,
+  trimId,
+  baseTrimId,
+  wheelId,
+  rotationRef,
+  onUnsupported,
+}: RealModelSceneProps) {
+  const group = useRef<Group>(null);
+  const camera = useThree((state) => state.camera);
+  const [scene, setScene] = useState<Group | null>(null);
+  const reported = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset stale model while a new asset loads.
+    setScene(null);
+    const loader = new GLTFLoader();
+    loader.load(
+      modelUrl,
+      (gltf) => {
+        if (cancelled) return;
+        const root = gltf.scene.clone(true);
+
+        // Frame the model: center it and fit camera distance.
+        const box = new Box3().setFromObject(root);
+        const size = box.getSize(new Vector3());
+        const center = box.getCenter(new Vector3());
+        root.position.sub(center);
+        // Sit on ground plane (y=0).
+        box.setFromObject(root);
+        root.position.y -= box.min.y;
+
+        // Normalize to a comfortable size.
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 3.2 / maxDim;
+        root.scale.setScalar(scale);
+        box.setFromObject(root);
+        root.position.y -= box.min.y;
+
+        // Re-center X/Z after scale.
+        box.setFromObject(root);
+        const centered = box.getCenter(new Vector3());
+        root.position.x -= centered.x;
+        root.position.z -= centered.z;
+
+        // Clone materials once so paint changes mutate owned instances.
+        root.traverse((object) => {
+          const mesh = object as Mesh;
+          if (!mesh.isMesh) return;
+          if (Array.isArray(mesh.material)) {
+            mesh.material = mesh.material.map((m) => m.clone());
+          } else {
+            mesh.material = mesh.material.clone();
+          }
+        });
+
+        setScene(root);
+      },
+      undefined,
+      () => {
+        if (cancelled || reported.current) return;
+        reported.current = true;
+        onUnsupported?.();
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [modelUrl, onUnsupported]);
+
+  // Frame camera once.
+  useEffect(() => {
+    camera.position.set(0, 1.35, 5.6);
+    camera.lookAt(0, 0.62, 0);
+    camera.updateProjectionMatrix();
+  }, [camera]);
+
+  // Apply paint/accent to named materials.
+  useEffect(() => {
+    if (!scene) return;
+    const paint = new Color(paintHex);
+    const accent = new Color(CHAMPAGNE);
+    const accentBoost = trimId !== baseTrimId ? 0.9 : 0.35;
+
+    scene.traverse((object) => {
+      const mesh = object as Mesh;
+      if (!mesh.isMesh) return;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) {
+        const cloned = material as MeshStandardMaterial & {
+          name: string;
+          emissive: Color;
+          emissiveIntensity: number;
+        };
+        if (cloned.name === "veyra_body") {
+          cloned.color.copy(paint);
+          cloned.metalness = Math.max(cloned.metalness, 0.55);
+          cloned.roughness = Math.min(cloned.roughness, 0.38);
+          cloned.needsUpdate = true;
+        }
+        if (cloned.name === "veyra_accent") {
+          cloned.color.copy(accent);
+          if ("emissive" in cloned) {
+            cloned.emissive.copy(accent);
+            cloned.emissiveIntensity = accentBoost;
+          }
+          cloned.needsUpdate = true;
+        }
+        if (cloned.name === "Forged alloy") {
+          if (wheelId === "aero") {
+            cloned.color.set("#2a2d31");
+            cloned.roughness = 0.22;
+            cloned.metalness = 0.9;
+          } else if (wheelId === "blade") {
+            cloned.color.set("#3a3a36");
+            cloned.roughness = 0.18;
+            cloned.metalness = 0.95;
+          } else {
+            cloned.color.set("#1c1d20");
+            cloned.roughness = 0.26;
+            cloned.metalness = 0.85;
+          }
+          cloned.needsUpdate = true;
+        }
+      }
+    });
+  }, [scene, paintHex, trimId, baseTrimId, wheelId]);
+
+  // Dispose owned resources when the loaded scene is replaced/unmounted.
+  useEffect(() => {
+    return () => {
+      if (!scene) return;
+      scene.traverse((object) => {
+        const mesh = object as Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const material of materials) {
+          (material as MeshStandardMaterial).dispose();
+        }
+      });
+    };
+  }, [scene]);
+
+  useFrame((_, delta) => {
+    const object = group.current;
+    if (!object) return;
+    const target = rotationRef.current;
+    object.rotation.y += (target - object.rotation.y) * Math.min(1, delta * FOLLOW_RATE);
+  });
+
+  if (!scene) return null;
+
+  return (
+    <>
+      <ambientLight intensity={0.45} color="#e8e3d8" />
+      <directionalLight position={[4, 6, 5]} intensity={1.2} color="#f4f1ea" />
+      <directionalLight position={[-5, 2, -3]} intensity={0.6} color="#c8b48c" />
+      <pointLight position={[0, 1.2, 3.5]} intensity={5} distance={14} decay={2} color="#f4f1ea" />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
+        <planeGeometry args={[30, 30]} />
+        <meshStandardMaterial color="#0a0b0d" roughness={0.92} metalness={0.05} />
+      </mesh>
+      <group ref={group}>
+        <primitive object={scene} />
+      </group>
+    </>
+  );
+}
+
 /**
  * DOM-owned rotation around a lazy R3F study. The wrapper is the only
  * interactive surface; the canvas stays aria-hidden and keyboard control
@@ -287,7 +475,7 @@ function LightFormScene({
  */
 export const Configurator3D = forwardRef<Configurator3DHandle, Configurator3DProps>(
   function Configurator3D(
-    { segment, paintHex, trimId, baseTrimId, wheelId, onUnsupported },
+    { segment, paintHex, trimId, baseTrimId, wheelId, modelUrl, onUnsupported },
     ref,
   ) {
     const reducedMotion = useReducedMotion();
@@ -334,7 +522,6 @@ export const Configurator3D = forwardRef<Configurator3DHandle, Configurator3DPro
         }
         const target = rotationRef.current + velocityRef.current;
         const next = setClampedRotation(target);
-        // Hitting a bound ends the glide instead of grinding against it.
         if (next !== target) {
           velocityRef.current = 0;
           return;
@@ -391,8 +578,6 @@ export const Configurator3D = forwardRef<Configurator3DHandle, Configurator3DPro
       startInertia();
     };
 
-    // No wrapper at all where there is no canvas to interact with: reduced
-    // motion, lite devices and missing WebGL all leave the static plate alone.
     if (reducedMotion || deviceLite || !webglSupported) return null;
 
     return (
@@ -406,14 +591,26 @@ export const Configurator3D = forwardRef<Configurator3DHandle, Configurator3DPro
         onPointerCancel={onPointerEnd}
       >
         <CanvasHost className="h-full w-full" interactive>
-          <LightFormScene
-            segment={segment}
-            paintHex={paintHex}
-            trimId={trimId}
-            baseTrimId={baseTrimId}
-            wheelId={wheelId}
-            rotationRef={rotationRef}
-          />
+          {modelUrl ? (
+            <RealModelScene
+              modelUrl={modelUrl}
+              paintHex={paintHex}
+              trimId={trimId}
+              baseTrimId={baseTrimId}
+              wheelId={wheelId}
+              rotationRef={rotationRef}
+              onUnsupported={onUnsupported}
+            />
+          ) : (
+            <LightFormScene
+              segment={segment}
+              paintHex={paintHex}
+              trimId={trimId}
+              baseTrimId={baseTrimId}
+              wheelId={wheelId}
+              rotationRef={rotationRef}
+            />
+          )}
         </CanvasHost>
       </div>
     );

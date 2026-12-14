@@ -40,6 +40,60 @@ export const aeon: CarModel = {
       height: 900,
     },
   ],
+  orbit: [
+    {
+      src: "/media/models/aeon/orbit/aeon-000-front.jpg",
+      alt: "The VEYRA Aeon, front three-quarter view, resting on a dark studio floor.",
+      width: 1600,
+      height: 900,
+    },
+    {
+      src: "/media/models/aeon/orbit/aeon-045-front-right.jpg",
+      alt: "The VEYRA Aeon, front-right view, the nose and right flank in studio light.",
+      width: 1600,
+      height: 900,
+    },
+    {
+      src: "/media/models/aeon/orbit/aeon-090-right.jpg",
+      alt: "The VEYRA Aeon in profile from the right, its low canopy drawn in one line.",
+      width: 1600,
+      height: 900,
+    },
+    {
+      src: "/media/models/aeon/orbit/aeon-135-rear-right.jpg",
+      alt: "The VEYRA Aeon, rear-right view, the long deck and diffuser in shadow.",
+      width: 1600,
+      height: 900,
+    },
+    {
+      src: "/media/models/aeon/orbit/aeon-180-rear.jpg",
+      alt: "The VEYRA Aeon, rear three-quarter view, the rear light blade spanning the tail.",
+      width: 1600,
+      height: 900,
+    },
+    {
+      src: "/media/models/aeon/orbit/aeon-225-rear-left.jpg",
+      alt: "The VEYRA Aeon, rear-left view, the tail and left flank held in low light.",
+      width: 1600,
+      height: 900,
+    },
+    {
+      src: "/media/models/aeon/orbit/aeon-270-left.jpg",
+      alt: "The VEYRA Aeon in profile from the left, the glass canopy unbroken from nose to tail.",
+      width: 1600,
+      height: 900,
+    },
+    {
+      src: "/media/models/aeon/orbit/aeon-315-front-left.jpg",
+      alt: "The VEYRA Aeon, front-left view, the front light blade and left flank in studio light.",
+      width: 1600,
+      height: 900,
+    },
+  ],
+  model3d: {
+    version: 1,
+    modelUrl: "/media/models/aeon/aeon.glb",
+  },
   keySpecs: [
     { label: "Range", value: "320", unit: "mi" },
     { label: "Peak power", value: "1,410", unit: "hp" },

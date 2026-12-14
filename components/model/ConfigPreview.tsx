@@ -110,7 +110,7 @@ export function ConfigPreview({
       <div className="mx-auto w-full max-w-[1600px] px-6 py-[clamp(4rem,12vh,8rem)] md:px-12">
         <header className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div>
-            <SectionLabel index="05">Configure</SectionLabel>
+            <SectionLabel index="06">Configure</SectionLabel>
             <h2 className="mt-6 text-[clamp(2.25rem,5vw,4.5rem)] font-light leading-[0.95] tracking-[-0.02em] text-porcelain">
               Make it <em className="font-serif italic">yours.</em>
             </h2>
@@ -164,12 +164,13 @@ export function ConfigPreview({
                     trimId={trim.id}
                     baseTrimId={model.trims[0].id}
                     wheelId={wheel.id}
+                    modelUrl={model.model3d?.modelUrl}
                     onUnsupported={() => setUnsupported(true)}
                   />
                 )}
                 <p className="sr-only">
-                  3D light-form study of the {model.name} in {color.name}. Use
-                  the rotation controls to turn the model.
+                  3D view of the {model.name} in {color.name}. Use the rotation
+                  controls to turn the model.
                 </p>
               </div>
 
