@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="t d">
+  <title id="t">VEYRA AEON — NOCTURNE — MIDNIGHT CITY</title>
+  <desc id="d">A hand-drawn vector study of the VEYRA AEON in a nocturne — midnight city setting.</desc>
+  <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#07080a"/>
+    <stop offset=".62" stop-color="#0d0f12"/>
+    <stop offset="1" stop-color="#171612"/>
+  </linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#191817"/>
+    <stop offset="1" stop-color="#050506"/>
+  </linearGradient>
+  <radialGradient id="horizon" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#c8b48c" stop-opacity=".38"/>
+    <stop offset="1" stop-color="#c8b48c" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#000" stop-opacity=".85"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="sheenFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c8b48c" stop-opacity=".5"/>
+    <stop offset=".45" stop-color="#c8b48c" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#c8b48c" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".45" stop-color="#fff" stop-opacity=".16"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5c564e"/>
+    <stop offset=".18" stop-color="#2b2927"/>
+    <stop offset=".46" stop-color="#141414"/>
+    <stop offset=".78" stop-color="#2b2927"/>
+    <stop offset="1" stop-color="#080808"/>
+  </linearGradient>
+  <linearGradient id="lower" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".72"/>
+  </linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#23272c"/>
+    <stop offset=".42" stop-color="#101215"/>
+    <stop offset="1" stop-color="#050608"/>
+  </linearGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#c8b48c" stop-opacity="0"/>
+    <stop offset=".28" stop-color="#c8b48c" stop-opacity=".85"/>
+    <stop offset=".62" stop-color="#fff5e1" stop-opacity=".5"/>
+    <stop offset="1" stop-color="#c8b48c" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+    <stop offset=".38" stop-color="#fff" stop-opacity=".02"/>
+    <stop offset="1" stop-color="#c8b48c" stop-opacity=".1"/>
+  </linearGradient>
+  <radialGradient id="tire" cx="38%" cy="30%" r="72%">
+    <stop offset="0" stop-color="#2b2b2c"/>
+    <stop offset=".55" stop-color="#101011"/>
+    <stop offset="1" stop-color="#040405"/>
+  </radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c9b891"/>
+    <stop offset=".5" stop-color="#5c5346"/>
+    <stop offset="1" stop-color="#0c0b0a"/>
+  </linearGradient>
+  <radialGradient id="hub" cx="40%" cy="35%" r="60%">
+    <stop offset="0" stop-color="#c9b891"/>
+    <stop offset="1" stop-color="#080807"/>
+  </radialGradient>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0c0c0d" stop-opacity="0"/>
+    <stop offset="1" stop-color="#0c0c0d" stop-opacity="1"/>
+  </linearGradient>
+  <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".55"/>
+    <stop offset=".35" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".78" stop-color="#000" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+  </linearGradient>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="7" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="farBlur" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="11"/>
+  </filter>
+  <filter id="wide" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16"/>
+  </filter>
+  <filter id="reflBlur" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="9"/>
+  </filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".055"/></feComponentTransfer>
+  </filter>
+  <mask id="arches" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+    <rect width="1600" height="900" fill="#fff"/>
+    <circle cx="540" cy="606" r="142" fill="#000"/>
+    <circle cx="1262" cy="602" r="132" fill="#000"/>
+  </mask>
+  <g id="wheel">
+    <circle r="100" fill="url(#tire)"/>
+    <circle r="100" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="4"/>
+    <circle r="97" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="7"/>
+    <circle r="86" fill="url(#rim)"/>
+    <circle r="86" fill="none" stroke="#c8b48c" stroke-opacity=".35" stroke-width="1.6"/>
+    <g fill="url(#rim)" stroke="#080808" stroke-width=".8">
+      <path id="blade" d="M9 0 C33 -4 60 -3 82 4 A86 86 0 0 1 76 29 C59 9 34 2 9 0 Z"/>
+      <use href="#blade" transform="rotate(36)"/>
+<use href="#blade" transform="rotate(72)"/>
+<use href="#blade" transform="rotate(108)"/>
+<use href="#blade" transform="rotate(144)"/>
+<use href="#blade" transform="rotate(180)"/>
+<use href="#blade" transform="rotate(216)"/>
+<use href="#blade" transform="rotate(252)"/>
+<use href="#blade" transform="rotate(288)"/>
+<use href="#blade" transform="rotate(324)"/>
+    </g>
+    <circle r="19" fill="url(#hub)"/>
+    <circle r="9" fill="#080808"/>
+    <circle r="84" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="3"/>
+  </g>
+  <g id="car">
+    <ellipse cx="820" cy="714" rx="660" ry="32" fill="url(#shadow)"/>
+    <use href="#wheel" transform="translate(540 606) scale(1.16)"/>
+    <use href="#wheel" transform="translate(1262 602) scale(1.08)"/>
+    <g mask="url(#arches)">
+      <path d="M178 512 C182 486 214 468 268 456 C380 426 492 404 610 388 C700 376 742 370 792 364 C884 296 986 260 1086 266 C1184 272 1284 312 1370 364 C1412 388 1444 406 1452 426 L1452 520 C1448 556 1420 578 1378 590 L1320 596 C1240 604 1100 612 920 616 C740 620 620 622 548 628 L430 634 C330 638 250 630 200 612 L178 580 Z" fill="url(#body)"/>
+      <path d="M178 512 C182 486 214 468 268 456 C380 426 492 404 610 388 C700 376 742 370 792 364 C700 398 620 426 540 466 C420 520 300 542 178 564 Z" fill="url(#sheenFill)" opacity=".8" filter="url(#soft)"/>
+      <path d="M222 470 C360 436 500 412 620 400 C700 392 744 386 792 382 C700 402 600 430 500 456 C400 480 300 492 222 490 Z" fill="url(#hood)" opacity=".7" filter="url(#soft)"/>
+      <path d="M210 566 C420 606 760 636 1080 626 C1260 620 1380 600 1452 574 L1452 630 C1240 664 620 672 210 626 Z" fill="url(#lower)" opacity=".9"/>
+      <g fill="#fff" opacity=".055" filter="url(#wide)">
+        <path d="M846 390 L886 610 L906 610 L866 390 Z"/>
+        <path d="M1120 374 L1160 598 L1176 598 L1136 374 Z"/>
+      </g>
+      <path d="M792 392 C884 300 986 258 1086 264 C1186 270 1286 310 1370 366 C1250 354 1120 356 1000 370 C910 380 840 388 792 392 Z" fill="url(#glass)"/>
+      <path d="M800 386 C890 302 990 268 1084 272 C1010 292 930 330 862 382 Z" fill="url(#glassSheen)" opacity=".8"/>
+      <g fill="#b9a47f" opacity=".5">
+        <path d="M860 380 C866 346 890 334 914 340 L936 384 Z"/>
+        <path d="M946 376 C952 344 976 334 998 340 L1018 374 Z"/>
+      </g>
+      <g fill="none" stroke="#c8b48c" stroke-opacity=".26" stroke-width="1.6">
+        <path d="M796 390 C880 384 960 380 1030 384"/>
+        <path d="M862 386 A32 32 0 0 1 926 386"/>
+      </g>
+      <path d="M188 508 C360 452 540 418 760 404 C980 392 1180 398 1400 428" fill="none" stroke="url(#sheen)" stroke-width="5" opacity=".72" filter="url(#soft)"/>
+      <path d="M792 366 C884 296 986 258 1086 264 C1186 270 1286 310 1370 366" fill="none" stroke="#c8b48c" stroke-width="2" opacity=".5"/>
+      <path d="M188 510 C300 500 420 490 540 482" fill="none" stroke="#fff2d4" stroke-width="4.5" filter="url(#glow)"/>
+      <path d="M1394 432 L1450 426" fill="none" stroke="#e07b6c" stroke-width="4" filter="url(#glow)"/>
+      <g fill="none" stroke="#000" stroke-opacity=".48" stroke-width="2">
+        <path d="M800 400 C820 470 830 540 822 616 M1100 374 C1120 450 1120 540 1112 610 M792 392 C848 390 900 386 960 380"/>
+      </g>
+      <g fill="none" stroke="#c8b48c" stroke-opacity=".6" stroke-width="2.4">
+        <path d="M930 468 L970 466"/>
+      </g>
+      <path d="M772 372 L812 364 L820 380 L784 390 Z" fill="#141414" stroke="#c8b48c" stroke-opacity=".35" stroke-width="1.4"/>
+      <path d="M560 626 C740 612 1080 606 1280 606" fill="none" stroke="#c8b48c" stroke-opacity=".45" stroke-width="2"/>
+    </g>
+    <path d="M430 604 A142 142 0 0 1 652 604" fill="none" stroke="#c8b48c" stroke-opacity=".22" stroke-width="2"/>
+    <path d="M1148 602 A132 132 0 0 1 1376 602" fill="none" stroke="#c8b48c" stroke-opacity=".22" stroke-width="2"/>
+  </g></defs>
+  
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <ellipse cx="800" cy="560" rx="820" ry="260" fill="url(#horizon)"/>
+  <g filter="url(#farBlur)" opacity=".62">
+    <rect x="60" y="286" width="96" height="330" fill="#0b0d10"/>
+    <rect x="172" y="352" width="74" height="264" fill="#0e1013"/>
+    <rect x="262" y="232" width="118" height="384" fill="#090b0e"/>
+    <rect x="394" y="318" width="86" height="298" fill="#0d0f12"/>
+    <rect x="1120" y="272" width="104" height="344" fill="#0a0c0f"/>
+    <rect x="1240" y="344" width="80" height="272" fill="#0e0f12"/>
+    <rect x="1336" y="250" width="126" height="366" fill="#090a0d"/>
+    <rect x="1476" y="330" width="84" height="286" fill="#0c0d10"/>
+  </g>
+  <g fill="#c8b48c" opacity=".22" filter="url(#farBlur)">
+    <rect x="284" y="268" width="5" height="9"/><rect x="306" y="292" width="5" height="9"/>
+    <rect x="338" y="260" width="5" height="9"/><rect x="1144" y="306" width="5" height="9"/>
+    <rect x="1180" y="282" width="5" height="9"/><rect x="1364" y="284" width="5" height="9"/>
+    <rect x="1402" y="318" width="5" height="9"/><rect x="1500" y="360" width="5" height="9"/>
+  </g>
+  <rect y="560" width="1600" height="340" fill="url(#floor)"/>
+  <g opacity=".16" filter="url(#farBlur)">
+    <rect x="286" y="580" width="6" height="290" fill="#c8b48c"/>
+    <rect x="340" y="580" width="5" height="260" fill="#c8b48c"/>
+    <rect x="1148" y="580" width="6" height="290" fill="#c8b48c"/>
+    <rect x="1370" y="580" width="5" height="250" fill="#c8b48c"/>
+  </g>
+  <g stroke="#d8cbb0" stroke-opacity=".055" stroke-width="1">
+    <path d="M120 0 L40 620 M360 0 L280 620 M620 0 L560 620 M900 0 L860 620 M1180 0 L1160 620 M1450 0 L1440 620"/>
+  </g>
+  <g transform="translate(0 1424) scale(1 -1)" opacity=".28" filter="url(#reflBlur)"><use href="#car"/></g>
+  <rect x="0" y="712" width="1600" height="188" fill="url(#fade)"/>
+  <use href="#car"/>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+  <rect width="1600" height="900" filter="url(#grain)" opacity=".7"/>
+  
+  <g font-family="Arial, Helvetica, sans-serif" fill="#e9e3d7">
+    <text x="70" y="78" font-size="18" letter-spacing="9" opacity=".78">VEYRA</text>
+    <text x="1530" y="78" font-size="13" letter-spacing="4" text-anchor="end" opacity=".42">MODEL STUDIES / 01</text>
+    <path d="M70 742 H312" stroke="#c8b48c" stroke-opacity=".55" stroke-width="1"/>
+    <text x="70" y="812" font-size="58" font-weight="300" letter-spacing="12">AEON</text>
+    <text x="70" y="846" font-size="13" letter-spacing="5" opacity=".55">NOCTURNE — MIDNIGHT CITY</text>
+    <text x="1530" y="846" font-size="12" letter-spacing="4" text-anchor="end" opacity=".38">01 / 04</text>
+  </g>
+</svg>

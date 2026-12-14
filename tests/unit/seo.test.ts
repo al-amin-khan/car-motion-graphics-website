@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { carModels } from "@/content/models";
 import {
   absoluteUrl,
@@ -13,7 +13,7 @@ describe("seo helpers", () => {
     const payload = {
       "@type": "Product",
       name: '</script><script>alert("x")</script>',
-      note: "a & b > c \u2028 d",
+      note: "a & b > c \u2028 d \u2029 e",
     };
 
     const serialized = serializeJsonLd(payload);
@@ -21,6 +21,10 @@ describe("seo helpers", () => {
     expect(serialized).not.toContain("</script>");
     expect(serialized).not.toContain("<");
     expect(serialized).not.toContain(">");
+    // Each escape must survive on its own, not just the angle brackets.
+    expect(serialized).toContain("\\u0026");
+    expect(serialized).toContain("\\u2028");
+    expect(serialized).toContain("\\u2029");
     // Escaping is cosmetic to the JSON: the parsed value is unchanged.
     expect(JSON.parse(serialized)).toEqual(payload);
   });
@@ -69,5 +73,27 @@ describe("seo helpers", () => {
     expect(data.offers["@type"]).toBe("Offer");
     expect(data.offers.price).toBe(String(model.priceFrom));
     expect(data.offers.priceCurrency).toBe("USD");
+  });
+
+  describe("site URL configuration", () => {
+    const original = process.env.NEXT_PUBLIC_SITE_URL;
+
+    afterEach(() => {
+      if (original === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+      else process.env.NEXT_PUBLIC_SITE_URL = original;
+      vi.resetModules();
+    });
+
+    it("rejects a subpath instead of emitting inconsistent absolute URLs", async () => {
+      process.env.NEXT_PUBLIC_SITE_URL = "https://veyra.com/brand/";
+      vi.resetModules();
+      await expect(import("@/lib/seo")).rejects.toThrow(/bare origin/);
+    });
+
+    it("rejects a query string", async () => {
+      process.env.NEXT_PUBLIC_SITE_URL = "https://veyra.com/?x=1";
+      vi.resetModules();
+      await expect(import("@/lib/seo")).rejects.toThrow(/bare origin/);
+    });
   });
 });

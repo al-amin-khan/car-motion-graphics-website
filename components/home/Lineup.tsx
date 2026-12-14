@@ -11,7 +11,10 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import type { CarModel, ImageRef } from "@/content/models";
 import { useDeviceLite } from "@/lib/motion/device";
 import { ScrollTrigger, gsap, registerGsap } from "@/lib/motion/gsap";
-import { useReducedMotion } from "@/lib/motion/useReducedMotion";
+import {
+  REDUCED_MOTION_QUERY,
+  useReducedMotion,
+} from "@/lib/motion/useReducedMotion";
 
 const SEGMENT_LABEL: Record<CarModel["segment"], string> = {
   hypercar: "Hypercar",
@@ -114,10 +117,18 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
   const pin = useRef<ScrollTrigger | null>(null);
   const reducedMotion = useReducedMotion();
   const lite = useDeviceLite();
+  // The hook is false during SSR and hydration by design. Read the media
+  // query directly too, so a reduced-motion visitor never sees the pinned
+  // layout (or a pin being torn down) on the first client render.
+  const staticReduced =
+    reducedMotion ||
+    (typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(REDUCED_MOTION_QUERY).matches);
 
   useGSAP(
     () => {
-      if (reducedMotion) {
+      if (staticReduced) {
         // A pin torn down when the preference flips can leave the track's
         // inline transform behind; reduced motion must be plain flow.
         if (track.current) gsap.set(track.current, { clearProps: "transform" });
@@ -186,7 +197,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
     },
     {
       scope: section,
-      dependencies: [reducedMotion, lite],
+      dependencies: [staticReduced, lite],
       revertOnUpdate: true,
     },
   );
@@ -202,11 +213,15 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
     const trackEl = track.current;
     const viewportEl = viewport.current;
     const card = event.currentTarget.closest<HTMLElement>("[data-lineup-card]");
-    if (reducedMotion || !trigger || !trackEl || !viewportEl || !card) return;
+    if (staticReduced || !trigger || !trackEl || !viewportEl || !card) return;
 
     const maxX = Math.max(1, trackEl.scrollWidth - viewportEl.clientWidth);
-    const centered =
-      card.offsetLeft - (viewportEl.clientWidth - card.offsetWidth) / 2;
+    // offsetLeft is measured from the positioned <section>, not the centred,
+    // padded viewport, so it is hundreds of pixels off on wide screens.
+    const cardRect = card.getBoundingClientRect();
+    const viewportRect = viewportEl.getBoundingClientRect();
+    const cardLeft = cardRect.left - viewportRect.left;
+    const centered = cardLeft - (viewportEl.clientWidth - cardRect.width) / 2;
     const ratio = Math.min(1, Math.max(0, centered / maxX));
 
     seekScroll(trigger.start + ratio * (trigger.end - trigger.start));
@@ -222,7 +237,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
 
       <div
         className={
-          reducedMotion
+          staticReduced
             ? "py-20 md:py-28"
               : "flex h-svh flex-col justify-between pb-6 pt-24 [@media(max-height:560px)]:pb-0 [@media(max-height:560px)]:pt-21"
         }
@@ -237,7 +252,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
         <div
           ref={viewport}
           className={
-            reducedMotion
+            staticReduced
               ? "mx-auto mt-14 w-full max-w-[1600px] px-6 md:mt-16 md:px-12"
               : // `clip`, not `hidden`: a hidden overflow box is still
                 // programmatically scrollable, and the browser's native focus
@@ -249,7 +264,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
             ref={track}
             data-lineup-track=""
             className={
-              reducedMotion
+              staticReduced
                 ? "flex flex-col items-stretch gap-10"
                 : "flex w-max items-stretch gap-6 px-6 md:gap-10 md:px-12"
             }
@@ -265,7 +280,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                     "group relative overflow-hidden border border-graphite/60 bg-ink",
                     "transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/40",
                     "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champagne",
-                    reducedMotion
+                    staticReduced
                       ? "w-full max-w-xl"
                       : `${PANEL_HEIGHT} w-[min(84vw,60svh,540px)] min-w-[260px] shrink-0`,
                   ].join(" ")}
@@ -273,7 +288,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
                   <div
                     className={[
                       "relative flex flex-col justify-end",
-                      reducedMotion ? "aspect-[4/5] w-full" : "h-full w-full",
+                      staticReduced ? "aspect-[4/5] w-full" : "h-full w-full",
                     ].join(" ")}
                   >
                     <PanelMedia image={model.lineup} slug={model.slug} />
@@ -326,7 +341,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
               );
             })}
 
-            {reducedMotion ? (
+            {staticReduced ? (
               <li className="pt-2">
                 <Link
                   href="/models"
@@ -359,7 +374,7 @@ export function Lineup({ models }: { models: readonly CarModel[] }) {
           </ul>
         </div>
 
-        {reducedMotion ? null : (
+        {staticReduced ? null : (
           <div className="mx-auto w-full max-w-[1600px] px-6 md:px-12">
             <ScrollRail pin={pin} label="Browse the model lineup" />
           </div>

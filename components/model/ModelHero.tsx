@@ -119,7 +119,7 @@ export function ModelHero({ model }: { model: CarModel }) {
           <div
             ref={image}
             data-model-hero-media=""
-            className="absolute -inset-y-[6%] inset-x-0"
+            className="absolute -inset-y-[8%] inset-x-0"
           >
             {/* The atmosphere the car sits in: always present, so a missing
                 image can never collapse the hero. */}

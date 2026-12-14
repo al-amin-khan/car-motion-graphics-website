@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * The Reserve page - the front-end reservation experience.
@@ -19,6 +19,12 @@ import { expect, test, type Locator } from "@playwright/test";
  * 9. Both pages fit a 320px viewport without horizontal overflow.
  * 10. `?model=<slug>` pre-selects that model; an unknown slug is ignored.
  */
+
+/** Validation lives in React Hook Form, so wait for the client handlers. */
+async function openReserve(page: Page) {
+  await page.goto("/reserve");
+  await expect(page.locator("[data-reserve-ready]")).toBeVisible();
+}
 
 /** Every id in `aria-describedby`, resolved to its visible text. */
 async function describedText(field: Locator): Promise<string> {
@@ -44,6 +50,7 @@ test.describe("reserve", () => {
   }) => {
     const response = await page.goto("/reserve");
     expect(response?.status()).toBe(200);
+    await expect(page.locator("[data-reserve-ready]")).toBeVisible();
 
     const select = page.getByLabel("Model", { exact: true });
     await expect(select).toBeVisible();
@@ -61,7 +68,7 @@ test.describe("reserve", () => {
   test("an empty submit surfaces the accessible error summary", async ({
     page,
   }) => {
-    await page.goto("/reserve");
+    await openReserve(page);
     await page.getByRole("button", { name: "Request reservation" }).click();
 
     const summary = page.locator("[data-error-summary]");
@@ -99,7 +106,7 @@ test.describe("reserve", () => {
   test("summary links move focus to the field they describe", async ({
     page,
   }) => {
-    await page.goto("/reserve");
+    await openReserve(page);
     await page.getByRole("button", { name: "Request reservation" }).click();
 
     const summary = page.locator("[data-error-summary]");
@@ -112,7 +119,7 @@ test.describe("reserve", () => {
   test("a malformed email gets the email-specific message", async ({
     page,
   }) => {
-    await page.goto("/reserve");
+    await openReserve(page);
     await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
     await page.getByLabel("Email", { exact: true }).fill("not-an-email");
     await page
@@ -133,10 +140,32 @@ test.describe("reserve", () => {
     ).not.toHaveAttribute("aria-invalid", "true");
   });
 
+  test("a whitespace-only name is rejected", async ({ page }) => {
+    await openReserve(page);
+    await page.getByLabel("Name", { exact: true }).fill("   ");
+    await page.getByLabel("Email", { exact: true }).fill("ada@example.com");
+    await page
+      .getByLabel("Model", { exact: true })
+      .selectOption({ label: "Aeon" });
+    await page.getByRole("button", { name: "Request reservation" }).click();
+
+    const summary = page.locator("[data-error-summary]");
+    await expect(summary).toBeVisible();
+    await expect(summary).toBeFocused();
+    await expect(
+      summary.getByRole("link", { name: "Enter your name." }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Name", { exact: true })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(page.locator("[data-reserve-confirmation]")).toHaveCount(0);
+  });
+
   test("correcting a field clears its error without a resubmit", async ({
     page,
   }) => {
-    await page.goto("/reserve");
+    await openReserve(page);
     await page.getByRole("button", { name: "Request reservation" }).click();
 
     const name = page.getByLabel("Name", { exact: true });
@@ -152,7 +181,7 @@ test.describe("reserve", () => {
   });
 
   test("a valid submit shows the confirmation state", async ({ page }) => {
-    await page.goto("/reserve");
+    await openReserve(page);
     await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
     await page
       .getByLabel("Email", { exact: true })
@@ -178,7 +207,7 @@ test.describe("reserve", () => {
   });
 
   test("start another request restores an empty form", async ({ page }) => {
-    await page.goto("/reserve");
+    await openReserve(page);
     await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
     await page
       .getByLabel("Email", { exact: true })
@@ -238,11 +267,13 @@ test.describe("reserve", () => {
     page,
   }) => {
     await page.goto("/reserve?model=vesper");
+    await expect(page.locator("[data-reserve-ready]")).toBeVisible();
     await expect(page.getByLabel("Model", { exact: true })).toHaveValue(
       "vesper",
     );
 
     await page.goto("/reserve?model=not-a-model");
+    await expect(page.locator("[data-reserve-ready]")).toBeVisible();
     await expect(page.getByLabel("Model", { exact: true })).toHaveValue("");
   });
 });
