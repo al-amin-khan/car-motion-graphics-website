@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import {
+  useForm,
+  useWatch,
+  type SubmitErrorHandler,
+  type SubmitHandler,
+} from "react-hook-form";
 import { Button } from "@/components/ui/Button";
 
 /** The model option the select needs - the page maps the repository to this. */
@@ -27,8 +33,7 @@ export type ReservationResult = { ok: true } | { ok: false; message: string };
  * (spec §3), so this resolves locally and the form moves to its confirmation
  * state. When the backend exists, replace the body with a POST to
  * `/api/reservations` (or a server action) and return its outcome: the form
- * already renders both branches of `ReservationResult`, including a
- * form-level error. Nothing else in the UI needs to change.
+ * already renders both branches of `ReservationResult`.
  */
 export async function submitReservation(
   draft: ReservationDraft,
@@ -37,71 +42,74 @@ export async function submitReservation(
   return { ok: true };
 }
 
+/** Form state uses `model`; the API-shaped draft calls it `modelSlug`. */
+type ReservationFormValues = {
+  name: string;
+  email: string;
+  model: string;
+  message: string;
+};
+
 const FIELD_ORDER = ["name", "email", "model", "message"] as const;
 type FieldName = (typeof FIELD_ORDER)[number];
-type FieldErrors = Partial<Record<FieldName, string>>;
 
-/**
- * The copy for each field's native validity states. Anything not listed falls
- * back to the browser's own `validationMessage` - native validation, spoken
- * in the brand's voice where it matters.
- */
-const FIELD_COPY: Partial<
-  Record<FieldName, { missing: string; invalid?: string }>
-> = {
+const FIELD_COPY: Record<FieldName, { missing: string; invalid?: string }> = {
   name: { missing: "Enter your name." },
   email: {
     missing: "Enter your email address.",
     invalid: "Enter a valid email address.",
   },
   model: { missing: "Choose a model." },
+  message: { missing: "Add a message." },
 };
 
-const INPUT_CLASSES =
-  "mt-3 w-full border-b border-graphite bg-transparent py-3 text-base text-porcelain caret-champagne transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] focus:border-champagne focus:outline-none aria-[invalid=true]:border-[#e0a48c]";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MESSAGE_LIMIT = 1200;
 
+const INPUT_CLASSES =
+  "mt-3 w-full border-b border-graphite bg-transparent pb-3 pt-2 text-base text-porcelain caret-champagne placeholder:text-mist/35 transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] focus:border-champagne focus:outline-none aria-[invalid=true]:border-[#e0a48c]";
 const ERROR_TEXT_CLASSES = "text-[#e0a48c]";
 
-function fieldNamed(
-  form: HTMLFormElement | null,
-  name: FieldName,
-): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null {
-  return (form?.elements.namedItem(name) ?? null) as
-    | HTMLInputElement
-    | HTMLSelectElement
-    | HTMLTextAreaElement
-    | null;
-}
-
-/** The native validity state, translated to the field's brand message. */
-function validationMessage(
-  field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
-): string | null {
-  const copy = FIELD_COPY[field.name as FieldName];
-  if (field.validity.valid) return null;
-  if (copy && field.validity.valueMissing) return copy.missing;
-  if (copy?.invalid && field.validity.typeMismatch) return copy.invalid;
-  return field.validationMessage || "Check this field.";
-}
-
-interface FieldProps {
+function Field({
+  id,
+  index,
+  label,
+  error,
+  valid,
+  hint,
+  children,
+}: {
   id: string;
+  index: string;
   label: string;
   error?: string;
+  valid: boolean;
   hint?: { id: string; text: string };
   children: ReactNode;
-}
-
-/** Label, control, optional hint and the error the control describes. */
-function Field({ id, label, error, hint, children }: FieldProps) {
+}) {
   return (
-    <div data-reserve-field={label.toLowerCase()}>
-      <label
-        htmlFor={id}
-        className="block text-[0.6875rem] uppercase tracking-[0.3em] text-mist"
-      >
-        {label}
-      </label>
+    <div data-reserve-field={label.toLowerCase()} className="group">
+      <div className="flex items-baseline justify-between gap-4">
+        <div className="flex items-baseline gap-3">
+          <span className="text-[0.625rem] tabular-nums tracking-[0.2em] text-champagne/70">
+            {index}
+          </span>
+          <label
+            htmlFor={id}
+            className="block text-[0.6875rem] uppercase tracking-[0.3em] text-mist"
+          >
+            {label}
+          </label>
+        </div>
+        <span
+          aria-hidden="true"
+          className={`text-xs transition-colors duration-[var(--dur-base)] motion-reduce:transition-none ${
+            error ? ERROR_TEXT_CLASSES : valid ? "text-champagne" : "text-mist/30"
+          }`}
+        >
+          {error ? "!" : valid ? "✓" : "—"}
+        </span>
+      </div>
       {children}
       {hint ? (
         <p id={hint.id} className="mt-2 text-xs leading-relaxed text-mist">
@@ -121,106 +129,82 @@ function Field({ id, label, error, hint, children }: FieldProps) {
   );
 }
 
+function describedBy(id: string, hintId?: string, error?: string) {
+  return [hintId, error ? `${id}-error` : null].filter(Boolean).join(" ");
+}
+
 /**
- * The reservation form - a client island on the /reserve server page.
+ * The reservation request - a client island on the /reserve server page.
  *
- * Validation is the browser's own constraint validation (required, email,
- * maxlength), enhanced with the brand's messages: the form is `noValidate` so
- * errors can be rendered in-place, but every message comes from the control's
- * `validity` state. Errors are linked to their field with `aria-describedby`,
- * the field carries `aria-invalid`, and an error summary receives focus on a
- * failed submit with links that focus each offending field. The summary and the
- * form-level error are focused, not live regions: an element that is both
- * `role="alert"` and focused is announced twice. A valid submit lands on the
- * static confirmation state - there is no backend, only the documented
- * `submitReservation` seam.
+ * React Hook Form owns field state, validation and focus. Rendering stays a
+ * two-column editorial plate: 01 for who is asking, 02 for what they want,
+ * with a progress rule driven by the filled fields. The accessible contract
+ * is unchanged - errors are linked with aria-describedby, the summary takes
+ * focus on a failed submit, and links in it focus the offending field.
+ * `submitReservation` remains the documented backend seam.
  */
 export function ReserveForm({
   models,
   defaultModelSlug,
 }: {
   models: readonly ReserveModelOption[];
-  /**
-   * Pre-selects the model select - the reserve CTA on a model page links to
-   * `/reserve?model=<slug>`, and the page resolves that (validated) slug here.
-   */
   defaultModelSlug?: string;
 }) {
-  const formRef = useRef<HTMLFormElement>(null);
-
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const pendingFocus = useRef<
+    "summary" | "form-error" | "confirmation" | "first-field" | null
+  >(null);
   const [confirmation, setConfirmation] = useState<ReservationDraft | null>(
     null,
   );
+  const [formError, setFormError] = useState<string | null>(null);
 
-  /**
-   * Focus can only move to an element that exists, so the request is recorded
-   * here and claimed by the target's callback ref on the commit that mounts it
-   * (or re-renders it) - no effect, no cascading state.
-   */
-  type FocusTarget = "summary" | "form-error" | "confirmation" | "first-field";
-  const pendingFocus = useRef<FocusTarget | null>(null);
+  // Ref callbacks only run on the client: the attribute marks when React
+  // Hook Form's handlers are attached. Server HTML is readable before this,
+  // but validation only exists after hydration.
+  const markReady = useCallback((node: HTMLFormElement | null) => {
+    node?.setAttribute("data-reserve-ready", "");
+  }, []);
 
-  function focusIfPending(target: FocusTarget, node: HTMLElement | null) {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setFocus,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<ReservationFormValues>({
+    defaultValues: {
+      name: "",
+      email: "",
+      model: defaultModelSlug ?? "",
+      message: "",
+    },
+    mode: "onTouched",
+    // The summary takes focus instead of the first field - a longer form
+    // needs the list of problems before the individual input.
+    shouldFocusError: false,
+  });
+
+  const watched = useWatch({ control });
+  const filled = FIELD_ORDER.filter((field) => Boolean(watched[field]?.trim()))
+    .length;
+
+  function focusIfPending(target: NonNullable<typeof pendingFocus.current>, node: HTMLElement | null) {
     if (!node || pendingFocus.current !== target) return;
     pendingFocus.current = null;
     node.focus();
   }
 
-  function validateField(name: FieldName): string | undefined {
-    const field = fieldNamed(formRef.current, name);
-    return field ? (validationMessage(field) ?? undefined) : undefined;
-  }
-
-  function validateAll(): FieldErrors {
-    const next: FieldErrors = {};
-    for (const name of FIELD_ORDER) {
-      const message = validateField(name);
-      if (message) next[name] = message;
-    }
-    return next;
-  }
-
-  /** Re-check one field, but only after the first submit - no premature nagging. */
-  function revalidate(name: FieldName) {
-    if (!hasSubmitted) return;
-    const message = validateField(name);
-    setErrors((current) => {
-      if ((current[name] ?? null) === (message ?? null)) return current;
-      const next = { ...current };
-      if (message) next[name] = message;
-      else delete next[name];
-      return next;
-    });
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setHasSubmitted(true);
-
-    const nextErrors = validateAll();
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      pendingFocus.current = "summary";
-      return;
-    }
-
-    const data = new FormData(event.currentTarget);
+  const onValid: SubmitHandler<ReservationFormValues> = async (data) => {
     const draft: ReservationDraft = {
-      name: String(data.get("name") ?? "").trim(),
-      email: String(data.get("email") ?? "").trim(),
-      modelSlug: String(data.get("model") ?? ""),
-      message: String(data.get("message") ?? "").trim(),
+      name: data.name.trim(),
+      email: data.email.trim(),
+      modelSlug: data.model,
+      message: data.message.trim(),
     };
 
-    setSubmitting(true);
     setFormError(null);
     const result = await submitReservation(draft);
-    setSubmitting(false);
-
     if (result.ok) {
       setConfirmation(draft);
       pendingFocus.current = "confirmation";
@@ -228,17 +212,35 @@ export function ReserveForm({
       setFormError(result.message);
       pendingFocus.current = "form-error";
     }
-  }
+  };
+
+  const onInvalid: SubmitErrorHandler<ReservationFormValues> = () => {
+    pendingFocus.current = "summary";
+  };
 
   function handleReset() {
-    // The form unmounts while the confirmation shows, so remounting it is
-    // already empty; only React state needs clearing.
     pendingFocus.current = "first-field";
+    reset();
     setConfirmation(null);
-    setErrors({});
-    setHasSubmitted(false);
     setFormError(null);
   }
+
+  const nameField = register("name", {
+    required: FIELD_COPY.name.missing,
+    validate: (value) =>
+      value.trim().length > 0 || FIELD_COPY.name.missing,
+  });
+  const emailField = register("email", {
+    required: FIELD_COPY.email.missing,
+    pattern: {
+      value: EMAIL_PATTERN,
+      message: FIELD_COPY.email.invalid ?? FIELD_COPY.email.missing,
+    },
+  });
+  const modelField = register("model", { required: FIELD_COPY.model.missing });
+  const messageField = register("message", {
+    maxLength: { value: MESSAGE_LIMIT, message: "Keep it under 1,200 characters." },
+  });
 
   if (confirmation) {
     const model = models.find((option) => option.slug === confirmation.modelSlug);
@@ -273,6 +275,23 @@ export function ReserveForm({
           one business day to arrange the details.
         </p>
 
+        <dl className="mt-8 grid gap-x-8 gap-y-4 border-t border-champagne/20 pt-6 text-xs md:grid-cols-2">
+          <div className="flex items-baseline justify-between gap-4 border-b border-graphite/40 pb-3">
+            <dt className="text-[0.625rem] uppercase tracking-[0.2em] text-mist">
+              Requested
+            </dt>
+            <dd className="tabular-nums text-porcelain">
+              {model?.name ?? "VEYRA"}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4 border-b border-graphite/40 pb-3">
+            <dt className="text-[0.625rem] uppercase tracking-[0.2em] text-mist">
+              Reply to
+            </dt>
+            <dd className="truncate text-porcelain">{confirmation.email}</dd>
+          </div>
+        </dl>
+
         {confirmation.message ? (
           <blockquote className="mt-8 border-l border-champagne/40 pl-5 font-serif text-lg italic leading-snug text-mist">
             {confirmation.message}
@@ -293,13 +312,13 @@ export function ReserveForm({
 
   return (
     <form
-      ref={formRef}
+      ref={markReady}
       data-reserve-form=""
       aria-label="Reservation request"
-      aria-busy={submitting || undefined}
+      aria-busy={isSubmitting || undefined}
       noValidate
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-8"
+      onSubmit={(event) => handleSubmit(onValid, onInvalid)(event)}
+      className="flex flex-col gap-10"
     >
       {Object.keys(errors).length > 0 ? (
         <div
@@ -321,11 +340,11 @@ export function ReserveForm({
                   href={`#reserve-${name}`}
                   onClick={(event) => {
                     event.preventDefault();
-                    fieldNamed(formRef.current, name)?.focus();
+                    setFocus(name);
                   }}
                   className={`text-sm underline underline-offset-4 transition-colors duration-[var(--dur-fast)] hover:text-porcelain ${ERROR_TEXT_CLASSES}`}
                 >
-                  {errors[name]}
+                  {errors[name]?.message}
                 </a>
               </li>
             ))}
@@ -333,94 +352,164 @@ export function ReserveForm({
         </div>
       ) : null}
 
-      <div className="grid gap-8 md:grid-cols-2 md:gap-6">
-        <Field id="reserve-name" label="Name" error={errors.name}>
-          <input
-            id="reserve-name"
-            name="name"
-            type="text"
-            required
-            autoComplete="name"
-            ref={(node) => focusIfPending("first-field", node)}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? "reserve-name-error" : undefined}
-            onChange={() => revalidate("name")}
-            onBlur={() => revalidate("name")}
-            className={INPUT_CLASSES}
+      <div data-reserve-progress="" className="border-t border-graphite/40 pt-5">
+        <div className="flex items-baseline justify-between gap-6">
+          <p className="text-[0.6875rem] uppercase tracking-[0.3em] text-mist">
+            Your reservation
+          </p>
+          <p className="text-[0.625rem] tabular-nums tracking-[0.2em] text-champagne">
+            {String(filled).padStart(2, "0")} / 04
+          </p>
+        </div>
+        <div className="mt-4 h-px w-full bg-graphite/60">
+          <div
+            aria-hidden="true"
+            className="h-px w-full origin-left bg-champagne transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out-expo)] motion-reduce:transition-none"
+            style={{ transform: `scaleX(${filled / FIELD_ORDER.length})` }}
           />
-        </Field>
-
-        <Field id="reserve-email" label="Email" error={errors.email}>
-          <input
-            id="reserve-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "reserve-email-error" : undefined}
-            onChange={() => revalidate("email")}
-            onBlur={() => revalidate("email")}
-            className={INPUT_CLASSES}
-          />
-        </Field>
+        </div>
       </div>
 
-      <Field id="reserve-model" label="Model" error={errors.model}>
-        <div className="relative">
-          <select
-            id="reserve-model"
-            name="model"
-            required
-            defaultValue={defaultModelSlug ?? ""}
-            aria-invalid={errors.model ? true : undefined}
-            aria-describedby={errors.model ? "reserve-model-error" : undefined}
-            onChange={() => revalidate("model")}
-            onBlur={() => revalidate("model")}
-            className={`${INPUT_CLASSES} appearance-none pr-8`}
+      <div className="grid gap-x-12 gap-y-12 md:grid-cols-2">
+        <section aria-labelledby="reserve-identity-title">
+          <h3
+            id="reserve-identity-title"
+            className="text-[0.625rem] uppercase tracking-[0.3em] text-champagne/70"
           >
-            <option value="">Select a model</option>
-            {models.map((model) => (
-              <option key={model.slug} value={model.slug}>
-                {model.name}
-              </option>
-            ))}
-          </select>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-4 right-0 text-xs text-champagne"
-          >
-            ▾
-          </span>
-        </div>
-      </Field>
+            01 — Identity
+          </h3>
+          <div className="mt-8 flex flex-col gap-10">
+            <Field
+              id="reserve-name"
+              index="01"
+              label="Name"
+              error={errors.name?.message}
+              valid={Boolean(watched.name?.trim()) && !errors.name}
+            >
+              <input
+                id="reserve-name"
+                type="text"
+                autoComplete="name"
+                placeholder="Your full name"
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={describedBy(
+                  "reserve-name",
+                  undefined,
+                  errors.name?.message,
+                )}
+                className={INPUT_CLASSES}
+                {...nameField}
+                ref={(node) => {
+                  nameField.ref(node);
+                  focusIfPending("first-field", node);
+                }}
+              />
+            </Field>
 
-      <Field
-        id="reserve-message"
-        label="Message"
-        error={errors.message}
-        hint={{
-          id: "reserve-message-hint",
-          text: "Optional - the configuration, the timing, anything the concierge should know.",
-        }}
-      >
-        <textarea
-          id="reserve-message"
-          name="message"
-          rows={4}
-          maxLength={1200}
-          aria-invalid={errors.message ? true : undefined}
-          aria-describedby={[
-            "reserve-message-hint",
-            errors.message ? "reserve-message-error" : null,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          onChange={() => revalidate("message")}
-          onBlur={() => revalidate("message")}
-          className={`${INPUT_CLASSES} resize-y`}
-        />
-      </Field>
+            <Field
+              id="reserve-email"
+              index="02"
+              label="Email"
+              error={errors.email?.message}
+              valid={Boolean(watched.email?.trim()) && !errors.email}
+            >
+              <input
+                id="reserve-email"
+                type="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={describedBy(
+                  "reserve-email",
+                  undefined,
+                  errors.email?.message,
+                )}
+                className={INPUT_CLASSES}
+                {...emailField}
+              />
+            </Field>
+          </div>
+        </section>
+
+        <section aria-labelledby="reserve-request-title">
+          <h3
+            id="reserve-request-title"
+            className="text-[0.625rem] uppercase tracking-[0.3em] text-champagne/70"
+          >
+            02 — Request
+          </h3>
+          <div className="mt-8 flex flex-col gap-10">
+            <Field
+              id="reserve-model"
+              index="03"
+              label="Model"
+              error={errors.model?.message}
+              valid={Boolean(watched.model) && !errors.model}
+            >
+              <div className="relative">
+                <select
+                  id="reserve-model"
+                  aria-invalid={errors.model ? true : undefined}
+                  aria-describedby={describedBy(
+                    "reserve-model",
+                    undefined,
+                    errors.model?.message,
+                  )}
+                  className={`${INPUT_CLASSES} appearance-none pr-8`}
+                  {...modelField}
+                >
+                  <option value="">Select a model</option>
+                  {models.map((model) => (
+                    <option key={model.slug} value={model.slug}>
+                      {model.name}
+                    </option>
+                  ))}
+                </select>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 right-0 text-xs text-champagne"
+                >
+                  ▾
+                </span>
+              </div>
+            </Field>
+
+            <Field
+              id="reserve-message"
+              index="04"
+              label="Message"
+              error={errors.message?.message}
+              valid={Boolean(watched.message?.trim()) && !errors.message}
+              hint={{
+                id: "reserve-message-hint",
+                text: "Optional - the configuration, the timing, anything the concierge should know.",
+              }}
+            >
+              <div className="relative">
+                <textarea
+                  id="reserve-message"
+                  rows={3}
+                  placeholder="Tell the concierge what you have in mind"
+                  aria-invalid={errors.message ? true : undefined}
+                  aria-describedby={describedBy(
+                    "reserve-message",
+                    "reserve-message-hint",
+                    errors.message?.message,
+                  )}
+                  className={`${INPUT_CLASSES} resize-none pb-8`}
+                  {...messageField}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3 right-0 text-[0.625rem] tabular-nums tracking-[0.1em] text-mist/80"
+                >
+                  {String(watched.message?.length ?? 0).padStart(4, "0")} / {MESSAGE_LIMIT}
+                </span>
+              </div>
+            </Field>
+          </div>
+        </section>
+      </div>
 
       {formError ? (
         <p
@@ -433,7 +522,7 @@ export function ReserveForm({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-6 border-t border-graphite/60 pt-8">
-        <Button type="submit" variant="solid" disabled={submitting}>
+        <Button type="submit" variant="solid" disabled={isSubmitting}>
           Request reservation
         </Button>
         <p className="max-w-xs text-[0.625rem] uppercase leading-relaxed tracking-[0.2em] text-mist">
