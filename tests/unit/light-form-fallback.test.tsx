@@ -36,26 +36,34 @@ describe("LightFormFallback", () => {
     expect(container.querySelector("canvas")).toBeNull();
   });
 
-  it("projects the spine's first two coordinates and sizes wheels from geometry", () => {
+  it("flips y-up geometry into SVG space for the spine and the wheels", () => {
     const { container } = render(
       <LightFormFallback segment="hypercar" tint="#c8b48c" />,
     );
 
-    const points = lightFormSpine("hypercar")
-      .map(([x, y]) => `${x},${y}`)
-      .join(" ");
+    // The tallest point in light-form space must be the most negative in SVG.
+    const spine = lightFormSpine("hypercar");
+    const apexY = Math.max(...spine.map(([, y]) => y));
+    expect(apexY).toBe(1.12);
+
+    const points = spine.map(([x, y]) => `${x},${-y}`).join(" ");
     expect(container.querySelector("polyline")).toHaveAttribute(
       "points",
       points,
     );
+    expect(points).toContain(`-${apexY}`);
+    expect(points).not.toContain(`,${apexY}`);
 
     const radius = segmentGeometry("hypercar").wheelRadius;
     const circles = container.querySelectorAll("circle");
     wheelAnchors("hypercar").forEach(([x, y], index) => {
       expect(circles[index]).toHaveAttribute("cx", String(x));
-      expect(circles[index]).toHaveAttribute("cy", String(y));
+      expect(circles[index]).toHaveAttribute("cy", String(-y));
       expect(circles[index]).toHaveAttribute("r", String(radius));
     });
+    // Wheel centres sit below the origin once y is flipped (radius 0.34).
+    expect(circles[0]).toHaveAttribute("cy", "-0.34");
+    expect(circles[3]).toHaveAttribute("cy", "-0.34");
   });
 
   it("leaves className to the caller and renders deterministically", () => {

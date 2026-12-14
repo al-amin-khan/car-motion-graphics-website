@@ -24,17 +24,21 @@ export interface LightFormFallbackProps {
  * motion, lite devices and WebGL failure. Pure server-rendered markup: no
  * canvas, no client code, no animation - the caller owns layout via
  * `className`, and the decorative graphic stays out of the accessibility tree.
+ *
+ * Light-form space is y-up while SVG is y-down, so both the spine and the wheel
+ * centres are projected with `(x, y) -> (x, -y)`. Without the negation the roof
+ * apex would sit below the wheels and the SVG would mirror the 3D study it
+ * stands in for.
  */
 export function LightFormFallback({
   segment,
   tint,
   className,
 }: LightFormFallbackProps): ReactNode {
-  // Projection is the identity on the first two coordinates: Task 1 authored
-  // the spine and wheel centres in viewBox units, so no scaling is needed and
-  // the lateral (z) component is simply discarded.
+  // Light-form y points up, SVG y points down: negate y so the silhouette
+  // stays upright. x is already in viewBox units; the lateral z is discarded.
   const points = lightFormSpine(segment)
-    .map(([x, y]) => `${x},${y}`)
+    .map(([x, y]) => `${x},${-y}`)
     .join(" ");
   const { wheelRadius } = segmentGeometry(segment);
   const wheels = wheelAnchors(segment);
@@ -58,7 +62,7 @@ export function LightFormFallback({
         <circle
           key={index}
           cx={x}
-          cy={y}
+          cy={-y}
           r={wheelRadius}
           stroke={tint}
           strokeWidth={LINE_WEIGHT}
