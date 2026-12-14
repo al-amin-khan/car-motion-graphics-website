@@ -133,7 +133,6 @@ export function OrbitViewer({ name, frames }: OrbitViewerProps) {
               <button
                 type="button"
                 data-orbit-prev=""
-                aria-label="Rotate view left"
                 onClick={() => step(-1)}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center border border-graphite/60 px-4 text-[0.625rem] uppercase tracking-[0.2em] text-mist transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/50 hover:text-porcelain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50 focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
               >
@@ -145,7 +144,6 @@ export function OrbitViewer({ name, frames }: OrbitViewerProps) {
               <button
                 type="button"
                 data-orbit-next=""
-                aria-label="Rotate view right"
                 onClick={() => step(1)}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center border border-graphite/60 px-4 text-[0.625rem] uppercase tracking-[0.2em] text-mist transition-colors duration-[var(--dur-base)] ease-[var(--ease-out-expo)] hover:border-champagne/50 hover:text-porcelain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50 focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
               >

@@ -18,20 +18,20 @@ describe("OrbitViewer", () => {
     const stage = document.querySelector("[data-orbit-stage]");
     expect(stage).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Rotate view right" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rotate right" }));
     expect(screen.getByText("02 / 03")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Rotate view left" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rotate left" }));
     expect(screen.getByText("01 / 03")).toBeInTheDocument();
   });
 
   it("wraps around at the ends", () => {
     render(<OrbitViewer name="Aeon" frames={frames} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Rotate view left" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rotate left" }));
     expect(screen.getByText("03 / 03")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Rotate view right" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rotate right" }));
     expect(screen.getByText("01 / 03")).toBeInTheDocument();
   });
 });
